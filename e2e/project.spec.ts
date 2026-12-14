@@ -170,3 +170,18 @@ test('links go to the right repository', async ({ page }) => {
     }
   }
 });
+
+test('text never shows under the back button on narrow screens', async ({ page }) => {
+  const width = page.viewportSize()!.width;
+  test.skip(width > 860, 'two columns: the button sits above the empty title column');
+  await page.goto('/projects/blueprint');
+  await page.getByRole('heading', { name: 'How it works' }).scrollIntoViewIfNeeded();
+  // a fixed fade behind the button covers whatever scrolls under it
+  const fade = await page.locator('.project-page').evaluate((el) => {
+    const s = getComputedStyle(el, '::before');
+    return { position: s.position, height: parseFloat(s.height), z: Number(s.zIndex) };
+  });
+  expect(fade.position).toBe('fixed');
+  expect(fade.height).toBeGreaterThanOrEqual(80);
+  expect(fade.z).toBeGreaterThanOrEqual(2);
+});

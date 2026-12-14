@@ -156,6 +156,10 @@
 }
 
 @media (max-width: 860px) {
+  /* one column: the text scrolls under the fixed back button, so a fade like the top bar's hides it */
+  .project-page::before { content: ""; position: fixed; inset: 0 0 auto; height: 5.5rem; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 55%, rgba(5, 10, 28, 0) 100%); }
+  .project-page .back-btn { z-index: 3; }
   .project-page .chapter { grid-template-columns: minmax(0, 1fr); padding: 3.4rem 0; --ind: 3.4rem; }
   .project-page h2 { position: static; margin-bottom: 1.7rem; }
   .project-page .claim { margin-top: 0; }
