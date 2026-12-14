@@ -1,21 +1,14 @@
 /**
  * projects.ts
  *
- * The featured projects, in display order: the six repositories pinned on GitHub plus az-mod
- * and gameclaude. Each one is a cover in the Projects section and has its own page at
- * /projects/<slug> (ProjectPage.tsx), laid out as `layout` says; its animated visual is the
- * scene of the same slug in components/projects/scenes.tsx. Copy is drafted from each repo's
- * README — keep it short, and every number true.
- *
- * Why it is hardcoded: pin state is only exposed through GitHub's GraphQL API, which needs an
- * auth token — unreachable from a static front-end. The live REST archive in MoreBuilds.tsx
- * derives its exclusion set from the `githubUrl` slugs below, so anything featured here drops
- * out of the archive automatically. Changing this list means bumping CACHE_KEY in
- * MoreBuilds.tsx so cached visitors see the change.
+ * The ten featured projects, in the order of the field of galaxies (one galaxy each, see
+ * lib/galaxy.ts). Each one has its own page at /projects/<slug> (sections/project), with its
+ * animated scene of the same slug in sections/project/scenes.tsx. Copy is drafted from each repo's
+ * README: keep it short, and every number true.
  *
  * `slug` is part of a public URL: once a project page link is shared, never rename it.
  */
-import { Project } from '../types';
+import type { Project } from '../types';
 
 const GH = 'https://github.com/FreddyZeta1847/';
 
@@ -38,7 +31,6 @@ export const projects: Project[] = [
     facts: [{ value: '4', label: 'stage types' }, { value: '10', label: 'context points, asked only if unknown' }, { value: '$0', label: 'to run the checks' }],
     technologies: ['JavaScript', 'Claude Code', 'AI Agents', 'Node hooks'],
     install: '/plugin marketplace add FreddyZeta1847/blueprint',
-    layout: 'caseStudy',
     flagship: true,
     version: { file: '.claude-plugin/plugin.json', known: '3.6.0' },
     githubUrl: GH + 'blueprint',
@@ -60,28 +52,27 @@ export const projects: Project[] = [
     ],
     facts: [{ value: '4', label: 'specialist agents' }, { value: '32', label: 'colour themes' }, { value: 'PWA', label: 'installable on any phone' }],
     technologies: ['React', 'FastAPI', 'Azure OpenAI', 'Azure Speech', 'Cosmos DB'],
-    layout: 'walkthrough',
     githubUrl: GH + 'Jarvis',
   },
   {
-    slug: 'ai-calendar-assistant',
-    title: 'AI Calendar Assistant',
-    kind: 'WhatsApp bot',
-    hook: 'Scheduling that feels like texting a friend.',
-    status: 'Complete',
-    problem: 'Adding an event means opening an app and filling in a form.',
-    how: 'You text the bot on WhatsApp. GPT pulls out the name, date, time and colour, and the event lands in Google Calendar.',
-    methods: ['LLM parsing of free text', 'Relative dates: today, tomorrow, tonight', 'Colour words mapped to Google’s 11 colours'],
+    slug: 'fos',
+    title: 'fOS',
+    kind: 'Desktop and phone app',
+    hook: 'My whole day in one place, on the PC and the iPhone.',
+    status: 'Active',
+    problem: 'The things of every day lived in ten different apps that did not know about each other.',
+    how: 'A Tauri desktop app and a phone web app share one small server on Azure. Claude reads and edits the data through an MCP server, and every change it makes can be undone.',
+    methods: ['Claude proposes, delicate changes wait for a confirmation', 'One database on Azure Container Apps, backed up with Litestream, with an offline copy on the PC', 'Face ID sign-in with passkeys'],
     steps: [
-      { title: 'Text', text: 'You write the plan on WhatsApp; Twilio forwards it to a Flask webhook.' },
-      { title: 'Parse', text: 'GPT extracts the name, date, time and colour.' },
-      { title: 'Create', text: 'The event is written to Google Calendar with a service account.' },
-      { title: 'Confirm', text: 'The bot answers with what it booked.' },
+      { title: 'Today', text: 'Clock, focus, deadlines, habits, the day’s tasks, weather, markets and news.' },
+      { title: 'Track', text: 'Tasks, habits and goals, a gym log, spending in cents with budgets, client work.' },
+      { title: 'Sync', text: 'Google Calendar and Mail; the phone app and the PC share one server.' },
+      { title: 'Ask Claude', text: 'Claude reads the data over MCP and proposes changes. Everything can be undone.' },
     ],
-    facts: [{ value: '2', label: 'languages: Italian, English' }, { value: '11', label: 'Google Calendar colours mapped' }, { value: '1 h', label: 'default length when no end is given' }],
-    technologies: ['Python', 'Flask', 'OpenAI API', 'Twilio', 'Google Calendar'],
-    layout: 'caseStudy',
-    githubUrl: GH + 'AI-calendar-assistant',
+    facts: [{ value: '10', label: 'areas in one app' }, { value: '2', label: 'devices, one database' }, { value: '1', label: 'click to undo any change' }],
+    technologies: ['TypeScript', 'Svelte', 'Tauri', 'SQLite', 'Azure', 'Claude Code'],
+    install: 'npm ci && npm run tauri dev',
+    githubUrl: GH + 'fOS',
   },
   {
     slug: 'sift',
@@ -101,7 +92,6 @@ export const projects: Project[] = [
     facts: [{ value: '3', label: 'drafts a day' }, { value: '8', label: 'LLM providers, local ones included' }, { value: '0', label: 'config to boot' }],
     technologies: ['TypeScript', 'SQLite', 'LLM routing', 'Docker'],
     install: 'docker compose up -d',
-    layout: 'walkthrough',
     version: { file: 'package.json', known: '1.1.0' },
     githubUrl: GH + 'sift',
   },
@@ -122,7 +112,6 @@ export const projects: Project[] = [
     ],
     facts: [{ value: '0.988', label: 'macro-F1' }, { value: '21', label: 'hand landmarks' }, { value: '0', label: 'internet needed' }],
     technologies: ['Python', 'MediaPipe', 'PyTorch', 'Raspberry Pi'],
-    layout: 'walkthrough',
     githubUrl: GH + 'ASL-live',
   },
   {
@@ -143,9 +132,47 @@ export const projects: Project[] = [
     facts: [{ value: '2 min', label: 'refresh interval' }, { value: '4', label: 'warnings at most' }, { value: '0', label: 'write calls to Azure' }],
     technologies: ['TypeScript', 'Claude Code', 'Azure CLI', 'Node hooks'],
     install: '/plugin install az-mod --marketplace FreddyZeta1847/az-mod',
-    layout: 'spec',
     version: { file: '.claude-plugin/plugin.json', known: '1.0.0' },
     githubUrl: GH + 'az-mod',
+  },
+  {
+    slug: 'ai-calendar-assistant',
+    title: 'AI Calendar Assistant',
+    kind: 'WhatsApp bot',
+    hook: 'Scheduling that feels like texting a friend.',
+    status: 'Complete',
+    problem: 'Adding an event means opening an app and filling in a form.',
+    how: 'You text the bot on WhatsApp. GPT pulls out the name, date, time and colour, and the event lands in Google Calendar.',
+    methods: ['LLM parsing of free text', 'Relative dates: today, tomorrow, tonight', 'Colour words mapped to Google’s 11 colours'],
+    steps: [
+      { title: 'Text', text: 'You write the plan on WhatsApp; Twilio forwards it to a Flask webhook.' },
+      { title: 'Parse', text: 'GPT extracts the name, date, time and colour.' },
+      { title: 'Create', text: 'The event is written to Google Calendar with a service account.' },
+      { title: 'Confirm', text: 'The bot answers with what it booked.' },
+    ],
+    facts: [{ value: '2', label: 'languages: Italian, English' }, { value: '11', label: 'Google Calendar colours mapped' }, { value: '1 h', label: 'default length when no end is given' }],
+    technologies: ['Python', 'Flask', 'OpenAI API', 'Twilio', 'Google Calendar'],
+    githubUrl: GH + 'AI-calendar-assistant',
+  },
+  {
+    slug: 'escape-room',
+    title: 'Escape Room',
+    kind: 'Point-and-click game',
+    hook: 'An escape room where the characters actually talk back.',
+    status: 'Prototype',
+    problem: 'In classic adventure games every conversation is a fixed menu: you try lines until one works.',
+    how: 'A Godot point-and-click game where you type to the characters. A small language model, run locally with Ollama, answers in character and steers you toward the clues.',
+    methods: ['A local model (phi3:mini), no cloud and no keys', 'Written fallback lines when the model is not running', 'Popochiu for rooms, items and dialogue UI'],
+    steps: [
+      { title: 'Explore', text: 'Point and click through the entrance hall, the living room and the study.' },
+      { title: 'Talk', text: 'Type to Marco and Mrs Whitmore; the local model answers in character.' },
+      { title: 'Collect', text: 'A photo, a pair of gloves and the front door key move the story on.' },
+      { title: 'Escape', text: 'Open the front door. Without Ollama, the characters fall back to written lines.' },
+    ],
+    facts: [{ value: '3', label: 'rooms' }, { value: '2', label: 'characters you talk to' }, { value: '0', label: 'cloud calls: the model runs locally' }],
+    technologies: ['Godot', 'GDScript', 'Ollama', 'LLM'],
+    install: 'ollama pull phi3:mini && ollama serve',
+    githubUrl: GH + 'Escape-Room',
   },
   {
     slug: 'gameclaude',
@@ -165,7 +192,6 @@ export const projects: Project[] = [
     facts: [{ value: '3', label: 'games' }, { value: '768', label: 'words for Parola' }, { value: '14', label: 'tests on the game logic' }],
     technologies: ['TypeScript', 'SVG', 'Claude Code'],
     install: '/plugin install gameclaude --marketplace FreddyZeta1847/gameclaude',
-    layout: 'spec',
     version: { file: '.claude-plugin/plugin.json', known: '1.0.0' },
     githubUrl: GH + 'gameclaude',
   },
@@ -186,7 +212,6 @@ export const projects: Project[] = [
     ],
     facts: [{ value: '221', label: 'tests' }, { value: '5 s', label: 'log polling' }, { value: '0', label: 'prices guessed' }],
     technologies: ['Python', 'FastAPI', 'React', 'SQLite', 'Local-first'],
-    layout: 'spec',
     version: { file: 'package.json', known: '1.1.1' },
     githubUrl: GH + 'fcc-dashboard',
   },

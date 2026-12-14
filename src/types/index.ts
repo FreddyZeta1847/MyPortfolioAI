@@ -22,9 +22,6 @@ export interface Project {
   facts: { value: string; label: string }[];  // 3 hard, true numbers
   technologies: string[];
   install?: string;        // one command to try it, when there is one
-  // Page layout, picked per project: walkthrough = watch the mechanism, caseStudy = the story
-  // and the why, spec = a tool to install (decision of 2026-11-27 in blueprint/decisions.md).
-  layout: 'walkthrough' | 'caseStudy' | 'spec';
   flagship?: boolean;       // the main project: full-width banner cover and a "Flagship" badge
   // Released projects: the JSON manifest in the repo whose `version` is read live
   // (hooks/useVersion.ts), and the last known version, shown until then or if that fails.
