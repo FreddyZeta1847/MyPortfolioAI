@@ -1,5 +1,5 @@
 /**
- * sun.ts
+ * sunMarkup.ts
  *
  * The sun's two SVG layers as markup strings (static, written here, no user input): `rays` is the
  * corona of fine lines that turns slowly, `disc` is the limb-darkened disc with granulation, spots
