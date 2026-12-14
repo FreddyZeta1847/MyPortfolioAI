@@ -85,7 +85,7 @@ function placeAtStage(overlay: HTMLElement): void {
 
 /** Keeps the overlay until the page's galaxy is painted (or the timeout), following resizes meanwhile. */
 function keepUntilReady(overlay: HTMLElement): void {
-  const onResize = () => placeAtStage(overlay);
+  const onResize = () => requestAnimationFrame(() => placeAtStage(overlay)); // after the new layout is in
   const finish = () => {
     window.clearTimeout(timer);
     window.removeEventListener('galaxy:ready', finish);

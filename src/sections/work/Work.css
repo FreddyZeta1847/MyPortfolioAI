@@ -54,6 +54,24 @@
 html.viewing, html.viewing body { overflow: hidden; }
 html.viewing .topbar { opacity: 0; pointer-events: none; }
 
+/* wide screens: the note opens under the name where a side would hit a neighbour (.below), and on every galaxy
+   when the field is narrow (tablets), where the 230px note no longer fits beside a galaxy */
+@media (min-width: 761px) {
+  .galaxy.below .note { left: 50%; right: auto; top: calc(50% + var(--label) + 4rem); text-align: center; transform: translateX(-50%) translateY(-8px); transform-origin: 50% 0; }
+  .galaxy.below.flagship .note { top: calc(50% + var(--label) + 5.2rem); }
+  .galaxy.below:is(:hover, :focus-visible, .on) .note { transform: translateX(-50%); }
+  .galaxy.below .note::before { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  /* under the name, leaning away from the middle of the field so it stays clear of the neighbour on its inner side */
+  .galaxy .note, .galaxy.right .note, .galaxy.left .note { top: calc(50% + var(--label) + 4rem); width: 190px; transform: translateY(-8px); transform-origin: 50% 0; }
+  .galaxy.right .note { left: calc(50% - 90px); right: auto; text-align: left; }
+  .galaxy.left .note { right: calc(50% - 50px); left: auto; text-align: right; }
+  .galaxy.flagship .note { top: calc(50% + var(--label) + 5.2rem); }
+  .galaxy:is(:hover, :focus-visible, .on) .note { transform: none; }
+  .galaxy .note::before { display: none; }
+}
+
 @media (max-width: 760px) {
   /* galaxies: one column, alternating sides; the message opens under the name on tap */
   .field { aspect-ratio: auto; display: grid; gap: 6.5rem; padding: 1rem 0 5rem; }

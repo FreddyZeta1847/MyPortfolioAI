@@ -70,6 +70,26 @@ test.describe('galaxies', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
+  test('an open note never covers another galaxy\'s label', async ({ page, isMobile }) => {
+    test.setTimeout(120_000);
+    await enterSpace(page, 'work');
+    for (const { slug } of projects) {
+      const g = galaxy(page, slug);
+      await g.scrollIntoViewIfNeeded();
+      await (isMobile ? g.tap() : g.hover());
+      await expect(g.locator('.note')).toHaveCSS('opacity', '1');
+      await page.waitForTimeout(1200); // the note slides out for 0.9 s
+      const clashes = await page.evaluate((own) => {
+        const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const note = document.querySelector(`.galaxy[data-slug="${own}"] .note`)!.getBoundingClientRect();
+        return Array.from(document.querySelectorAll<HTMLElement>(".galaxy"))
+          .filter((el) => el.dataset.slug !== own && hit(note, el.querySelector('.name')!.getBoundingClientRect()))
+          .map((el) => el.dataset.slug);
+      }, slug);
+      expect(clashes, `note of ${slug}`).toEqual([]);
+    }
+  });
+
   test('back returns to the galaxy', async ({ page, isMobile }) => {
     await enterSpace(page, 'work');
     await open(page, 'gameclaude', isMobile);
@@ -94,13 +114,11 @@ test.describe('galaxies', () => {
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, vw: document.documentElement.clientWidth, vh: innerHeight };
     });
-    const check = async () => {
+    const check = () => expect.poll(async () => {
       const m = await centred();
       const st = galaxyStage(m.vw, m.vh);
-      expect(Math.abs(m.x - st.x)).toBeLessThan(2);
-      expect(Math.abs(m.y - st.y)).toBeLessThan(2);
-      expect(Math.abs(m.size - st.size)).toBeLessThan(2);
-    };
+      return Math.max(Math.abs(m.x - st.x), Math.abs(m.y - st.y), Math.abs(m.size - st.size));
+    }).toBeLessThan(2);
     await check();
     await page.setViewportSize({ width: 1000, height: 700 });
     await check();

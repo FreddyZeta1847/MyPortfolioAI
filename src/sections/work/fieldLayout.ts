@@ -13,7 +13,11 @@ export const FIELD = 1180;
 const pct = (v: number) => (v * 100).toFixed(2) + '%';
 const rad = (d: number) => (d * Math.PI) / 180;
 
-export const galaxySide = (g: Pick<Galaxy, 'x'>): 'left' | 'right' => (g.x < FIELD / 2 ? 'right' : 'left');
+// Escape Room sits in the corner: a side note would cover the AI Calendar label, so its note opens under it.
+const NOTE_BELOW = new Set(['escape-room']);
+
+export const galaxySide = (g: Pick<Galaxy, 'x'> & { slug?: string }): 'left' | 'right' | 'below' =>
+  g.slug && NOTE_BELOW.has(g.slug) ? 'below' : g.x < FIELD / 2 ? 'right' : 'left';
 
 /** How far the tilted disc reaches down (for the name) and sideways (for the note), as a share of its width. */
 function extents(g: Galaxy): { label: number; reach: number } {
