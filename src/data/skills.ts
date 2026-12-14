@@ -1,20 +1,29 @@
-import { Skill } from '../types';
+/**
+ * skills.ts
+ *
+ * The five groups of tools shown as planets in the Skills section. `orbit`, `angle` and `size` place
+ * the planet in the 1180×640 drawing; `slug` is the simple-icons logo ('' when there is none, the
+ * moon then shows the tool's initials); `where` is a short note on where the tool was used.
+ */
+export interface Tool { name: string; slug: string; where: string }
+export interface Group { name: string; size: number; orbit: number; angle: number; tools: Tool[] }
 
-export const skills: Skill[] = [
-  {
-    category: 'Programming Languages',
-    items: ['Python', 'JavaScript', 'Typescript', 'C++', 'Java', 'PHP', 'C', "SQL", "C#"]
-  },
-  {
-    category: 'Web Technologies',
-    items: ['HTML', 'CSS', "Javascript", "PHP", "Flask (python)", "React.js", "Node.js (express)"]
-  },
-  {
-    category: 'Development Tools & Environments',
-    items: ['VS Code', 'GitHub', 'Cisco Packet Tracer', "Claude Code", "Cursor", "MongoDB", "PHPMyAdmin", "SQLServer", "Azure", "Docker"]
-  },
-  {
-    category: 'Additional Skills',
-    items: ['Basic Networking', 'Version Control', 'Problem Solving', 'Debugging', 'REST APIs', "AI implementation and development", "Team Working", "Ollama", "Agents"]
-  }
+const t = (name: string, slug: string, where: string): Tool => ({ name, slug, where });
+
+export const skills: Group[] = [
+  { name: 'Languages', size: 104, orbit: 250, angle: -30, tools: [
+    t('Python', 'python', 'Jarvis · sift · ASL-live'), t('TypeScript', 'typescript', 'fOS'), t('JavaScript', 'javascript', 'blueprint · mods'),
+    t('C++', 'cplusplus', 'Coursework'), t('Java', 'openjdk', 'Coursework'), t('C#', 'dotnet', 'Coursework'), t('SQL', 'postgresql', 'PORINI')] },
+  { name: 'Web', size: 112, orbit: 420, angle: 24, tools: [
+    t('React', 'react', 'Jarvis · this site'), t('Node.js', 'nodedotjs', 'blueprint'), t('Express', 'express', 'PORINI'),
+    t('FastAPI', 'fastapi', 'Jarvis'), t('Flask', 'flask', 'Early projects'), t('Tailwind', 'tailwindcss', 'This site')] },
+  { name: 'Cloud & data', size: 150, orbit: 610, angle: -15, tools: [
+    t('Azure', '', 'Jarvis · az-mod'), t('Cosmos DB', '', 'Jarvis'), t('SQLite', 'sqlite', 'sift · fOS'),
+    t('MongoDB', 'mongodb', 'Scraping app'), t('Docker', 'docker', 'Local deploys'), t('GitHub Actions', 'githubactions', 'CI/CD')] },
+  { name: 'AI', size: 124, orbit: 800, angle: 12, tools: [
+    t('Claude Code', 'claude', 'blueprint · mods'), t('Azure OpenAI', '', 'Jarvis'), t('OpenAI API', '', 'AI Calendar'),
+    t('Ollama', 'ollama', 'Escape Room'), t('MediaPipe', 'mediapipe', 'ASL-live'), t('Agents', '', 'Jarvis · blueprint')] },
+  { name: 'Tools', size: 96, orbit: 985, angle: -9, tools: [
+    t('Git', 'git', 'Every project'), t('GitHub', 'github', 'Every project'), t('VS Code', '', 'Daily'),
+    t('Cursor', 'cursor', 'Daily'), t('Raspberry Pi', 'raspberrypi', 'ASL-live'), t('Godot', 'godotengine', 'Escape Room')] },
 ];
