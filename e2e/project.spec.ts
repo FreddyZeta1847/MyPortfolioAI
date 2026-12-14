@@ -202,3 +202,11 @@ test('next project starts at the top at once, not with a smooth scroll', async (
   // a smooth scroll would still be far from the top right after the page change
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('the dawn rule never hides a project chapter, even before the page settles', async ({ page }) => {
+  await page.goto('/projects/jarvis');
+  await page.locator('.chapter').first().waitFor({ state: 'attached' });
+  // the first frame of a direct visit still carries at-hero: force it and look
+  await page.evaluate(() => document.documentElement.classList.add('at-hero'));
+  expect(await page.locator('.chapter').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
+});

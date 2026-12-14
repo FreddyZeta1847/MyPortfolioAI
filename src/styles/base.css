@@ -40,8 +40,8 @@ h2 em { font-style: italic; }
 
 /* The hero is its own page: the rest is reachable only through the warp */
 html.at-hero, html.at-hero body { overflow: hidden; }
-/* the sections below the dawn are off stage: hidden also from Tab and screen readers */
-html.at-hero main > section:not(#top) { visibility: hidden; }
+/* the home sections below the dawn are off stage: hidden also from Tab and screen readers (#page is a project) */
+html.at-hero main:not(#page) > section:not(#top) { visibility: hidden; }
 /* Each section keeps its own stacking, so nothing inside it can climb over the fixed bar */
 main > section, body > section { isolation: isolate; }
 
