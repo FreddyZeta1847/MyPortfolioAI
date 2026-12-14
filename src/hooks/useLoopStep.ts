@@ -8,7 +8,7 @@
  * prefers-reduced-motion it stays on the last step, so every scene rests fully drawn.
  */
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from '../lib/motion';
 
 export function useLoopStep(count: number, active: boolean, stepMs = 800, pauseMs = 2000) {
   const reduced = useReducedMotion();
