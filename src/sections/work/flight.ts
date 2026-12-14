@@ -1,0 +1,139 @@
+/**
+ * flight.ts
+ *
+ * The flight between the field and a project page, outside React. React unmounts the home page on
+ * navigate(), so the galaxy cannot fly inside it: a clone of the button travels in a fixed layer on
+ * <body>, survives the page change and is removed once the page's own galaxy is painted
+ * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, flyBack() returns.
+ */
+import { galaxyStage } from '../../lib/galaxy';
+import { navigate } from '../../lib/router';
+import { reduceMotion } from '../../lib/motion';
+
+export const FLY_IN_MS = 1350;
+export const FLY_EASE = 'cubic-bezier(.65, 0, .25, 1)';
+export const FLY_BACK_MS = 1150;
+export const FLY_BACK_EASE = 'cubic-bezier(.3, 0, .2, 1)';
+export const READY_TIMEOUT_MS = 2500;
+
+type Box = { left: number; top: number; width: number; height: number };
+
+const root = () => document.documentElement;
+
+/** The move that takes a galaxy from its place in the field to where the project page draws it. */
+export function stageTransform(rect: Box, vw: number, vh: number): string {
+  const st = galaxyStage(vw, vh);
+  return `translate(${st.x - (rect.left + rect.width / 2)}px, ${st.y - (rect.top + rect.height / 2)}px) scale(${st.size / rect.width})`;
+}
+
+// the page's frame is as wide as the window without its scrollbar
+const toStage = (rect: Box) => stageTransform(rect, root().clientWidth, innerHeight);
+
+/** Ends the flight that is waiting for "galaxy:ready", if any. */
+let endFlight: (() => void) | null = null;
+
+/** Removes a layer left by an earlier flight (the home page mounts again after Back). */
+export function clearStaleFlight(): void {
+  endFlight?.();
+  document.querySelectorAll('.fly-layer').forEach((el) => el.remove());
+  root().classList.remove('viewing');
+}
+
+function copyCanvases(from: HTMLElement, to: HTMLElement): void {
+  const source = from.querySelectorAll('canvas'), target = to.querySelectorAll('canvas');
+  source.forEach((c, i) => target[i].getContext('2d')?.drawImage(c, 0, 0));
+}
+
+/** A fixed layer at the button's current place holding a clone of it (canvas pixels copied). */
+function makeOverlay(button: HTMLElement, rect: DOMRect): HTMLElement {
+  const layer = document.createElement('div');
+  layer.className = 'fly-layer';
+  Object.assign(layer.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
+  const clone = button.cloneNode(true) as HTMLElement;
+  clone.classList.remove('on');
+  clone.classList.add('target');
+  clone.removeAttribute('data-slug');
+  clone.tabIndex = -1;
+  clone.setAttribute('aria-hidden', 'true');
+  copyCanvases(button, clone);
+  layer.appendChild(clone);
+  document.body.appendChild(layer);
+  return layer;
+}
+
+const sections = () => ({
+  work: document.getElementById('work') as HTMLElement,
+  field: document.getElementById('field') as HTMLElement,
+});
+
+function liftPage(button: HTMLElement): void {
+  const { work, field } = sections();
+  root().classList.add('viewing');
+  work.classList.add('lifted');
+  field.classList.add('diving');
+  button.style.visibility = 'hidden';
+}
+
+/** Puts the overlay at the page's stage directly (no transform), so it follows a resized window. */
+function placeAtStage(overlay: HTMLElement): void {
+  const st = galaxyStage(root().clientWidth, innerHeight);
+  overlay.getAnimations().forEach((a) => a.cancel());
+  Object.assign(overlay.style, {
+    transform: 'none', left: st.x - st.size / 2 + 'px', top: st.y - st.size / 2 + 'px', width: st.size + 'px', height: st.size + 'px',
+  });
+}
+
+/** Keeps the overlay until the page's galaxy is painted (or the timeout), following resizes meanwhile. */
+function keepUntilReady(overlay: HTMLElement): void {
+  const onResize = () => requestAnimationFrame(() => placeAtStage(overlay)); // after the new layout is in
+  const finish = () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('galaxy:ready', finish);
+    window.removeEventListener('resize', onResize);
+    overlay.remove();
+    root().classList.remove('viewing');
+    endFlight = null;
+  };
+  const timer = window.setTimeout(finish, READY_TIMEOUT_MS);
+  window.addEventListener('galaxy:ready', finish);
+  window.addEventListener('resize', onResize);
+  endFlight = finish;
+}
+
+const toProject = (slug: string) => navigate('/projects/' + slug, null, { fly: true });
+
+/** Click on a galaxy: remember it on the home entry, fly to the stage, then open the page. */
+export function flyInto(button: HTMLElement, slug: string): void {
+  if (document.querySelector('.fly-layer')) return;
+  history.replaceState({ ...history.state, galaxy: slug }, '');
+  if (reduceMotion()) return toProject(slug);
+  const rect = button.getBoundingClientRect();
+  const overlay = makeOverlay(button, rect);
+  liftPage(button);
+  const flight = overlay.animate([{ transform: 'none' }, { transform: toStage(rect) }], { duration: FLY_IN_MS, easing: FLY_EASE, fill: 'forwards' });
+  void flight.finished.then(() => {
+    toProject(slug);
+    keepUntilReady(overlay);
+  });
+}
+
+/** Coming back: the galaxy flies from the stage to its place in the field. */
+export function flyBack(slug: string): void {
+  const button = document.querySelector<HTMLElement>(`.galaxy[data-slug="${slug}"]`);
+  if (!button) return;
+  const focus = () => button.focus({ preventScroll: true });
+  if (reduceMotion()) return focus();
+  const rect = button.getBoundingClientRect();
+  const overlay = makeOverlay(button, rect);
+  liftPage(button);
+  const { work, field } = sections();
+  const flight = overlay.animate([{ transform: toStage(rect) }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE });
+  window.setTimeout(() => field.classList.remove('diving'), 380); // the others come back as we pull away
+  void flight.finished.then(() => {
+    button.style.visibility = '';
+    overlay.remove();
+    root().classList.remove('viewing');
+    work.classList.remove('lifted');
+    focus();
+  });
+}
