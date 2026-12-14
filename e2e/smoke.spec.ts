@@ -148,3 +148,18 @@ test('the dawn stops animating while the visitor is in space', async ({ page }) 
   const after = await page.evaluate(() => (window as unknown as { __heroFrames: number }).__heroFrames);
   expect(after - before).toBeLessThanOrEqual(1);
 });
+
+test('opening and closing a planet does not move the stars behind it', async ({ page }) => {
+  await enterSpace(page, 'skills');
+  const spots = () => page.locator('#skills .starfield circle').evaluateAll((cs) => cs.slice(0, 50).map((c) => `${c.getAttribute('cx')},${c.getAttribute('cy')}`));
+  await page.waitForTimeout(500);
+  const before = await spots();
+  for (const i of [0, 1, 2]) {
+    await page.locator('#skills .planet').nth(i).click();
+    await page.waitForTimeout(700);
+    expect(await spots(), `planet ${i} open`).toEqual(before);
+    await page.locator('#skills h2').click();
+    await page.waitForTimeout(700);
+    expect(await spots(), `planet ${i} closed`).toEqual(before);
+  }
+});

@@ -2,9 +2,10 @@
  * sky.ts
  *
  * Still star fields and shooting stars, shared by the sky sections (ported from the mockup).
- * stars() clears the svg and draws `count` stars at its current CSS size; starsFollowingSize() does
- * the same and redraws once the size settles after a change (a rotated tablet, a planet opening),
- * returning a stop function.
+ * stars() clears the svg and draws `count` stars over its width and `depth` px down, one svg unit per
+ * CSS pixel. starsFollowingSize() keeps that 1:1 on every size change and draws half a section of
+ * extra room below, so a section that grows a little (a planet opening) shows the same stars; it
+ * redraws only for a new width or a section grown past the room, once the size settles.
  * seeded() gives the mockup's repeatable generator. meteors() fires a shooting star now and then
  * inside a section while it is on screen in space, and returns a stop function; it does nothing
  * with reduced motion.
@@ -20,10 +21,10 @@ export function seeded(seed: number): () => number {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-export function stars(svg: SVGSVGElement, count: number, rand: () => number = Math.random): void {
-  const w = svg.clientWidth, h = svg.clientHeight;
+export function stars(svg: SVGSVGElement, count: number, rand: () => number = Math.random, depth = svg.clientHeight): void {
+  const w = svg.clientWidth, h = depth;
   svg.replaceChildren();
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('viewBox', `0 0 ${w} ${svg.clientHeight}`);
   for (let i = 0; i < count; i++) {
     const r = rand() < .93 ? rand() * .7 + .25 : rand() * 1.1 + .8;
     const c = document.createElementNS(NS, 'circle');
@@ -33,15 +34,21 @@ export function stars(svg: SVGSVGElement, count: number, rand: () => number = Ma
   }
 }
 
-/** Same seed on every redraw: the stars stretch with the section instead of jumping around. */
-const SETTLE_MS = 300; // a growing section redraws once it stops, not on every frame
+const SETTLE_MS = 300; // a section grown past its room redraws once it stops, not on every frame
+const ROOM = 1.5; // stars drawn down to 1.5× the section: same density, space to grow
 export function starsFollowingSize(svg: SVGSVGElement, count: number, seed: number): () => void {
-  const draw = () => stars(svg, count, seeded(seed));
-  let first = true, timer = 0;
+  let width = -1, depth = 0, timer = 0;
+  const draw = () => {
+    width = svg.clientWidth;
+    depth = svg.clientHeight * ROOM;
+    stars(svg, Math.round(count * ROOM), seeded(seed), depth);
+  };
   const watch = new ResizeObserver(() => {
-    if (first) { first = false; draw(); return; }
+    svg.setAttribute('viewBox', `0 0 ${svg.clientWidth} ${svg.clientHeight}`); // 1:1, the stars never stretch
+    if (svg.clientWidth === width && svg.clientHeight <= depth) return; // e.g. a planet opening: the stars stay put
     window.clearTimeout(timer);
-    timer = window.setTimeout(draw, SETTLE_MS);
+    if (width < 0) draw();
+    else timer = window.setTimeout(draw, SETTLE_MS);
   });
   watch.observe(svg);
   return () => { watch.disconnect(); window.clearTimeout(timer); };
