@@ -161,3 +161,33 @@ test('on small screens only name and Get in touch show', async ({ page, viewport
   await expect(html(page)).toHaveClass(/in-space/, { timeout: 6000 });
   await expect.poll(() => page.locator('#contact').evaluate((el) => Math.abs(el.getBoundingClientRect().top) <= 80 || scrollY + innerHeight >= document.documentElement.scrollHeight - 2)).toBe(true);
 });
+
+test('three flights in a row', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  for (let i = 0; i < 3; i++) {
+    await explore(page).click();
+    await expect(html(page)).toHaveClass(/in-space/, { timeout: 6000 });
+    await page.getByRole('link', { name: 'Federico Santini' }).click();
+    await expect(html(page)).toHaveClass(/at-hero/, { timeout: 6000 });
+    await expect(html(page)).not.toHaveClass(/leaving/, { timeout: 4000 });
+    await expect.poll(() => page.locator('#veil').evaluate((el) => getComputedStyle(el).opacity), { timeout: 4000 }).toBe('0');
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(html(page)).not.toHaveClass(/nav-away/);
+    await expect(page.locator('h1')).toBeVisible();
+  }
+});
+
+test('reduced motion shows the whole hero at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.hero p')).toBeVisible();
+  await expect(explore(page)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Download CV' })).toBeVisible();
+  await page.mouse.move(300, 200);
+  await page.mouse.move(900, 400);
+  await page.waitForTimeout(400);
+  const dawn = await page.locator('.dawn').evaluate((el) => ({ t: getComputedStyle(el).transform, gx: el.style.getPropertyValue('--gx') }));
+  expect(dawn).toEqual({ t: 'none', gx: '' });
+});
