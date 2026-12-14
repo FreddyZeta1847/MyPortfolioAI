@@ -20,7 +20,12 @@ let pendingSection: string | null = null;
 
 export function projectSlugOf(path: string): string | null {
   const match = path.match(/^\/projects\/([^/]+)\/?$/);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1]; // a broken escape (%E0%A4%A) is just an unknown project
+  }
 }
 
 export function navigate(path: string, section: string | null = null, state: Record<string, unknown> | null = null): void {
