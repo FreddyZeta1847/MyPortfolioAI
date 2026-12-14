@@ -21,7 +21,7 @@ function usePageBehaviour(project: Project, back: () => void) {
     const before = document.title;
     document.title = `${project.title} — Federico Santini`;
     setMode('space'); // the page scrolls: the hero's overflow lock must go
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' }); // html has smooth scrolling: jump, don't glide
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) back();
     };

@@ -185,3 +185,20 @@ test('text never shows under the back button on narrow screens', async ({ page }
   expect(fade.height).toBeGreaterThanOrEqual(80);
   expect(fade.z).toBeGreaterThanOrEqual(2);
 });
+
+test('not-found page can scroll (not locked like the hero)', async ({ page }) => {
+  await page.goto('/projects/nope');
+  await expect(page.getByRole('heading', { name: 'Project not found' })).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/in-space/);
+  await expect(page.locator('html')).not.toHaveClass(/at-hero/);
+});
+
+test('next project starts at the top at once, not with a smooth scroll', async ({ page }) => {
+  await page.goto('/projects/blueprint');
+  await page.locator('.next').scrollIntoViewIfNeeded();
+  await page.locator('.next').click();
+  await expect(page).toHaveURL(/\/projects\/jarvis$/);
+  await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Jarvis');
+  // a smooth scroll would still be far from the top right after the page change
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

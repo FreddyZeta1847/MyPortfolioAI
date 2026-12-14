@@ -4,6 +4,7 @@
  * Page shown at /projects/<unknown>: the same night sky, a clear message and a way home.
  */
 import { useEffect } from 'react';
+import { setMode } from '../../lib/mode';
 import { followLink } from '../../lib/router';
 import Stars from './Stars';
 
@@ -11,6 +12,7 @@ export default function NotFound() {
   useEffect(() => {
     const before = document.title;
     document.title = 'Project not found — Federico Santini';
+    setMode('space'); // the page scrolls: the hero's overflow lock must go
     return () => { document.title = before; };
   }, []);
   return (

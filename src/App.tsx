@@ -28,7 +28,7 @@ function useRouteChange(path: string) {
     previous.current = path;
     if (from === null || from === path) return;
     if (projectSlugOf(path)) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' }); // html has smooth scrolling: jump, don't glide
       return;
     }
     setMode('space');
