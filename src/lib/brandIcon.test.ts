@@ -19,6 +19,8 @@ describe('brand icons', () => {
     expect(iconFor('Unknown tool')).toBeNull();
     expect(iconFor('Azure OpenAI')).toBeNull();
     expect(initials('Azure OpenAI')).toBe('AO');
+    expect(initials('SQL')).toBe('SQL'); // a short word is shown whole
+    expect(initials('Azure')).toBe('AZ');
   });
   it('every skill shows its own logo, not another product', () => {
     for (const tool of skills.flatMap((g) => g.tools)) {
