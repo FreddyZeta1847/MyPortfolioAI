@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+  project.html — redesign mockup of a project page (the real site serves it at /projects/<slug>).
+  Open as project.html?id=<id>. It shows the project's animated scene from the old site, re-coloured
+  to the new palette, plus everything the old page had: problem, how it works in 4 steps, 3 facts,
+  why it is built this way, stack with logos, install line, GitHub link and the next project.
+  tone-sample.html opens it inside the card that grows to full screen. Serve over http (fetch).
+-->
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project — Federico Santini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style id="old-styles"></style>
+<style>
+  :root { --cream: #f6efe4; --cream-dim: rgba(246, 239, 228, .72); --cream-faint: rgba(246, 239, 228, .16); --night: #050a1c; --ember: #e2763a;
+    --serif: "Instrument Serif", serif; --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  html { scrollbar-width: thin; scrollbar-color: rgba(246, 239, 228, .22) transparent; }
+  body { margin: 0; color: var(--cream); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    background: #050a1c; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #13235a 0%, #0b1638 40%, #050a1c 100%); }
+  .grain { position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+  .measure { font: 400 .72rem/1.4 var(--mono); letter-spacing: .02em; color: var(--cream-dim); }
+  main { padding: 6.5rem 0 5rem; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3.5rem; align-items: start; }
+  h1 { font: 400 clamp(3.4rem, 7.5vw, 6.6rem)/.95 var(--serif); letter-spacing: -.015em; margin: .9rem 0 0; }
+  .hook { font-size: 1.2rem; margin-top: 1.2rem; max-width: 34ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+  .meta .v { color: #f2a35f; }
+  .lead { margin-top: 2rem; display: grid; gap: 1.1rem; color: var(--cream-dim); max-width: 52ch; }
+  .lead b { color: var(--cream); font-weight: 500; }
+  .scene { position: relative; height: 360px; border-radius: 14px; border: 1px solid var(--cream-faint); background: rgba(5, 10, 28, .5); padding: 14px; }
+  .scene > * { height: 100%; }
+  h2 { font: 400 clamp(2rem, 3.4vw, 2.8rem)/1.05 var(--serif); margin: 0; }
+  h2 em { font-style: italic; }
+  section.block { margin-top: 5.5rem; }
+  .steps { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.6rem; counter-reset: s; }
+  .steps li { border-top: 1px solid var(--cream-faint); padding-top: 1.1rem; }
+  .steps li::before { counter-increment: s; content: "0" counter(s); font: 400 .72rem var(--mono); color: #f2a35f; }
+  .steps b { display: block; font: 400 1.6rem/1.1 var(--serif); margin-top: .5rem; }
+  .steps p { color: var(--cream-dim); font-size: .9rem; margin: .5rem 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; margin-top: 2rem; }
+  .facts div { border-top: 1px solid var(--cream-faint); padding-top: 1rem; }
+  .facts b { display: block; font: 400 clamp(3rem, 6vw, 4.6rem)/1 var(--serif); }
+  .facts span { color: var(--cream-dim); font-size: .9rem; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; }
+  .why { list-style: none; padding: 0; margin: 1.6rem 0 0; }
+  .why li { padding: .8rem 0; border-top: 1px solid var(--cream-faint); color: var(--cream-dim); }
+  .stack { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .stack li { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--cream-faint); border-radius: 999px; padding: .45rem .85rem; font-size: .88rem; }
+  .stack img { width: 16px; height: 16px; }
+  .install { margin-top: 1.4rem; display: flex; gap: .8rem; padding: .9rem 1.1rem; border-radius: 10px; background: rgba(5, 10, 28, .7); border: 1px solid var(--cream-faint);
+    font: 400 .82rem/1.5 var(--mono); overflow-x: auto; white-space: nowrap; }
+  .install span { color: #f2a35f; }
+  .links { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--cream-faint); }
+  .links a { color: var(--cream); text-decoration: none; }
+  .gh { font-size: .95rem; text-decoration: underline !important; text-decoration-color: rgba(246, 239, 228, .35) !important; text-underline-offset: .25em; }
+  .next { text-align: right; }
+  .next b { display: block; font: 400 2rem/1.1 var(--serif); transition: color .3s; }
+  .next:hover b { color: #f2a35f; }
+
+  /* ---------- new scenes (fOS, Escape Room) ---------- */
+  .fx-scene { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: #0a122e; border: 1px solid #303e69; font: 400 12px/1.4 var(--sans); color: var(--cream); }
+  .fos { display: grid; grid-template-columns: 92px 1fr; }
+  .fos-side { border-right: 1px solid #303e69; padding: 12px 8px; display: grid; align-content: start; gap: 2px; }
+  .fos-side span { padding: 4px 8px; border-radius: 6px; color: rgba(246, 239, 228, .55); font-size: 11px; }
+  .fos-side span.on { background: rgba(226, 118, 58, .16); color: #f2a35f; }
+  .fos-main { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .fos-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .fos-top b { font: 400 22px var(--serif); }
+  .fos-clock { font: 400 13px var(--mono); color: var(--cream-dim); }
+  .fos-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+  .fos-card { border: 1px solid #303e69; border-radius: 8px; padding: 9px 10px; }
+  .fos-h { margin: 0 0 6px; font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: rgba(246, 239, 228, .55); }
+  .fos-task { margin: 0; padding: 4px 0; display: flex; gap: 8px; align-items: center; }
+  .fos-task i { width: 11px; height: 11px; border: 1px solid rgba(246, 239, 228, .5); border-radius: 3px; flex: none; }
+  .playing .fos-task { animation: fos-done 9s infinite; animation-delay: calc(var(--i) * 1.1s + .6s); }
+  .playing .fos-task i { animation: fos-tick 9s infinite; animation-delay: calc(var(--i) * 1.1s + .6s); }
+  @keyframes fos-done { 0%, 8% { opacity: 1; } 12%, 78% { opacity: .45; text-decoration: line-through; } 84%, 100% { opacity: 1; } }
+  @keyframes fos-tick { 0%, 8% { background: transparent; } 12%, 78% { background: #e2763a; border-color: #e2763a; } 84%, 100% { background: transparent; } }
+  .fos-habits { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fos-habits span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--cream-dim); }
+  .fos-habits i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(159, 179, 230, .8); }
+  .playing .fos-habits i { animation: fos-habit 9s infinite; animation-delay: calc(var(--i) * .5s + 1s); }
+  @keyframes fos-habit { 0%, 6% { background: transparent; } 10%, 78% { background: #9fb3e6; } 84%, 100% { background: transparent; } }
+  .fos-bar { height: 6px; border-radius: 3px; background: #1a2a5a; overflow: hidden; }
+  .fos-bar i { display: block; height: 100%; width: 69%; background: linear-gradient(90deg, #6f84bd, #e2763a); transform-origin: left; }
+  .playing .fos-bar i { animation: fos-fill 9s infinite; }
+  @keyframes fos-fill { 0%, 5% { transform: scaleX(0); } 25%, 80% { transform: scaleX(1); } 86%, 100% { transform: scaleX(0); } }
+  .fos-small { margin: 4px 0 0; font-size: 10px; color: rgba(246, 239, 228, .55); }
+  .fos-claude { margin-top: auto; display: flex; gap: 10px; align-items: center; border: 1px solid rgba(242, 163, 95, .4); border-radius: 8px; padding: 8px 10px; background: rgba(226, 118, 58, .08); }
+  .fos-claude p { margin: 0; flex: 1; }
+  .fos-who { font: 400 10px var(--mono); color: #f2a35f; }
+  .fos-ok { border-radius: 999px; background: var(--cream); color: #10204d; padding: 4px 10px; font-size: 11px; font-weight: 500; }
+  .playing .fos-claude { animation: fos-claude 9s infinite; }
+  @keyframes fos-claude { 0%, 38% { opacity: 0; transform: translateY(8px); } 44%, 80% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: translateY(8px); } }
+
+  .esc { display: flex; flex-direction: column; background: linear-gradient(180deg, #0a122e, #050a1c); }
+  .esc-room { position: relative; flex: 1; min-height: 0; padding: 10px 14px 0; }
+  .esc-room svg { width: 100%; height: 100%; }
+  .esc-knob { fill: rgba(246, 239, 228, .45); }
+  .playing .esc-knob { animation: esc-knob 9s infinite; }
+  @keyframes esc-knob { 0%, 70% { fill: rgba(246, 239, 228, .45); } 75%, 88% { fill: #f2a35f; } 94%, 100% { fill: rgba(246, 239, 228, .45); } }
+  .esc-room-name { position: absolute; top: 10px; left: 14px; font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: rgba(246, 239, 228, .55); }
+  .esc-talk { padding: 8px 14px; display: grid; gap: 6px; border-top: 1px solid #303e69; }
+  .esc-talk p { margin: 0; display: grid; gap: 1px; }
+  .esc-talk span { font: 400 10px var(--mono); color: rgba(246, 239, 228, .55); }
+  .esc-npc span { color: #9fb3e6; }
+  .esc-talk em { font-style: normal; }
+  .esc-npc em { font: italic 400 15px/1.25 var(--serif); }
+  .playing .esc-you { animation: esc-line 9s infinite; }
+  .playing .esc-npc { animation: esc-line 9s infinite 1.4s; }
+  @keyframes esc-line { 0%, 4% { opacity: 0; transform: translateY(6px); } 10%, 82% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+  .esc-inv { display: flex; align-items: center; gap: 6px; padding: 8px 14px 10px; border-top: 1px solid #303e69; }
+  .esc-inv span { border: 1px solid #303e69; border-radius: 6px; padding: 3px 9px; font-size: 11px; color: var(--cream-dim); }
+  .esc-inv span.key { border-style: dashed; color: rgba(246, 239, 228, .35); }
+  .playing .esc-inv span.key { animation: esc-key 9s infinite; }
+  @keyframes esc-key { 0%, 58% { border-color: #303e69; color: rgba(246, 239, 228, .35); } 64%, 88% { border: 1px solid #e2763a; color: #f2a35f; } 94%, 100% { border-color: #303e69; } }
+  @media (prefers-reduced-motion: reduce) { .playing * { animation: none !important; } }
+
+  @media (max-width: 860px) {
+    .top, .two { grid-template-columns: 1fr; gap: 2.4rem; }
+    .steps { grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+    .facts { grid-template-columns: 1fr; }
+    .scene { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="wrap" id="page"></main>
+
+<script src="../projects/shared.js"></script>
+<script src="../projects/extra.js"></script>
+<script src="project-extra.js"></script>
+<script>
+// The old scenes are styled by the old site's Tailwind build: load it, swap the teal/rust palette
+// for the new navy/ember one, and inject it. shortcut: string swap on compiled CSS, mockup only;
+// the real build re-themes the scene components directly.
+const SWAP = [
+  ['47 168 159', '226 118 58'], ['31 139 132', '199 95 44'], ['94 186 181', '242 163 95'], ['21 115 111', '160 70 30'], ['10 67 66', '90 40 18'],
+  ['240 249 248', '254 244 234'], ['217 239 240', '252 228 205'],
+  ['217 117 70', '111 132 189'], ['232 152 117', '159 179 230'], ['200 92 46', '79 102 170'], ['168 61 30', '47 76 146'], ['138 47 23', '30 55 120'],
+  ['107 30 15', '18 36 90'], ['244 184 160', '190 205 240'], ['248 212 197', '215 225 248'], ['254 246 243', '240 244 252'],
+  ['8 8 15', '5 10 28'], ['18 18 29', '10 18 46'], ['30 30 46', '20 32 70'], ['58 58 82', '48 62 105'], ['85 85 110', '80 92 130'],
+  ['117 117 140', '120 130 165'], ['157 157 175', '165 172 200'], ['201 201 217', '205 210 228'], ['217 215 230', '220 224 236'], ['244 244 248', '240 242 248'],
+  ['#2fa89f', '#e2763a'], ['#12121d', '#0a122e'], ['#08080f', '#050a1c'], ['#3a3a52', '#303e69'], ['#d9d7e6', '#dce0ec'],
+  ['47, 168, 159', '226, 118, 58'],
+];
+async function loadOldStyles() {
+  const css = (await Promise.all(['../projects/styles.css', '../projects/scenes.css'].map(u => fetch(u).then(r => r.text())))).join('\n');
+  // drop the old base layer (body colours, headings) so only utilities and scene rules apply
+  const noBase = css.replace(/\/\*! tailwindcss[\s\S]*?(?=\.container|\.sr-only|\.pointer-events-none)/, '');
+  document.getElementById('old-styles').textContent = SWAP.reduce((s, [a, b]) => s.split(a).join(b), noBase);
+}
+
+const logo = t => LOGO[t] ? `<img src="https://cdn.simpleicons.org/${LOGO[t]}/f6efe4" alt="" onerror="this.remove()">` : '';
+
+function render(id) {
+  const p = PROJECTS.find(x => x.id === id) || PROJECTS[0], r = RICH[p.id];
+  const next = PROJECTS.find(x => x.id === ORDER[(ORDER.indexOf(p.id) + 1) % ORDER.length]);
+  document.title = `${p.title} — Federico Santini`;
+  document.getElementById('page').innerHTML = `
+    <div class="top">
+      <div>
+        <p class="meta measure"><span>${p.kind}</span><span>${p.status}</span>${VERSIONS[p.id] ? `<span class="v">v${VERSIONS[p.id]}</span>` : ''}</p>
+        <h1>${p.title}</h1>
+        <p class="hook">${p.hook}</p>
+        <div class="lead"><p><b>The problem.</b> ${p.problem}</p><p><b>How it works.</b> ${p.how}</p></div>
+      </div>
+      <div class="scene" data-scene>${SCENES[p.id]()}</div>
+    </div>
+    <section class="block"><h2>How it <em>works</em></h2>
+      <ol class="steps">${r.steps.map(([t, d]) => `<li><b>${t}</b><p>${d}</p></li>`).join('')}</ol></section>
+    <section class="block"><h2>In <em>numbers</em></h2>
+      <div class="facts">${r.facts.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
+    <section class="block two">
+      <div><h2>Why it's built <em>this way</em></h2><ul class="why">${p.methods.map(m => `<li>${m}</li>`).join('')}</ul></div>
+      <div><h2>The <em>stack</em></h2><ul class="stack">${p.tags.map(t => `<li>${logo(t)}${t}</li>`).join('')}</ul>
+        ${r.install ? `<div class="install"><span>$</span>${r.install}</div>` : ''}</div>
+    </section>
+    <nav class="links">
+      <a class="gh" href="${p.url}" target="_blank" rel="noopener">View ${p.title} on GitHub</a>
+      <a class="next" href="?id=${next.id}"><span class="measure">Next project</span><b>${next.title} &rarr;</b></a>
+    </nav>`;
+  playWhenVisible();
+}
+
+const id = new URLSearchParams(location.search).get('id') || 'blueprint';
+loadOldStyles().finally(() => render(id));
+</script>
+</body>
+</html>
