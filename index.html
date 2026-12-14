@@ -1,41 +1,23 @@
 <!doctype html>
-<html lang="en">
+<!-- index.html — the single page of the portfolio; React mounts in #root (src/main.tsx). Dark only. -->
+<html lang="en" class="dark at-hero">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Federico Santini — Computer Engineering student & full-stack developer. Building scalable software, AI solutions, and cloud infrastructure." />
-    <meta name="keywords" content="Federico Santini, portfolio, computer engineering, web development, software engineer, React, TypeScript" />
+    <meta name="description" content="Federico Santini, software engineer in Milan: AI agents, cloud on Azure and tools for developers. Ten projects, from a voice assistant to a Claude Code plugin." />
     <meta name="author" content="Federico Santini" />
-    <meta name="theme-color" content="#08080f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050a1c" />
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Federico Santini | Portfolio" />
-    <meta property="og:description" content="Computer Engineering student & full-stack developer. Building scalable software, AI solutions, and cloud infrastructure." />
+    <meta property="og:title" content="Federico Santini — Software engineer" />
+    <meta property="og:description" content="AI agents, cloud on Azure and tools for developers. Ten projects to explore." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/og-aurora.png" />
+    <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <title>Federico Santini | Portfolio</title>
-
-    <!-- Apply theme before paint to avoid a flash. Defaults to dark. -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('theme');
-          if (saved === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
+    <title>Federico Santini — Software engineer</title>
   </head>
   <body>
     <div id="root"></div>

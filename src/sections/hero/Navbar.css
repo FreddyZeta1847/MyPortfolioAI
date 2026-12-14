@@ -1,0 +1,4 @@
+/* Navbar.css — styles of the top bar (placeholder). */
+.topbar { position: fixed; inset: 0 0 auto; z-index: 30; }
+.topbar ul { display: flex; gap: 2rem; list-style: none; padding: 1.4rem 0; }
+html.at-hero .topbar { display: none; }

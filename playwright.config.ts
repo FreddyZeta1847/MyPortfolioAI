@@ -7,6 +7,8 @@
  */
 import { defineConfig } from '@playwright/test';
 
+// No @types/node in this project: only the env var is needed.
+declare const process: { env: Record<string, string | undefined> };
 const PORT = process.env.E2E_PORT ?? '5180';
 
 export default defineConfig({
