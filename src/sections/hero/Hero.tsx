@@ -6,14 +6,24 @@
  * space. Also renders the tunnel's canvas (#warp) and the black veil (#veil), which only the home
  * page needs. Stars follow the pointer through heroSky.ts.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { paintHeroStars, startSky } from './heroSky';
+import { goFromHero } from './tunnel';
 import './Hero.css';
 
 const DEPTHS = [2, 4, 8] as const;
+const STREAKS = 26;
+
+/** Streaks of the button: angles and delays scattered so the loop never looks in step. */
+const makeStreaks = () => Array.from({ length: STREAKS }, (_, i) => ({
+  '--a': `${(i / STREAKS) * 360 + Math.random() * 14}deg`,
+  '--d': `${(-Math.random() * 1.15).toFixed(2)}s`,
+}) as CSSProperties);
 
 export default function Hero() {
   const dawn = useRef<HTMLDivElement>(null);
+  const streaks = useMemo(makeStreaks, []);
   const layers = useRef<(SVGSVGElement | null)[]>([]);
 
   useEffect(() => {
@@ -44,7 +54,9 @@ export default function Hero() {
           <h1>Software engineer, <em>building with agents.</em></h1>
           <p>I design and ship AI and cloud applications, from the first sketch to production on Azure, with coding agents like Claude Code as part of the team. Computer Engineering at Politecnico di Milano.</p>
           <div className="actions">
-            <button className="pill solid launch" type="button"><span className="fx" aria-hidden="true" />Explore my universe</button>
+            <button className="pill solid launch" type="button" onClick={() => goFromHero('work')}>
+              <span className="fx" aria-hidden="true">{streaks.map((style, i) => <i key={i} style={style} />)}</span>Explore my universe
+            </button>
             <a className="text" href="/CV.pdf" download>Download CV</a>
           </div>
         </div>

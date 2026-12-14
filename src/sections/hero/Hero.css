@@ -18,6 +18,23 @@ html.in-space .hero { display: none; }
 .dawn svg.sky-layer { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); will-change: transform;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); }
 
+/* "Explore my universe": on hover the pill turns to night sky and a tiny warp streams out from its centre */
+.launch { position: relative; overflow: hidden; isolation: isolate; transition: color .6s, border-color .6s, box-shadow .6s; }
+.launch::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity .7s cubic-bezier(.16, 1, .3, 1);
+  background: radial-gradient(120% 140% at 50% 50%, #12245a 0%, #08102a 55%, #050a1c 100%); }
+.launch .fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.launch .fx i { position: absolute; left: 50%; top: 50%; width: 12px; height: 1px; transform-origin: 0 50%; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 236, 210, 0), rgba(255, 236, 210, .95)); }
+.pill.launch:hover, .pill.launch:focus-visible { transform: none; color: var(--cream); border-color: rgba(246, 239, 228, .3); box-shadow: 0 10px 34px -14px rgba(5, 10, 28, .9); }
+.launch:hover::before, .launch:focus-visible::before { opacity: 1; }
+.launch:hover .fx i, .launch:focus-visible .fx i { animation: streak 1.15s cubic-bezier(.55, 0, .9, .45) var(--d) infinite; }
+@keyframes streak {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(6px) scaleX(.3); }
+  30% { opacity: .9; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(130px) scaleX(2.6); }
+}
+@media (prefers-reduced-motion: reduce) { .launch:hover .fx i, .launch:focus-visible .fx i { animation: none; } }
+
 .hero-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(14vh + 4.6rem); }
 .hero h1 { font: 400 clamp(3.1rem, 7vw, 6rem)/1 var(--serif); letter-spacing: -.015em; max-width: 18ch; text-wrap: balance; }
 .hero h1 em { font-style: italic; }
