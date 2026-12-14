@@ -77,3 +77,37 @@ test('no shooting stars while the visitor is on the dawn', async ({ page }) => {
   }));
   expect(fired).toBe(0);
 });
+
+test('a star field also follows its section growing taller', async ({ page }) => {
+  await enterSpace(page, 'skills');
+  await page.evaluate(() => { document.getElementById('skills')!.style.minHeight = '3000px'; });
+  await page.waitForTimeout(500);
+  const [vbHeight, height] = await page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>('#skills .starfield')!;
+    return [svg.viewBox.baseVal.height, svg.clientHeight];
+  });
+  expect(vbHeight).toBe(height);
+});
+
+test('shooting stars start inside the screen, even in a tall section', async ({ page }) => {
+  test.setTimeout(60_000);
+  await enterSpace(page, 'work');
+  await page.evaluate(() => {
+    const work = document.getElementById('work')!;
+    work.style.minHeight = '5000px';
+    window.scrollTo({ top: work.offsetTop + 3800, behavior: 'instant' });
+  });
+  const starts = await page.evaluate(() => new Promise<number[]>((done) => {
+    const tops: number[] = [];
+    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
+      if ((n as Element).classList?.contains('meteor')) tops.push((n as Element).getBoundingClientRect().top);
+    }))).observe(document.getElementById('work')!, { childList: true });
+    setTimeout(() => done(tops), 15000);
+  }));
+  expect(starts.length).toBeGreaterThan(0);
+  const screen = await page.evaluate(() => innerHeight);
+  for (const top of starts) {
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top).toBeLessThan(screen);
+  }
+});

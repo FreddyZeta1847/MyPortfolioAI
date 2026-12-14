@@ -2,8 +2,9 @@
  * sky.ts
  *
  * Still star fields and shooting stars, shared by the sky sections (ported from the mockup).
- * stars() clears the svg and draws `count` stars at its current CSS size; starsFollowingWidth() does
- * the same and redraws when the width changes (a rotated tablet), returning a stop function.
+ * stars() clears the svg and draws `count` stars at its current CSS size; starsFollowingSize() does
+ * the same and redraws on every size change (a rotated tablet, a planet opening), returning a stop
+ * function.
  * seeded() gives the mockup's repeatable generator. meteors() fires a shooting star now and then
  * inside a section while it is on screen in space, and returns a stop function; it does nothing
  * with reduced motion.
@@ -32,14 +33,9 @@ export function stars(svg: SVGSVGElement, count: number, rand: () => number = Ma
   }
 }
 
-/** Redraws only on a width change: a taller section (a planet opening) keeps its stars. */
-export function starsFollowingWidth(svg: SVGSVGElement, count: number, rand?: () => () => number): () => void {
-  let width = -1;
-  const watch = new ResizeObserver(() => {
-    if (svg.clientWidth === width) return;
-    width = svg.clientWidth;
-    stars(svg, count, rand?.());
-  });
+/** Same seed on every redraw: the stars stretch with the section instead of jumping around. */
+export function starsFollowingSize(svg: SVGSVGElement, count: number, seed: number): () => void {
+  const watch = new ResizeObserver(() => stars(svg, count, seeded(seed)));
   watch.observe(svg);
   return () => watch.disconnect();
 }
@@ -50,12 +46,18 @@ function inView(section: HTMLElement): boolean {
   return getMode() === 'space' && r.bottom > 0 && r.top < window.innerHeight;
 }
 
+/** The visible band of the section, in its own coordinates. */
+function visibleBand(section: HTMLElement): [number, number] {
+  const r = section.getBoundingClientRect();
+  return [Math.max(0, -r.top), Math.min(section.clientHeight, window.innerHeight - r.top)];
+}
+
 function fireMeteor(section: HTMLElement): void {
-  const m = document.createElement('div'), w = section.clientWidth, h = section.clientHeight;
+  const m = document.createElement('div'), w = section.clientWidth, [from, to] = visibleBand(section);
   const ang = 18 + Math.random() * 16, len = 380 + Math.random() * 260;
   m.className = 'meteor';
   m.style.left = w * (.1 + Math.random() * .7) + 'px';
-  m.style.top = h * (.05 + Math.random() * .45) + 'px';
+  m.style.top = from + (to - from) * (.05 + Math.random() * .45) + 'px'; // the upper half of what is on screen
   section.appendChild(m);
   const dx = Math.cos(ang * Math.PI / 180) * len, dy = Math.sin(ang * Math.PI / 180) * len;
   m.animate([
