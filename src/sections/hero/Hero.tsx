@@ -4,8 +4,9 @@
  * The hero (section id "top"): the grainy dawn, the title, the description, "Explore my universe"
  * and "Download CV". It is its own page; the tunnel (tunnel.ts) takes the visitor from here into
  * space. Also renders the tunnel's canvas (#warp) and the black veil (#veil), which only the home
- * page needs. Stars follow the pointer through heroSky.ts and are repainted whenever the dawn changes
- * size, also when it comes back from display:none (home entered in space, then back to the hero).
+ * page needs, and the dawn's warm strip for iOS Safari's bottom toolbar (Hero.css). Stars follow
+ * the pointer through heroSky.ts and are repainted whenever the dawn changes size, also when it
+ * comes back from display:none (home entered in space, then back to the hero).
  */
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
@@ -44,6 +45,7 @@ export default function Hero() {
     <>
       <canvas id="warp" aria-hidden="true" />
       <div id="veil" aria-hidden="true" />
+      <div className="dawn-edge" aria-hidden="true" />
       <header className="hero" id="top">
         <div className="dawn" aria-hidden="true" ref={dawn}>
           <div className="sunglow" />

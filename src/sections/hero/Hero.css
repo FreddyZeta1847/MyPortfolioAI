@@ -5,7 +5,7 @@
  * tunnel canvas. The hero is its own page; the "leaving" classes are used by the tunnel (tunnel.ts).
  */
 html.in-space #top.hero { display: none; }
-#top.hero { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; background: #000; overflow: hidden; }
+#top.hero { position: relative; height: 100vh; height: calc(100lvh + env(safe-area-inset-bottom)); /* the dawn reaches under Safari's toolbar and the home bar */ display: flex; flex-direction: column; background: #000; overflow: hidden; }
 .dawn { position: absolute; inset: 0; transform-origin: 50% 55%; will-change: transform; transition: transform 2.4s cubic-bezier(.16, 1, .3, 1);
   background: linear-gradient(180deg, #08102a 0%, #12245a 30%, #2f4c92 58%, #6f84bd 72%, #e9c7a6 82%, #ec9c62 90%, #c75f2c 100%); }
 .dawn::after { content: ""; position: absolute; left: 50%; bottom: -38vh; width: 120vw; height: 60vh; transform: translateX(-50%);
@@ -57,6 +57,13 @@ html.in-space #top.hero { display: none; }
 
 .grain { transition: opacity .6s; }
 html.leaving .grain { opacity: 0; }
+/* iOS Safari 26 colours the band under its bottom toolbar from a solid fixed layer at the bottom edge
+   (else from the night page background): on the dawn, which never scrolls, a warm strip mostly off
+   screen. Space has none, so there the toolbar shrinks and the site shows through. */
+.dawn-edge { display: none; }
+@supports (-webkit-touch-callout: none) {
+  html.at-hero .dawn-edge { display: block; position: fixed; left: 0; right: 0; bottom: -8px; height: 12px; background: #ce703e; pointer-events: none; z-index: 2147483647; }
+}
 #veil { position: fixed; inset: 0; z-index: 39; background: #000; opacity: 0; pointer-events: none; }
 /* Warp canvas (the tunnel) */
 #warp { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0; }

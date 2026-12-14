@@ -6,7 +6,8 @@
  * link, the fOS and Escape Room scenes, reduced motion and the phone layout. Every bare selector is
  * scoped under .project-page so the home sections are never touched.
  */
-#project-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* 8px short of the top and bottom edges: iOS Safari 26 would paint a solid band under its toolbar */
+#project-sky { position: fixed; inset: 8px 0; width: 100%; height: calc(100% - 16px); pointer-events: none; }
 .gal { position: fixed; pointer-events: none; will-change: transform, opacity;
   opacity: calc(1 - var(--p, 0) * .8); transform: translateY(calc(var(--p, 0) * -7vh)) scale(calc(1 + var(--p, 0) * .16)); }
 .gal canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(var(--pa)) scaleY(var(--tilt)); }
@@ -18,7 +19,7 @@
 .project-page.flown { --wait: 1.25s; } /* opened from the field of galaxies: the title rises as the flight lands */
 
 /* the back button, fixed where the top bar would be */
-.project-page .back-btn { position: fixed; top: 1.5rem; left: max(1.5rem, calc((100% - 1180px) / 2)); z-index: 2;
+.project-page .back-btn { position: fixed; top: calc(1.5rem + env(safe-area-inset-top)); left: max(1.5rem, calc((100% - 1180px) / 2)); z-index: 2;
   background: rgba(10, 18, 46, .84); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border-color: rgba(246, 239, 228, .42); color: var(--cream); }
 .project-page .back-btn:hover { background: rgba(24, 36, 78, .92); }
@@ -157,7 +158,7 @@
 
 @media (max-width: 860px) {
   /* one column: the text scrolls under the fixed back button, so a fade like the top bar's hides it */
-  .project-page::before { content: ""; position: fixed; inset: 0 0 auto; height: 5.5rem; z-index: 2; pointer-events: none;
+  .project-page::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(5.5rem + env(safe-area-inset-top)); z-index: 2; pointer-events: none;
     background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 55%, rgba(5, 10, 28, 0) 100%); }
   .project-page .back-btn { z-index: 3; }
   .project-page .chapter { grid-template-columns: minmax(0, 1fr); padding: 3.4rem 0; --ind: 3.4rem; }

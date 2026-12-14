@@ -6,7 +6,7 @@
  * while scrolling down. Small screens keep only the name and the button. The root keeps the class
  * "topbar" (the galaxy flight hides it with html.viewing .topbar).
  */
-.topbar { position: fixed; inset: 0 0 auto; z-index: 30; transition: opacity .5s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
+.topbar { position: fixed; inset: 0 0 auto; padding-top: env(safe-area-inset-top); z-index: 30; transition: opacity .5s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
 /* In space the bar blends into the sky: no box, no border, a soft fade behind it keeps it legible */
 .topbar::before { content: ""; position: absolute; inset: 0 0 -60px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s;
   background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 50%, rgba(5, 10, 28, 0) 100%); }

@@ -4,14 +4,12 @@
  * Root of the portfolio: the film grain and either the home page at "/" (top bar, the hero, then
  * the sections in space) or one project's page at "/projects/<slug>" (no top bar: the page has its
  * own back button). Coming back home from a project lands in space, at the section asked for
- * (default: the work), without the hero tunnel. The phone browser's toolbar takes the colour of the
- * bottom of the screen (edgeTint).
+ * (default: the work), without the hero tunnel.
  */
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import Navbar from './sections/hero/Navbar';
 import Hero from './sections/hero/Hero';
 import { setMode } from './lib/mode';
-import { startEdgeTint } from './lib/edgeTint';
 import { projectSlugOf, scrollToPendingSection, usePathname } from './lib/router';
 
 // Lazy chunks, but all requested on the first render: the tunnel must find every section id.
@@ -60,8 +58,6 @@ export default function App() {
   const path = usePathname();
   const slug = projectSlugOf(path);
   useRouteChange(path);
-  useEffect(startEdgeTint, []);
-  useEffect(() => { window.dispatchEvent(new Event('scroll')); }, [path]); // the edge's section changed with the page
 
   return (
     <>

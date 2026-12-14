@@ -1,42 +1,38 @@
 /**
  * e2e/edge.spec.ts
  *
- * Safari 26 on the phone colours its top and bottom toolbars from solid fixed strips at the screen
- * edges (theme-color, for the top, on older browsers): each follows the colour of the page at its
- * edge — on the dawn night at the top and warm at the bottom, night in the galaxies and on a
- * project page, warm at the bottom at the end of the contact section. The strips exist only on iOS.
+ * iOS Safari 26 paints a solid band under its bottom toolbar, and stops shrinking it on scroll, when
+ * a visible fixed layer as wide as the screen touches the bottom edge. In space and on project pages
+ * nothing may (the site shows through the toolbar, which shrinks while scrolling); only the dawn,
+ * which never scrolls, has its own warm strip there, shown on iOS only.
  */
 import { test, expect, enterSpace } from './fixtures';
+import type { Page } from '@playwright/test';
 
-const tint = (page: import('@playwright/test').Page) => page.evaluate(() => [
-  document.querySelector('meta[name="theme-color"]')!.getAttribute('content'),
-  getComputedStyle(document.querySelector('.edge-tint.top')!).backgroundColor,
-  getComputedStyle(document.querySelector('.edge-tint.bottom')!).backgroundColor,
-]);
+/** Visible fixed layers, at least 80% of the screen wide, within 3px of the bottom edge. */
+const bottomLayers = (page: Page) => page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>('body *'))
+  .filter((el) => {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    return s.position === 'fixed' && s.display !== 'none' && s.visibility === 'visible' && +s.opacity > 0
+      && r.width >= innerWidth * 0.8 && r.bottom >= innerHeight - 3 && r.top < innerHeight;
+  })
+  .map((el) => el.id || el.className.toString()));
 
-test('each toolbar colour follows its edge of the screen', async ({ page }) => {
-  await page.goto('/');
-  await expect.poll(() => tint(page)).toEqual(['#09122e', 'rgb(9, 18, 46)', 'rgb(206, 112, 62)']);
+test('in space no fixed layer touches the bottom edge', async ({ page }) => {
+  await enterSpace(page, 'skills');
+  await page.waitForTimeout(800);
+  expect(await bottomLayers(page)).toEqual([]);
+});
 
-  await enterSpace(page, 'work');
-  await expect.poll(() => tint(page)).toEqual(['#060b1f', 'rgb(6, 11, 31)', 'rgb(6, 11, 31)']);
-
-  await page.locator('#contact').waitFor();
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(async () => (await tint(page))[2]).toBe('rgb(138, 54, 25)');
-
+test('on a project page no fixed layer touches the bottom edge', async ({ page }) => {
   await page.goto('/projects/sift');
-  await expect.poll(() => tint(page)).toEqual(['#060b1f', 'rgb(6, 11, 31)', 'rgb(6, 11, 31)']);
+  await expect(page.locator('h1')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await bottomLayers(page)).toEqual([]);
 });
 
-test('the page background stays night (it would tint a toolbar with no strip)', async ({ page }) => {
+test('the dawn strip is never seen outside iOS', async ({ page }) => {
   await page.goto('/');
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(5, 10, 28)');
-});
-
-test('the toolbar strips are never seen outside iOS', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.edge-tint')).toHaveCount(2);
-  for (const strip of await page.locator('.edge-tint').all()) await expect(strip).toBeHidden();
+  await expect(page.locator('.dawn-edge')).toHaveCount(1);
+  await expect(page.locator('.dawn-edge')).toBeHidden();
 });

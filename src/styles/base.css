@@ -3,7 +3,7 @@
  *
  * The mockup's shared look (mockups/redesign/tone-sample.html): colour and font variables, body,
  * film grain, layout helpers (.wrap, .measure, .lede, .actions), the pill buttons, section titles,
- * star fields, shooting stars, the iOS toolbar strip and the scrollbar. Sections use these names and never redefine them.
+ * star fields, shooting stars and the scrollbar. Sections use these names and never redefine them.
  */
 @import '@fontsource/instrument-serif/400.css';
 @import '@fontsource/instrument-serif/400-italic.css';
@@ -28,17 +28,9 @@ body { background: var(--night); color: var(--cream); font: 400 1rem/1.6 var(--s
 a { color: inherit; text-underline-offset: .25em; }
 :focus-visible { outline: 1.5px solid var(--cream); outline-offset: 4px; border-radius: 999px; }
 
-/* iOS Safari 26 tints its toolbars from solid fixed elements at the screen edges: a strip above
-   everything at each edge, mostly off screen, coloured by edgeTint.ts; other browsers never show it */
-.edge-tint { display: none; }
-@supports (-webkit-touch-callout: none) {
-  .edge-tint { display: block; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; z-index: 2147483647; }
-  .edge-tint.top { top: -8px; }
-  .edge-tint.bottom { bottom: -8px; }
-}
-
-/* Film grain over the whole page */
-.grain { position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .28; mix-blend-mode: soft-light;
+/* Film grain over the whole page. It stops 8px short of the top and bottom edges: iOS Safari 26 paints
+   a solid band under its toolbar for a fixed layer touching an edge, and the toolbar stops shrinking */
+.grain { position: fixed; inset: 8px -50%; pointer-events: none; z-index: 50; opacity: .28; mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 .wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
