@@ -111,10 +111,12 @@ export function flyInto(button: HTMLElement, slug: string): void {
   const overlay = makeOverlay(button, rect);
   liftPage(button);
   const flight = overlay.animate([{ transform: 'none' }, { transform: toStage(rect) }], { duration: FLY_IN_MS, easing: FLY_EASE, fill: 'forwards' });
-  void flight.finished.then(() => {
+  const land = () => {
     toProject(slug);
     keepUntilReady(overlay);
-  });
+  };
+  void flight.finished.then(land, land); // a cancelled flight still lands
+
 }
 
 /** Coming back: the galaxy flies from the stage to its place in the field. */
@@ -129,11 +131,12 @@ export function flyBack(slug: string): void {
   const { work, field } = sections();
   const flight = overlay.animate([{ transform: toStage(rect) }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE });
   window.setTimeout(() => field.classList.remove('diving'), 380); // the others come back as we pull away
-  void flight.finished.then(() => {
+  const land = () => {
     button.style.visibility = '';
     overlay.remove();
     root().classList.remove('viewing');
     work.classList.remove('lifted');
     focus();
-  });
+  };
+  void flight.finished.then(land, land); // a cancelled flight still lands
 }

@@ -32,6 +32,19 @@ test.describe('galaxies', () => {
     }
   });
 
+  test('a flight cancelled halfway still lands on the project', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'one device is enough');
+    await enterSpace(page, 'work');
+    await open(page, 'jarvis', false);
+    await page.waitForTimeout(150);
+    await page.evaluate(() => document.getAnimations().forEach((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target as Element | null;
+      if (target?.closest('.fly-layer')) a.cancel();
+    }));
+    await expect(page).toHaveURL(/\/projects\/jarvis$/);
+    await expect(page.locator('.fly-layer')).toHaveCount(0, { timeout: 5000 });
+  });
+
   test('on a touch screen the first tap shows the message and the second opens', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'touch only');
     await enterSpace(page, 'work');
