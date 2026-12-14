@@ -30,7 +30,8 @@ export default function Hero() {
   useEffect(() => {
     const svgs = layers.current.filter((l): l is SVGSVGElement => l !== null);
     const paint = () => svgs.forEach((svg, i) => paintHeroStars(svg, i as 0 | 1 | 2));
-    const watch = new ResizeObserver(paint); // fires once at the start too
+    paint(); // now: the observer's first call comes a frame later
+    const watch = new ResizeObserver(paint);
     svgs.forEach((svg) => watch.observe(svg));
     const stop = startSky(svgs, dawn.current!);
     return () => {
