@@ -1,8 +1,10 @@
 /**
  * edgeTint.ts
  *
- * Safari on the phone colours its toolbar from the page's background (from theme-color on older
- * versions). startEdgeTint() keeps both equal to the colour at the bottom edge of the screen: the
+ * Safari 26 on the phone colours its bottom toolbar from a solid fixed element touching the bottom
+ * edge (the film grain, a full-screen overlay, would freeze it); older browsers use the body
+ * background or theme-color. startEdgeTint() adds a thin strip there (shown only on iOS, under the
+ * toolbar) and keeps all three equal to the colour at the bottom edge of the screen: the
  * dawn's on the hero, in space the colour of the section under the edge, blended along it. The
  * colours are in edgeColours.ts.
  */
@@ -22,12 +24,17 @@ function edgeColour(): string {
 /** Follows scroll, resize and mode changes, once per frame; returns a stop function. */
 export function startEdgeTint(): () => void {
   const meta = document.querySelector('meta[name="theme-color"]');
+  const strip = document.createElement('div');
+  strip.className = 'edge-tint';
+  strip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(strip);
   let frame = 0;
   const apply = () => {
     frame = 0;
     const colour = edgeColour();
     meta?.setAttribute('content', colour);
     document.body.style.backgroundColor = colour;
+    strip.style.backgroundColor = colour;
   };
   const later = () => { frame ||= requestAnimationFrame(apply); };
   apply();
@@ -39,5 +46,6 @@ export function startEdgeTint(): () => void {
     window.removeEventListener('resize', later);
     unsubscribe();
     cancelAnimationFrame(frame);
+    strip.remove();
   };
 }
