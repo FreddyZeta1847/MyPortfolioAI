@@ -1,18 +1,14 @@
 /**
  * Stars.tsx
  *
- * The fixed field of stars behind a project page (and the not-found page), redrawn on resize.
+ * The fixed field of stars behind a project page (and the not-found page). Seeded and redrawn once the
+ * size settles, so a phone hiding its address bar stretches the same stars instead of new ones.
  */
 import { useEffect, useRef } from 'react';
-import { stars } from '../../lib/sky';
+import { starsFollowingSize } from '../../lib/sky';
 
 export default function Stars() {
   const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    const draw = () => ref.current && stars(ref.current, 320);
-    draw();
-    window.addEventListener('resize', draw);
-    return () => window.removeEventListener('resize', draw);
-  }, []);
+  useEffect(() => starsFollowingSize(ref.current!, 320, 3), []);
   return <svg id="project-sky" ref={ref} aria-hidden="true" />;
 }
