@@ -27,7 +27,7 @@
   .sky-part { padding-bottom: 11rem; }
   .sites { grid-template-columns: 1fr; gap: 2.5rem; }
   .site + .site { margin-top: 0; }
-  .site .sight { height: 270px; }
+  .site .sight { height: 225px; }
   .site .sight span { display: none; }
   .site .yr { display: inline; }
   .site + .site .sight { display: none; }
