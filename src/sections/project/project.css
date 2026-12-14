@@ -175,4 +175,4 @@
   .project-page .hero-copy { grid-template-columns: 1fr; }
   .project-page .hero-copy .cue { grid-column: 1; grid-row: auto; margin-top: 2rem; padding-bottom: 0; }
 }
-.project-page .stack em { display: inline-grid; place-items: center; width: 16px; height: 16px; font: 400 .55rem var(--mono); font-style: normal; border: 1px solid var(--cream-faint); border-radius: 4px; }
+.project-page .stack em { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 2px; box-sizing: border-box; font: 400 .55rem var(--mono); font-style: normal; border: 1px solid var(--cream-faint); border-radius: 4px; }

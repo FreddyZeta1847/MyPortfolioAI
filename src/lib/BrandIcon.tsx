@@ -31,11 +31,10 @@ export function iconFor(nameOrSlug: string): { path: string; title: string } | n
   return icon ? { path: icon.path, title: icon.title } : null;
 }
 
-/** One letter per word; a single word gives its first two letters, or itself when it is that short (SQL). */
+/** One letter per word, at most two; a short acronym (SQL, LLM) is kept whole. */
 export function initials(name: string): string {
-  const words = name.split(/[\s.]+/).filter(Boolean);
-  const short = words.length === 1 ? (words[0].length <= 3 ? words[0] : words[0].slice(0, 2)) : words.map((w) => w[0]).join('').slice(0, 2);
-  return short.toUpperCase();
+  if (/^[A-Z]{2,3}$/.test(name)) return name;
+  return name.split(/[\s.]+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 }
 
 export function BrandIcon({ name, size = 16 }: { name: string; size?: number }) {

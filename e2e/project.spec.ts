@@ -210,3 +210,16 @@ test('the dawn rule never hides a project chapter, even before the page settles'
   await page.evaluate(() => document.documentElement.classList.add('at-hero'));
   expect(await page.locator('.chapter').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
 });
+
+test('three-letter initials fit inside their small box in the stack', async ({ page }) => {
+  await page.goto('/projects/sift');
+  const stack = page.locator('.stack').first();
+  await stack.waitFor();
+  const fits = await stack.evaluate((el) => {
+    const em = document.createElement('em');
+    em.textContent = 'SQL'; // a tool with no logo and a three-letter name
+    el.appendChild(em);
+    return em.scrollWidth <= em.clientWidth && em.clientWidth > 16;
+  });
+  expect(fits).toBe(true);
+});
