@@ -6,7 +6,7 @@
  * startSky() runs the follow loop. easeToward() and parallax() are the pure maths of the loop.
  * With reduced motion nothing moves: the stars stay still and the sun stays centred.
  */
-import { getMode } from '../../lib/mode';
+import { getMode, onModeChange } from '../../lib/mode';
 import { noHover, reduceMotion } from '../../lib/motion';
 import { seeded } from '../../lib/sky';
 
@@ -57,7 +57,8 @@ export function parallax(cur: { x: number; y: number }, depth: number): { x: num
 /** One step toward the aim: about a second of lag, no overshoot. */
 export const easeToward = (cur: number, aim: number): number => cur + (aim - cur) * 0.035;
 
-/** Starts the follow loop; returns a function that stops it. Does nothing with reduced motion. */
+/** Starts the follow loop; returns a function that stops it. Does nothing with reduced motion.
+ *  The loop sleeps while the visitor is in space and wakes when the dawn comes back. */
 export function startSky(layers: SVGSVGElement[], dawn: HTMLElement): () => void {
   if (reduceMotion()) return () => {};
   const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
@@ -68,8 +69,8 @@ export function startSky(layers: SVGSVGElement[], dawn: HTMLElement): () => void
   };
   let raf = 0;
   const frame = (now: number) => {
+    if (getMode() !== 'hero') { raf = 0; return; } // asleep in space
     raf = requestAnimationFrame(frame);
-    if (getMode() !== 'hero') return;
     if (drifting) { aim.x = Math.sin(now / 9000) * 0.6; aim.y = Math.cos(now / 13000) * 0.3; }
     cur.x = easeToward(cur.x, aim.x);
     cur.y = easeToward(cur.y, aim.y);
@@ -80,10 +81,13 @@ export function startSky(layers: SVGSVGElement[], dawn: HTMLElement): () => void
     dawn.style.setProperty('--gx', (cur.x * innerWidth * 0.26).toFixed(1) + 'px');
     dawn.style.setProperty('--gy', (cur.y * 24).toFixed(1) + 'px'); // pointer higher → the sun rises a touch
   };
+  const wake = () => { if (!raf && getMode() === 'hero') raf = requestAnimationFrame(frame); };
   addEventListener('pointermove', onMove);
+  const unsubscribe = onModeChange(wake);
   raf = requestAnimationFrame(frame);
   return () => {
     cancelAnimationFrame(raf);
+    unsubscribe();
     removeEventListener('pointermove', onMove);
   };
 }

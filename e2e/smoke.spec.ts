@@ -111,3 +111,40 @@ test('shooting stars start inside the screen, even in a tall section', async ({ 
     expect(top).toBeLessThan(screen);
   }
 });
+
+test('a section that grows smoothly redraws its stars once, not every frame', async ({ page }) => {
+  await enterSpace(page, 'skills');
+  const redraws = await page.evaluate(() => new Promise<number>((done) => {
+    const section = document.getElementById('skills')!, svg = section.querySelector('.starfield')!;
+    let count = 0;
+    new MutationObserver(() => count++).observe(svg, { childList: true });
+    const start = section.offsetHeight, t0 = performance.now();
+    const grow = (now: number) => {
+      const t = Math.min((now - t0) / 800, 1);
+      section.style.minHeight = start + t * 600 + 'px';
+      if (t < 1) requestAnimationFrame(grow);
+      else setTimeout(() => done(count), 600);
+    };
+    requestAnimationFrame(grow);
+  }));
+  expect(redraws).toBeLessThanOrEqual(2);
+});
+
+test('the dawn stops animating while the visitor is in space', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'one device is enough');
+  await page.addInitScript(() => {
+    const w = window as unknown as { __heroFrames: number };
+    w.__heroFrames = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => {
+      if (cb.toString().includes('drifting')) w.__heroFrames++;
+      return raf(cb);
+    };
+  });
+  await enterSpace(page, 'work');
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => (window as unknown as { __heroFrames: number }).__heroFrames);
+  await page.waitForTimeout(1000);
+  const after = await page.evaluate(() => (window as unknown as { __heroFrames: number }).__heroFrames);
+  expect(after - before).toBeLessThanOrEqual(1);
+});

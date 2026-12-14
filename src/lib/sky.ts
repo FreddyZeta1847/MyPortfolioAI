@@ -3,8 +3,8 @@
  *
  * Still star fields and shooting stars, shared by the sky sections (ported from the mockup).
  * stars() clears the svg and draws `count` stars at its current CSS size; starsFollowingSize() does
- * the same and redraws on every size change (a rotated tablet, a planet opening), returning a stop
- * function.
+ * the same and redraws once the size settles after a change (a rotated tablet, a planet opening),
+ * returning a stop function.
  * seeded() gives the mockup's repeatable generator. meteors() fires a shooting star now and then
  * inside a section while it is on screen in space, and returns a stop function; it does nothing
  * with reduced motion.
@@ -34,10 +34,17 @@ export function stars(svg: SVGSVGElement, count: number, rand: () => number = Ma
 }
 
 /** Same seed on every redraw: the stars stretch with the section instead of jumping around. */
+const SETTLE_MS = 300; // a growing section redraws once it stops, not on every frame
 export function starsFollowingSize(svg: SVGSVGElement, count: number, seed: number): () => void {
-  const watch = new ResizeObserver(() => stars(svg, count, seeded(seed)));
+  const draw = () => stars(svg, count, seeded(seed));
+  let first = true, timer = 0;
+  const watch = new ResizeObserver(() => {
+    if (first) { first = false; draw(); return; }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(draw, SETTLE_MS);
+  });
   watch.observe(svg);
-  return () => watch.disconnect();
+  return () => { watch.disconnect(); window.clearTimeout(timer); };
 }
 
 /** A meteor is worth drawing only where the visitor can see it. */

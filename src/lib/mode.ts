@@ -23,11 +23,12 @@ export function setMode(mode: Mode): void {
   listeners.forEach((fn) => fn());
 }
 
-function subscribe(fn: () => void): () => void {
+/** Calls fn after every setMode(); returns the unsubscribe function. */
+export function onModeChange(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
-export const useMode = (): Mode => useSyncExternalStore(subscribe, getMode);
+export const useMode = (): Mode => useSyncExternalStore(onModeChange, getMode);
 
 if (import.meta.env.DEV) (window as Window & { __setMode?: typeof setMode }).__setMode = setMode;
