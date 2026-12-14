@@ -8,7 +8,6 @@
  * - navigate(path, section?, state?): pushes a history entry with `state`; `section` is the home
  *   section to scroll to once the home page is back (consumed by scrollToPendingSection).
  * - followLink(e, path): onClick for <a href>, so ctrl/cmd/middle click still opens a new tab.
- * - goToSection(id): scroll on the home page, or go home then scroll.
  * History state used by the flight into a project: `{ fly: true }` on the project entry,
  * `{ galaxy: slug }` on the home entry it left from (the field flies that galaxy back).
  */
@@ -34,11 +33,6 @@ export function followLink(e: MouseEvent<HTMLAnchorElement>, path: string, secti
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   navigate(path, section);
-}
-
-export function goToSection(id: string): void {
-  if (!projectSlugOf(window.location.pathname)) scrollToElement(id);
-  else navigate('/', id);
 }
 
 export function usePathname(): string {

@@ -14,8 +14,6 @@ let warping = false;
 const root = document.documentElement;
 const hero = (): HTMLElement | null => document.getElementById('top');
 
-export const isWarping = (): boolean => warping;
-
 /** Sections load lazily: wait up to 3 s for the target, then give up quietly. */
 function whenThere(id: string, run: (el: HTMLElement) => void): void {
   let tries = 0;
