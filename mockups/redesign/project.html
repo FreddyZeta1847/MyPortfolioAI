@@ -1,10 +1,16 @@
 <!DOCTYPE html>
 <!--
   project.html — redesign mockup of a project page (the real site serves it at /projects/<slug>).
-  Open as project.html?id=<id>. It shows the project's animated scene from the old site, re-coloured
-  to the new palette, plus everything the old page had: problem, how it works in 4 steps, 3 facts,
-  why it is built this way, stack with logos, install line, GitHub link and the next project.
-  tone-sample.html opens it inside the card that grows to full screen. Serve over http (fetch).
+  Open as project.html?id=<id>. The project's galaxy (galaxy-paint.js, the same one as in the field of
+  tone-sample.html) fills the first screen, with the title and the GitHub button in front of it.
+  Scrolling dims the galaxy and brings up four chapters, all on the same grid (heading on the left,
+  content on the right): why it exists, how it works (the animated scene, large, with its 4 steps
+  under it), in numbers, under the hood (one sheet: design choices, stack, install line, source).
+  The page ends on the next project.
+  tone-sample.html opens it in a full-screen frame at the end of the flight into a galaxy, with
+  &fly=1 in the address: the title then waits for the flight to land.
+  The scenes are styled by scene-styles.css (made by build-scene-styles.cjs), so the page also works
+  when it is opened straight from disk.
 -->
 <html lang="en" class="dark">
 <head>
@@ -14,55 +20,91 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<style id="old-styles"></style>
+<link rel="stylesheet" href="scene-styles.css">
 <style>
   :root { --cream: #f6efe4; --cream-dim: rgba(246, 239, 228, .72); --cream-faint: rgba(246, 239, 228, .16); --night: #050a1c; --ember: #e2763a;
     --serif: "Instrument Serif", serif; --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
   html { scrollbar-width: thin; scrollbar-color: rgba(246, 239, 228, .22) transparent; }
   body { margin: 0; color: var(--cream); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased;
     background: #050a1c; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #13235a 0%, #0b1638 40%, #050a1c 100%); }
+  /* the backdrop: a few field stars and the project's galaxy, fixed behind the page */
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .gal { position: fixed; pointer-events: none; will-change: transform, opacity;
+    opacity: calc(1 - var(--p, 0) * .8); transform: translateY(calc(var(--p, 0) * -7vh)) scale(calc(1 + var(--p, 0) * .16)); }
+  .gal canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(var(--pa)) scaleY(var(--tilt)); }
+  .gal .bulge { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bw); border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash));
+    background: radial-gradient(circle closest-side, rgba(255, 250, 236, .95) 0%, rgba(255, 226, 170, .5) 24%, rgba(255, 190, 140, .14) 55%, transparent 100%); }
+  /* first screen: the title in front of the galaxy */
+  .hero { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; padding-bottom: 4.5rem; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(5, 10, 28, 0) 42%, rgba(5, 10, 28, .62) 78%, rgba(5, 10, 28, 0) 100%); }
+  .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 2rem; }
+  .hero-copy > * { grid-column: 1; animation: rise 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--wait, 0s) + var(--n, 0) * .11s); }
+  .hero-copy .cue { grid-column: 2; grid-row: 4; align-self: end; color: var(--cream); text-decoration: none; padding-bottom: .9rem; }
+  .hero-copy .cue span { display: inline-block; margin-left: .35rem; animation: nudge 2.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(5px); } }
+  .hero-copy > :nth-child(2) { --n: 1; }
+  .hero-copy > :nth-child(3) { --n: 2; }
+  .hero-copy > :nth-child(4) { --n: 3; }
+  .hero-copy > :nth-child(5) { --n: 5; }
+  .hero-copy .go { justify-self: start; margin-top: 1.9rem; display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.35rem; border-radius: 999px;
+    border: 1px solid rgba(246, 239, 228, .42); background: rgba(5, 10, 28, .4); color: var(--cream); font-size: .92rem; text-decoration: none;
+    transition: background .35s, color .35s, border-color .35s; }
+  .hero-copy .go svg { width: 17px; height: 17px; }
+  .hero-copy .go:is(:hover, :focus-visible) { background: var(--cream); border-color: var(--cream); color: #10204d; }
+  a:focus-visible { outline: 1px solid rgba(246, 239, 228, .7); outline-offset: 5px; border-radius: 4px; }
+  html.flown { --wait: 1.25s; } /* opened from the field of galaxies: the title rises as the flight lands */
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   .grain { position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
   .measure { font: 400 .72rem/1.4 var(--mono); letter-spacing: .02em; color: var(--cream-dim); }
-  main { padding: 6.5rem 0 5rem; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3.5rem; align-items: start; }
-  h1 { font: 400 clamp(3.4rem, 7.5vw, 6.6rem)/.95 var(--serif); letter-spacing: -.015em; margin: .9rem 0 0; }
-  .hook { font-size: 1.2rem; margin-top: 1.2rem; max-width: 34ch; }
+  main { position: relative; z-index: 1; padding: 0 0 4rem; }
+  h1 { font: 400 clamp(3.4rem, 11.5vw, 10.5rem)/.9 var(--serif); letter-spacing: -.02em; margin: .7rem 0 0; overflow-wrap: anywhere; text-shadow: 0 2px 40px rgba(5, 10, 28, .7); }
+  .hook { font-size: clamp(1.1rem, 1.7vw, 1.45rem); line-height: 1.4; margin: 1.3rem 0 0; max-width: 34ch; text-shadow: 0 1px 18px rgba(5, 10, 28, .9); }
   .meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
   .meta .v { color: #f2a35f; }
-  .lead { margin-top: 2rem; display: grid; gap: 1.1rem; color: var(--cream-dim); max-width: 52ch; }
-  .lead b { color: var(--cream); font-weight: 500; }
-  .scene { position: relative; height: 360px; border-radius: 14px; border: 1px solid var(--cream-faint); background: rgba(5, 10, 28, .5); padding: 14px; }
-  .scene > * { height: 100%; }
-  h2 { font: 400 clamp(2rem, 3.4vw, 2.8rem)/1.05 var(--serif); margin: 0; }
+
+  /* ---------- the chapters: one grid for the whole page, heading on the left, content on the right ---------- */
+  .chapter { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 0 3rem; align-items: start; padding: 5rem 0; border-top: 1px solid var(--cream-faint); }
+  h2 { font: 400 clamp(1.8rem, 2.5vw, 2.3rem)/1.05 var(--serif); margin: 0; position: sticky; top: 5.5rem; }
   h2 em { font-style: italic; }
-  section.block { margin-top: 5.5rem; }
-  .steps { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1.6rem; counter-reset: s; }
-  .steps li { border-top: 1px solid var(--cream-faint); padding-top: 1.1rem; }
+  /* inside a chapter everything lines up on two edges: the content edge, and --ind for the text next to a label */
+  .chapter { --ind: 13.4rem; }
+  .claim { font: 400 clamp(1.9rem, 3.3vw, 3rem)/1.12 var(--serif); letter-spacing: -.01em; margin: -.3rem 0 0; max-width: 30ch; text-wrap: balance; }
+  .answer { font-size: 1.12rem; color: var(--cream-dim); margin: 1.6rem 0 0; max-width: 58ch; }
+  .scene { position: relative; height: calc(332px * var(--z, 1) + 28px); border-radius: 14px; border: 1px solid var(--cream-faint); background: rgba(5, 10, 28, .5); padding: 14px; box-sizing: border-box; }
+  .scene > * { height: 100%; zoom: var(--z, 1); } /* the scenes are drawn about 620 px wide: the script enlarges them to fill the column */
+  .steps { list-style: none; padding: 0; margin: 1.6rem 0 0; counter-reset: s; }
+  .steps li { display: grid; grid-template-columns: 2.4rem calc(var(--ind) - 4.4rem) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: 1.05rem 0; border-top: 1px solid var(--cream-faint); }
+  .steps li:first-child { border-top: 0; }
   .steps li::before { counter-increment: s; content: "0" counter(s); font: 400 .72rem var(--mono); color: #f2a35f; }
-  .steps b { display: block; font: 400 1.6rem/1.1 var(--serif); margin-top: .5rem; }
-  .steps p { color: var(--cream-dim); font-size: .9rem; margin: .5rem 0 0; }
-  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; margin-top: 2rem; }
-  .facts div { border-top: 1px solid var(--cream-faint); padding-top: 1rem; }
-  .facts b { display: block; font: 400 clamp(3rem, 6vw, 4.6rem)/1 var(--serif); }
-  .facts span { color: var(--cream-dim); font-size: .9rem; }
-  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; }
-  .why { list-style: none; padding: 0; margin: 1.6rem 0 0; }
-  .why li { padding: .8rem 0; border-top: 1px solid var(--cream-faint); color: var(--cream-dim); }
-  .stack { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .steps b { font: 400 1.55rem/1.1 var(--serif); }
+  .steps p { color: var(--cream-dim); margin: 0; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: -.6rem 0 0; }
+  .facts b { display: block; font: 400 clamp(3rem, 6vw, 4.8rem)/1 var(--serif); letter-spacing: -.01em; }
+  .facts span { display: block; color: var(--cream-dim); font-size: .95rem; margin-top: .5rem; max-width: 22ch; }
+  .sheet { margin: 0; }
+  .sheet > div { display: grid; grid-template-columns: calc(var(--ind) - 1rem) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: 1.3rem 0; border-top: 1px solid var(--cream-faint); }
+  .sheet > div:first-child { border-top: 0; padding-top: 0; }
+  .sheet dd { margin: 0; }
+  .sheet ul { list-style: none; padding: 0; margin: 0; }
+  .choices li + li { margin-top: .55rem; }
+  .stack { display: flex; flex-wrap: wrap; gap: .5rem; }
   .stack li { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--cream-faint); border-radius: 999px; padding: .45rem .85rem; font-size: .88rem; }
   .stack img { width: 16px; height: 16px; }
-  .install { margin-top: 1.4rem; display: flex; gap: .8rem; padding: .9rem 1.1rem; border-radius: 10px; background: rgba(5, 10, 28, .7); border: 1px solid var(--cream-faint);
+  .install { display: flex; gap: .8rem; padding: .9rem 1.1rem; border-radius: 10px; background: rgba(5, 10, 28, .7); border: 1px solid var(--cream-faint);
     font: 400 .82rem/1.5 var(--mono); overflow-x: auto; white-space: nowrap; }
   .install span { color: #f2a35f; }
-  .links { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 5.5rem; padding-top: 1.6rem; border-top: 1px solid var(--cream-faint); }
-  .links a { color: var(--cream); text-decoration: none; }
-  .gh { font-size: .95rem; text-decoration: underline !important; text-decoration-color: rgba(246, 239, 228, .35) !important; text-underline-offset: .25em; }
-  .next { text-align: right; }
-  .next b { display: block; font: 400 2rem/1.1 var(--serif); transition: color .3s; }
-  .next:hover b { color: #f2a35f; }
+  .source { color: var(--cream); font: 400 .86rem var(--mono); text-decoration: underline; text-decoration-color: rgba(246, 239, 228, .35); text-underline-offset: .3em; overflow-wrap: anywhere; }
+  .source:hover { text-decoration-color: #f2a35f; }
+  /* the page ends on one thing: the next project */
+  .next { display: grid; gap: .7rem; padding: 4.5rem 0 1rem; border-top: 1px solid var(--cream-faint); color: var(--cream); text-decoration: none; }
+  .next b { font: 400 clamp(2.8rem, 8vw, 6.5rem)/.95 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; transition: color .35s; }
+  .next b i { display: inline-block; font-style: normal; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .next > span:last-child { color: var(--cream-dim); max-width: 44ch; }
+  .next:is(:hover, :focus-visible) b { color: #f2a35f; }
+  .next:is(:hover, :focus-visible) b i { transform: translateX(.18em); }
 
   /* ---------- new scenes (fOS, Escape Room) ---------- */
   .fx-scene { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: #0a122e; border: 1px solid #303e69; font: 400 12px/1.4 var(--sans); color: var(--cream); }
@@ -121,78 +163,117 @@
   .esc-inv span.key { border-style: dashed; color: rgba(246, 239, 228, .35); }
   .playing .esc-inv span.key { animation: esc-key 9s infinite; }
   @keyframes esc-key { 0%, 58% { border-color: #303e69; color: rgba(246, 239, 228, .35); } 64%, 88% { border: 1px solid #e2763a; color: #f2a35f; } 94%, 100% { border-color: #303e69; } }
-  @media (prefers-reduced-motion: reduce) { .playing * { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .playing * { animation: none !important; } .hero-copy .cue span { animation: none; } .hero-copy > * { animation: none; } }
 
   @media (max-width: 860px) {
-    .top, .two { grid-template-columns: 1fr; gap: 2.4rem; }
-    .steps { grid-template-columns: 1fr 1fr; gap: 1.6rem; }
-    .facts { grid-template-columns: 1fr; }
-    .scene { height: 320px; }
+    .chapter { grid-template-columns: minmax(0, 1fr); padding: 3.4rem 0; --ind: 3.4rem; }
+    h2 { position: static; margin-bottom: 1.7rem; }
+    .claim { margin-top: 0; }
+    .steps li { grid-template-columns: 2.4rem minmax(0, 1fr); }
+    .steps p { grid-column: 2; margin-top: .35rem; }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+    .facts div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: .9rem 0; border-top: 1px solid var(--cream-faint); }
+    .facts div:first-child { border-top: 0; padding-top: 0; }
+    .facts b { font-size: 2.7rem; }
+    .facts span { margin: 0; }
+    .sheet > div { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+    .hero { padding-bottom: 3rem; }
+    .hero-copy { grid-template-columns: 1fr; }
+    .hero-copy .cue { grid-column: 1; grid-row: auto; margin-top: 2rem; padding-bottom: 0; }
   }
 </style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="gal" id="gal" aria-hidden="true"><canvas></canvas><i class="bulge"></i></div>
+<header class="hero"><div class="wrap hero-copy" id="hero"></div></header>
 <main class="wrap" id="page"></main>
+
+<script src="galaxy-paint.js"></script>
 
 <script src="../projects/shared.js"></script>
 <script src="../projects/extra.js"></script>
 <script src="project-extra.js"></script>
 <script>
-// The old scenes are styled by the old site's Tailwind build: load it, swap the teal/rust palette
-// for the new navy/ember one, and inject it. shortcut: string swap on compiled CSS, mockup only;
-// the real build re-themes the scene components directly.
-const SWAP = [
-  ['47 168 159', '226 118 58'], ['31 139 132', '199 95 44'], ['94 186 181', '242 163 95'], ['21 115 111', '160 70 30'], ['10 67 66', '90 40 18'],
-  ['240 249 248', '254 244 234'], ['217 239 240', '252 228 205'],
-  ['217 117 70', '111 132 189'], ['232 152 117', '159 179 230'], ['200 92 46', '79 102 170'], ['168 61 30', '47 76 146'], ['138 47 23', '30 55 120'],
-  ['107 30 15', '18 36 90'], ['244 184 160', '190 205 240'], ['248 212 197', '215 225 248'], ['254 246 243', '240 244 252'],
-  ['8 8 15', '5 10 28'], ['18 18 29', '10 18 46'], ['30 30 46', '20 32 70'], ['58 58 82', '48 62 105'], ['85 85 110', '80 92 130'],
-  ['117 117 140', '120 130 165'], ['157 157 175', '165 172 200'], ['201 201 217', '205 210 228'], ['217 215 230', '220 224 236'], ['244 244 248', '240 242 248'],
-  ['#2fa89f', '#e2763a'], ['#12121d', '#0a122e'], ['#08080f', '#050a1c'], ['#3a3a52', '#303e69'], ['#d9d7e6', '#dce0ec'],
-  ['47, 168, 159', '226, 118, 58'],
-];
-async function loadOldStyles() {
-  const css = (await Promise.all(['../projects/styles.css', '../projects/scenes.css'].map(u => fetch(u).then(r => r.text())))).join('\n');
-  // drop the old base layer (body colours, headings) so only utilities and scene rules apply
-  const noBase = css.replace(/\/\*! tailwindcss[\s\S]*?(?=\.container|\.sr-only|\.pointer-events-none)/, '');
-  document.getElementById('old-styles').textContent = SWAP.reduce((s, [a, b]) => s.split(a).join(b), noBase);
-}
-
 const logo = t => LOGO[t] ? `<img src="https://cdn.simpleicons.org/${LOGO[t]}/f6efe4" alt="" onerror="this.remove()">` : '';
+const GITHUB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>';
+// The scenes were drawn about 620 px wide: they grow with the column, up to one and a half times
+function fitScene() {
+  const scene = document.querySelector('.scene');
+  if (scene) scene.style.setProperty('--z', Math.max(1, Math.min(1.5, scene.clientWidth / 620)).toFixed(3));
+}
+addEventListener('resize', fitScene);
 
 function render(id) {
   const p = PROJECTS.find(x => x.id === id) || PROJECTS[0], r = RICH[p.id];
   const next = PROJECTS.find(x => x.id === ORDER[(ORDER.indexOf(p.id) + 1) % ORDER.length]);
   document.title = `${p.title} — Federico Santini`;
+  document.getElementById('hero').innerHTML = `
+    <p class="meta measure"><span>${p.kind}</span><span>${p.status}</span>${VERSIONS[p.id] ? `<span class="v">v${VERSIONS[p.id]}</span>` : ''}</p>
+    <h1>${p.title}</h1>
+    <p class="hook">${p.hook}</p>
+    <a class="go" href="${p.url}" target="_blank" rel="noopener">${GITHUB}View on GitHub</a>
+    <a class="cue measure" href="#page">Scroll for the details<span aria-hidden="true">&darr;</span></a>`;
   document.getElementById('page').innerHTML = `
-    <div class="top">
-      <div>
-        <p class="meta measure"><span>${p.kind}</span><span>${p.status}</span>${VERSIONS[p.id] ? `<span class="v">v${VERSIONS[p.id]}</span>` : ''}</p>
-        <h1>${p.title}</h1>
-        <p class="hook">${p.hook}</p>
-        <div class="lead"><p><b>The problem.</b> ${p.problem}</p><p><b>How it works.</b> ${p.how}</p></div>
-      </div>
-      <div class="scene" data-scene>${SCENES[p.id]()}</div>
-    </div>
-    <section class="block"><h2>How it <em>works</em></h2>
-      <ol class="steps">${r.steps.map(([t, d]) => `<li><b>${t}</b><p>${d}</p></li>`).join('')}</ol></section>
-    <section class="block"><h2>In <em>numbers</em></h2>
+    <section class="chapter"><h2>Why it <em>exists</em></h2>
+      <div><p class="claim">${p.problem}</p><p class="answer">${p.how}</p></div></section>
+    <section class="chapter"><h2>How it <em>works</em></h2>
+      <div><div class="scene" data-scene>${SCENES[p.id]()}</div>
+        <ol class="steps">${r.steps.map(([t, d]) => `<li><b>${t}</b><p>${d}</p></li>`).join('')}</ol></div></section>
+    <section class="chapter"><h2>In <em>numbers</em></h2>
       <div class="facts">${r.facts.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
-    <section class="block two">
-      <div><h2>Why it's built <em>this way</em></h2><ul class="why">${p.methods.map(m => `<li>${m}</li>`).join('')}</ul></div>
-      <div><h2>The <em>stack</em></h2><ul class="stack">${p.tags.map(t => `<li>${logo(t)}${t}</li>`).join('')}</ul>
-        ${r.install ? `<div class="install"><span>$</span>${r.install}</div>` : ''}</div>
-    </section>
-    <nav class="links">
-      <a class="gh" href="${p.url}" target="_blank" rel="noopener">View ${p.title} on GitHub</a>
-      <a class="next" href="?id=${next.id}"><span class="measure">Next project</span><b>${next.title} &rarr;</b></a>
-    </nav>`;
+    <section class="chapter"><h2>Under the <em>hood</em></h2>
+      <dl class="sheet">
+        <div><dt class="measure">Design choices</dt><dd><ul class="choices">${p.methods.map(m => `<li>${m}</li>`).join('')}</ul></dd></div>
+        <div><dt class="measure">Stack</dt><dd><ul class="stack">${p.tags.map(t => `<li>${logo(t)}${t}</li>`).join('')}</ul></dd></div>
+        ${r.install ? `<div><dt class="measure">Install</dt><dd><div class="install"><span>$</span>${r.install}</div></dd></div>` : ''}
+        <div><dt class="measure">Source</dt><dd><a class="source" href="${p.url}" target="_blank" rel="noopener">${p.url.replace('https://', '')}</a></dd></div>
+      </dl></section>
+    <a class="next" href="?id=${next.id}"><span class="measure">Next project</span><b>${next.title} <i aria-hidden="true">&rarr;</i></b><span>${next.hook}</span></a>`;
+  fitScene();
   playWhenVisible();
 }
 
-const id = new URLSearchParams(location.search).get('id') || 'blueprint';
-loadOldStyles().finally(() => render(id));
+// ---- The backdrop: field stars and the project's own galaxy, painted once ----
+function paintSky() {
+  const c = document.getElementById('sky'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  for (let i = 0; i < 320; i++) {
+    const r = Math.random() < .08 ? 1.3 : .4 + Math.random() * .5;
+    x.fillStyle = `rgba(246, 239, 228, ${(.12 + Math.random() * .5).toFixed(2)})`;
+    x.beginPath(); x.arc(Math.random() * c.width, Math.random() * c.height, r, 0, 6.283); x.fill();
+  }
+}
+function paintGalaxy(id) {
+  const g = Galaxy.LIST.find(x => x.id === id), box = document.getElementById('gal');
+  if (!g) return box.remove();
+  box.style.cssText = `--pa:${g.pa}deg;--tilt:${g.tilt};--squash:${(1 + g.tilt) / 2};--bw:${Galaxy.bulge(g.shape)}%`;
+  // same place and size the flight in tone-sample.html ends at
+  const place = () => {
+    const st = Galaxy.stage(innerWidth, innerHeight);
+    Object.assign(box.style, { left: st.x - st.size / 2 + 'px', top: st.y - st.size / 2 + 'px', width: st.size + 'px', height: st.size + 'px' });
+    return st;
+  };
+  const side = place().size, c = box.querySelector('canvas'), ctx = c.getContext('2d');
+  addEventListener('resize', place);
+  c.width = c.height = Math.min(1600, Math.round(side * 1.4));
+  // many more, much finer stars than in the field, where the same galaxy is a few hundred pixels wide
+  const count = Math.min(10000, Math.max(3500, side * side * .0075));
+  Galaxy.paint([ctx, ctx, ctx], g, { stars: count / (360 + g.size * g.size * .028), dot: 360 / side });
+  // scrolling into the details dims the galaxy and lets it drift closer
+  let waiting = false;
+  addEventListener('scroll', () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; box.style.setProperty('--p', Math.min(1, scrollY / (innerHeight * .9)).toFixed(3)); });
+  }, { passive: true });
+}
+
+const query = new URLSearchParams(location.search), id = query.get('id') || 'blueprint';
+if (query.has('fly')) document.documentElement.classList.add('flown');
+paintSky(); paintGalaxy(id);
+render(id);
 </script>
 </body>
 </html>

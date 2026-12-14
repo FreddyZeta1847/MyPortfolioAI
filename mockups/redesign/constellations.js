@@ -4,18 +4,19 @@
  * Every job is a constellation. At rest it is only its stars, with company, role and dates written
  * underneath. Pointing at it (or focusing it, or scrolling to it on a touch screen) joins the stars one
  * line at a time and shows its figure in pale blue, drawn in thin line like an old star atlas, together
- * with what the job was. The four figures are invented, one per job: the Book, the Key, the Lighthouse,
- * the Compass.
+ * with what the job was, while the company's mark slides in beside its name. The four figures are
+ * invented, one per job: a book, a key, a lighthouse, a compass.
  *
  * Loaded after the inline script of tone-sample.html; it needs nothing from it.
  */
 (() => {
   // Each sky is drawn in a 240 x 200 box. stars: [x, y, size]; the first one is the main star.
   // sticks: pairs of star indexes, in the order they light up. fig: the pale-blue figure (wash = faint fill).
+  // box: the part of that drawing to show, when the figure does not fill it. logo: the company's mark, as
+  // [file in logos/, zoom, x, y] to frame just the symbol, or a monogram while the file is missing.
   const JOBS = [
     {
-      co: 'PORINI', role: 'Full Stack Developer', when: 'Apr – May 2024', left: 4.5, top: 30,
-      latin: 'Liber', name: 'the Book',
+      co: 'PORINI', role: 'Full Stack Developer', when: 'Apr – May 2024', left: 3.5, top: 30, logo: ['PORINI.jpeg', 373, 16.2, 49.8],
       text: 'A CRUD web application on a SQL database of Zanichelli books.',
       skills: 'HTML · CSS · JavaScript · SQL · Power BI',
       stars: [[120, 66, 3], [36, 52, 2.2], [204, 52, 2.4], [28, 146, 2], [120, 160, 2.4], [212, 146, 1.8], [78, 102, 1.3], [164, 106, 1.3]],
@@ -28,8 +29,8 @@
         <path d="M124 162C127 172 121 180 127 190"/>`,
     },
     {
-      co: 'expert.ai', role: 'AI Game Developer', when: 'Mar – Jun 2026', left: 28, top: 300,
-      latin: 'Clavis', name: 'the Key', turn: 'rotate(-24 120 100)',
+      co: 'expert.ai', role: 'AI Game Developer', when: 'Mar – Jun 2026', left: 25, top: 352, logo: ['expertAI.webp', 263, 50, 16.3],
+      turn: 'rotate(-16 120 100)', box: '0 54 240 104',
       text: 'An escape-room videogame in Godot where local LLMs play the characters.',
       skills: 'LLMs · Ollama · Godot · Popochiu · Claude Code',
       stars: [[82, 100, 3], [52, 70, 2], [22, 100, 2.4], [52, 130, 1.8], [140, 100, 1.6], [184, 100, 2.2], [214, 100, 2.4], [184, 128, 1.6], [214, 122, 1.4]],
@@ -40,8 +41,7 @@
         <path d="M178 104V131H190V118H196V131H204V112H208V125H220V104"/>`,
     },
     {
-      co: 'Payglobe', role: 'Web Developer', when: 'Sep – Dec 2026', left: 52.5, top: 20, now: true,
-      latin: 'Pharus', name: 'the Lighthouse',
+      co: 'Payglobe', role: 'Web Developer', when: 'Sep – Dec 2026', left: 54, top: 20, now: true, logo: 'P',
       text: 'Redesign, SEO and CMS work on the MoneyNet and Payglobe websites: making them easier to find.',
       skills: 'Web design · SEO · CMS · Team work',
       stars: [[120, 75, 3.2], [108, 88, 1.6], [132, 88, 1.6], [98, 182, 2.2], [142, 182, 2.2], [26, 30, 2], [214, 40, 2.2], [120, 40, 1.4]],
@@ -54,8 +54,7 @@
         <path d="M58 190C72 178 88 187 98 182M142 182C152 187 168 178 186 190M36 196q8 -5 16 0t16 0t16 0M150 196q8 -5 16 0t16 0t16 0" opacity=".7"/>`,
     },
     {
-      co: 'Freelance', role: 'Web Developer', when: 'Sep 2026 – now', left: 77, top: 280, now: true,
-      latin: 'Circinus', name: 'the Compass',
+      co: 'Freelance', role: 'Web Developer', when: 'Sep 2026 – now', left: 77, top: 280, now: true, logo: 'FS',
       text: 'Websites for private clients, friends and colleagues, from the first sketch to deployment.',
       skills: 'React · TypeScript · Tailwind CSS · Azure',
       stars: [[120, 34, 3.2], [96, 96, 1.8], [144, 96, 1.8], [70, 176, 2.4], [170, 176, 2.4], [120, 10, 1.4], [120, 184, 1.3]],
@@ -77,16 +76,21 @@
       return `${flare}<circle class="halo" cx="${x}" cy="${y}" r="${(r * 3).toFixed(1)}"/><circle class="star${i ? '' : ' main'}${i % 3 === 1 ? ' tw' : ''}" style="--td:${(-i * .9).toFixed(1)}s" cx="${x}" cy="${y}" r="${(r * 1.2).toFixed(1)}"/>`;
     };
     const stick = ([a, b], i) => `<path class="stick" pathLength="1" style="--i:${i}" d="M${job.stars[a][0]} ${job.stars[a][1]}L${job.stars[b][0]} ${job.stars[b][1]}"/>`;
-    return `<svg viewBox="0 0 240 200" aria-hidden="true"><g ${job.turn ? `transform="${job.turn}"` : ''}>
+    return `<svg viewBox="${job.box || '0 0 240 200'}" aria-hidden="true"><g ${job.turn ? `transform="${job.turn}"` : ''}>
       <g class="fig">${job.fig}</g>${job.sticks.map(stick).join('')}${job.stars.map(star).join('')}</g></svg>`;
   }
+
+  // The company's mark: a crop of its logo on a light tile, or a monogram
+  const mark = logo => Array.isArray(logo)
+    ? `<span class="logo" aria-hidden="true" style="background-image:url(logos/${logo[0]});background-size:${logo[1]}%;background-position:${logo[2]}% ${logo[3]}%"></span>`
+    : `<span class="logo" aria-hidden="true"><b>${logo}</b></span>`;
 
   const blocks = JOBS.map(job => {
     const a = document.createElement('article');
     a.className = 'cons' + (job.now ? ' now' : ''); a.tabIndex = 0;
     a.style.cssText = `left:${job.left}%;top:${job.top}px`;
-    a.innerHTML = `${sky(job)}<div class="cap"><span class="fname">${job.latin} · ${job.name}</span><h3>${job.co}</h3>
-      <p class="role">${job.role}</p><span class="measure when">${job.when.toUpperCase()}</span>
+    a.innerHTML = `${sky(job)}<div class="cap"><div class="head">${mark(job.logo)}<div class="who"><h3>${job.co}</h3>
+      <p class="role">${job.role}</p><span class="measure when">${job.when.toUpperCase()}</span></div></div>
       <div class="more"><div><p>${job.text}</p><span class="measure">${job.skills}</span></div></div></div>`;
     field.appendChild(a);
     return a;

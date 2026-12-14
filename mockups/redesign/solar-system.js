@@ -5,6 +5,7 @@
  * SVG drawn to match its name (lines of code, a wire globe, cloud bands, a lit network with a ring, a
  * cratered rock) and lit from the sun's side. Clicking a planet brings it to the centre and its tools
  * come out as moons on a ring; on phones the planets are a list and the moons open under the planet.
+ * Clicking the sun makes it flare: a flash, a longer corona, and a wave that runs out across the orbits.
  *
  * Loaded after the inline script of tone-sample.html: it uses `reduce` from there.
  */
@@ -33,10 +34,10 @@
       ticks += `M${(c * 260).toFixed(1)} ${(n * 260).toFixed(1)}L${(c * to).toFixed(1)} ${(n * to).toFixed(1)}`;
     }
     return `<i class="sol-glow"></i>
-      <svg class="sol-rays" viewBox="-280 -280 560 560"><defs><radialGradient id="rayfade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="280">
+      <svg class="sol-rays" viewBox="-280 -280 560 560" aria-hidden="true"><defs><radialGradient id="rayfade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="280">
         <stop offset=".4" stop-color="#ffe6bd" stop-opacity=".8"/><stop offset=".6" stop-color="#ffd09a" stop-opacity=".3"/><stop offset=".98" stop-color="#f2a35f" stop-opacity="0"/></radialGradient></defs>
         <path d="${rays}" stroke="url(#rayfade)" stroke-width=".8" fill="none"/></svg>
-      <svg viewBox="-280 -280 560 560"><defs>
+      <svg class="sol-disc" viewBox="-280 -280 560 560" aria-hidden="true"><defs>
         <radialGradient id="sunfill" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="106">
           <stop offset="0" stop-color="#fffbef"/><stop offset=".45" stop-color="#ffe9c0"/><stop offset=".78" stop-color="#f9bb78"/><stop offset=".94" stop-color="#e9843f"/><stop offset="1" stop-color="#cf642c"/></radialGradient>
         <filter id="gran" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="3" seed="4"/>
@@ -51,7 +52,8 @@
           <ellipse cx="52" cy="-6" rx="3.4" ry="2.4" fill="#7a3212" opacity=".5"/>
           <ellipse cx="-12" cy="46" rx="7" ry="4.6" fill="#c8662c" opacity=".35"/><ellipse cx="-12" cy="46" rx="3.2" ry="2" fill="#7a3212" opacity=".55"/></g>
         <path d="M88 -62C112 -84 128 -52 104 -40M100 44C124 40 126 66 106 68" fill="none" stroke="#f39a55" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
-        <circle r="106" fill="none" stroke="#fff3da" stroke-opacity=".5" stroke-width=".8"/></svg>`;
+        <circle r="106" fill="none" stroke="#fff3da" stroke-opacity=".5" stroke-width=".8"/></svg>
+      <i class="sol-flash"></i>`;
   }
 
   // ---- Planets: viewBox 100, sphere radius 40, light from the left (where the sun is) ----
@@ -122,8 +124,9 @@
   const initials = name => name.split(/[\s.]+/).map(w => w[0]).join('').slice(0, 2);
 
   solar.innerHTML = `<svg class="orbits" viewBox="0 0 ${W} ${H}" aria-hidden="true">${GROUPS.map(g =>
-    `<circle cx="${SUN[0]}" cy="${SUN[1]}" r="${g[2]}" fill="none" stroke="#f6efe4" stroke-opacity=".13" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
-    <div class="sol" aria-hidden="true">${sunMarkup()}</div>`;
+    `<circle cx="${SUN[0]}" cy="${SUN[1]}" r="${g[2]}" fill="none" stroke="#f6efe4" stroke-opacity=".13" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}
+    <circle class="wave" cx="${SUN[0]}" cy="${SUN[1]}" r="0" fill="none" stroke="#ffe2b0" stroke-width="1.4" opacity="0" vector-effect="non-scaling-stroke"/></svg>
+    <div class="sol">${sunMarkup()}</div>`;
 
   // Moons sit on two arcs, right and left of the planet, so every label has room and none lands on the title
   function moonSpot(i, n) {
@@ -157,6 +160,31 @@
 
   if (matchMedia('(hover: none)').matches) document.querySelector('#skills .lede').textContent = 'Five planets, one for each family of tools. Tap a planet to bring out its moons.';
 
+  // ---- Clicking the sun: a flare ----
+  // The disc flashes, the corona stretches, and a wave runs out across the orbits at a steady speed, so each
+  // planet swells just as the wave reaches it. With reduced motion the sun is not a button at all.
+  const sol = solar.querySelector('.sol'), wave = solar.querySelector('.wave');
+  let flaring = false;
+  function flare() {
+    if (flaring) return;
+    flaring = true;
+    const snap = 'cubic-bezier(.16, 1, .3, 1)', T = 1700, DISC = 106, FAR = 1080; // sizes in the 1180-wide drawing
+    // one keyframe each: they start from, and come back to, whatever the element shows at rest
+    sol.querySelector('.sol-flash').animate([{ offset: .12, opacity: .9 }], { duration: 1000, easing: 'ease-out' });
+    sol.querySelector('.sol-rays').animate([{ offset: .16, scale: 1.3 }], { duration: 1600, easing: snap }); // `scale`, not transform: the rays keep turning
+    sol.querySelector('.sol-disc').animate([{ offset: .16, scale: 1.045 }], { duration: 1100, easing: snap });
+    wave.animate([{ r: DISC + 'px', opacity: 0 }, { opacity: .8, offset: .1 }, { r: FAR + 'px', opacity: 0 }], { duration: T });
+    pairs.forEach(({ planet }, i) => planet.querySelector('.globe').animate([{ offset: .3, scale: 1.16 }],
+      { duration: 800, delay: Math.max(0, T * (GROUPS[i][2] - DISC) / (FAR - DISC) - 140), easing: snap }));
+    setTimeout(() => { flaring = false; }, T);
+  }
+  if (!reduce) {
+    const hit = document.createElement('button');
+    hit.type = 'button'; hit.className = 'sol-hit'; hit.setAttribute('aria-label', 'Make the sun flare');
+    hit.addEventListener('click', flare);
+    sol.appendChild(hit);
+  }
+
   // ---- Open and close ----
   let open = null;
   function close() {
@@ -164,13 +192,28 @@
     open.planet.classList.remove('open'); open.lunar.classList.remove('open'); open.planet.setAttribute('aria-expanded', 'false');
     solar.classList.remove('has-open'); open = null;
   }
+  // Bring the opened planet and its moons to the middle of the screen, so nobody has to scroll back to see them.
+  // On phones the planets are a list: the opened one goes near the top, its moons below it.
+  function centre(pair, closing) {
+    let by;
+    if (matchMedia('(max-width: 760px)').matches) {
+      by = pair.planet.getBoundingClientRect().top - 96;
+      // moons closing above this planet are about to pull the list up by their height
+      if (closing && closing.lunar.compareDocumentPosition(pair.planet) & Node.DOCUMENT_POSITION_FOLLOWING) by -= closing.height;
+    } else {
+      const box = solar.getBoundingClientRect();
+      by = box.top + box.height * CENTRE[1] / H - innerHeight / 2;
+    }
+    if (Math.abs(by) > 24) scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' });
+  }
   pairs.forEach(pair => pair.planet.addEventListener('click', e => {
     e.stopPropagation();
-    const same = open === pair;
+    const same = open === pair, closing = open && { lunar: open.lunar, height: open.lunar.offsetHeight };
     close();
     if (same) return;
     open = pair; pair.planet.classList.add('open'); pair.lunar.classList.add('open'); pair.planet.setAttribute('aria-expanded', 'true');
     solar.classList.add('has-open');
+    centre(pair, closing);
   }));
   document.addEventListener('click', close);
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
