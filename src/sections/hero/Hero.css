@@ -1,2 +1,54 @@
-/* Hero.css — styles of the Hero section (placeholder). */
-.top-section { min-height: 60vh; padding: 6rem 0; }
+/*
+ * Hero.css
+ *
+ * The hero page (mockups/redesign/tone-sample.html): the grainy dawn, the words, the veil and the
+ * tunnel canvas. The hero is its own page; the "leaving" classes are used by the tunnel (tunnel.ts).
+ */
+html.in-space .hero { display: none; }
+.hero { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; background: #000; overflow: hidden; }
+.dawn { position: absolute; inset: 0; transform-origin: 50% 55%; will-change: transform; transition: transform 2.4s cubic-bezier(.16, 1, .3, 1);
+  background: linear-gradient(180deg, #08102a 0%, #12245a 30%, #2f4c92 58%, #6f84bd 72%, #e9c7a6 82%, #ec9c62 90%, #c75f2c 100%); }
+.dawn::after { content: ""; position: absolute; left: 50%; bottom: -38vh; width: 120vw; height: 60vh; transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(255, 214, 170, .55), transparent 62%); pointer-events: none; }
+/* The sun just under the horizon: it follows the pointer along the skyline */
+.dawn .sunglow { position: absolute; left: 50%; bottom: -26vh; width: 64vw; height: 58vh; pointer-events: none; mix-blend-mode: screen;
+  transform: translate(calc(-50% + var(--gx, 0px)), var(--gy, 0px));
+  background: radial-gradient(ellipse at center, rgba(255, 214, 160, .55) 0%, rgba(242, 150, 85, .28) 30%, rgba(226, 118, 58, .08) 52%, transparent 68%); }
+/* Faint parallax sky: three depths, fading out before the horizon */
+.dawn svg.sky-layer { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); will-change: transform;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); }
+
+.hero-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(14vh + 4.6rem); }
+.hero h1 { font: 400 clamp(3.1rem, 7vw, 6rem)/1 var(--serif); letter-spacing: -.015em; max-width: 18ch; text-wrap: balance; }
+.hero h1 em { font-style: italic; }
+.hero p { margin-top: 1.6rem; max-width: 54ch; color: rgba(246, 239, 228, .84); font-size: 1.02rem; }
+.hero .actions { justify-content: center; }
+
+/* Arriving (page load is static; this timing is used when coming back from space) */
+.hero-body > * { transition: opacity 1.1s ease, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+.hero-body > h1 { transition-delay: .9s; }
+.hero-body > p { transition-delay: 1.05s; }
+.hero-body > .actions { transition-delay: 1.2s; }
+/* Leaving for space */
+.hero.leaving .hero-body > * { opacity: 0; transform: translateY(-18px) scale(.98); transition: opacity .6s ease, transform .9s cubic-bezier(.5, 0, .75, 0); }
+.hero.leaving .hero-body > p { transition-delay: .08s; }
+.hero.leaving .hero-body > .actions { transition-delay: .16s; }
+.hero .shade { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.8s cubic-bezier(.3, 0, .2, 1) .2s; }
+.hero.leaving .shade { opacity: 1; transition: opacity 2.1s cubic-bezier(.4, 0, .9, .5); }
+.hero.leaving .dawn { transform: scale(2.6); transition: transform 2.6s cubic-bezier(.45, 0, .75, .35); }
+.hero.no-anim, .hero.no-anim * { transition: none !important; }
+
+.grain { transition: opacity .6s; }
+html.leaving .grain { opacity: 0; }
+#veil { position: fixed; inset: 0; z-index: 39; background: #000; opacity: 0; pointer-events: none; }
+/* Warp canvas (the tunnel) */
+#warp { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0; }
+
+/* Short windows (a phone on its side): the words start higher so nothing is cut */
+@media (max-height: 640px) { .hero-body { padding-top: calc(8vh + 4.2rem); } .hero p { margin-top: 1rem; } .hero .actions { margin-top: 1.4rem; } }
+@media (max-width: 520px) { .hero p { font-size: .96rem; } .hero .actions { gap: 1rem 1.4rem; justify-content: center; } }
+
+/* Nothing may animate half-way: the tunnel does not run, the words are simply there */
+@media (prefers-reduced-motion: reduce) {
+  .hero-body > *, .dawn { transition: none; }
+}
