@@ -1,0 +1,165 @@
+/**
+ * e2e/project.spec.ts
+ *
+ * Tests of the project pages (/projects/<slug>): every address opens by URL, unknown names say so,
+ * "Next project" cycles through the ten, nothing sticks out at 390 px, the back button and Esc,
+ * the version fallback, the galaxy staying on stage after a resize, reduced motion, moving scenes
+ * and the GitHub links.
+ */
+import { test, expect } from './fixtures';
+import { projects } from '../src/data/projects';
+import { galaxyStage } from '../src/lib/galaxy';
+
+const slugs = projects.map((p) => p.slug);
+
+test('opens by URL', async ({ page }) => {
+  for (const p of projects) {
+    await page.addInitScript(() => {
+      (window as unknown as { __ready: boolean }).__ready = false;
+      window.addEventListener('galaxy:ready', () => { (window as unknown as { __ready: boolean }).__ready = true; });
+    });
+    await page.goto(`/projects/${p.slug}`);
+    await expect(page.locator('h1')).toHaveText(p.title);
+    await page.waitForFunction(() => (window as unknown as { __ready: boolean }).__ready);
+    for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
+      await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
+      await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
+    }
+    await expect(page.locator('html')).not.toHaveClass(/at-hero/);
+  }
+});
+
+test('unknown slug', async ({ page }) => {
+  await page.goto('/projects/nope');
+  await expect(page.getByRole('heading', { name: 'Project not found' })).toBeVisible();
+  const link = page.getByRole('link', { name: 'Back to the home page' });
+  await expect(link).toHaveAttribute('href', '/');
+  await link.click();
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+test('next project cycles through all ten', async ({ page }) => {
+  await page.goto('/projects/blueprint');
+  await page.evaluate(() => { (window as unknown as { __mark: number }).__mark = 1; });
+  const titles: string[] = [];
+  for (let i = 0; i < projects.length; i++) {
+    await page.locator('.next').scrollIntoViewIfNeeded();
+    await page.locator('.next').click();
+    await expect(page).toHaveURL(new RegExp(`/projects/${slugs[(i + 1) % slugs.length]}$`));
+    titles.push((await page.locator('h1').textContent()) ?? '');
+  }
+  expect(titles).toEqual([...projects.slice(1), projects[0]].map((p) => p.title));
+  expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
+});
+
+test('no text outside the edges at 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    await expect(page.locator('h1')).toBeVisible();
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(over, slug).toBeLessThanOrEqual(0);
+  }
+});
+
+test('back button with fly', async ({ page }) => {
+  await page.goto('/');
+  await page.goto('/projects/sift');
+  await page.evaluate(() => history.replaceState({ fly: true }, ''));
+  const length = await page.evaluate(() => history.length);
+  await page.getByRole('button', { name: /Back to the galaxies/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await page.evaluate(() => history.length)).toBe(length);
+});
+
+test('back button without fly', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.getByRole('button', { name: /Back to the galaxies/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).toHaveClass(/in-space/);
+  await expect(page.locator('#work')).toBeInViewport();
+});
+
+test('Esc goes back', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).toHaveClass(/in-space/);
+});
+
+test('version fallback', async ({ page }) => {
+  await page.route('**/raw.githubusercontent.com/**', (r) => r.abort());
+  await page.goto('/projects/blueprint');
+  await expect(page.locator('.meta .v')).toHaveText(`v${projects.find((p) => p.slug === 'blueprint')!.version!.known}`);
+  await page.goto('/projects/jarvis');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('.meta .v')).toHaveCount(0);
+});
+
+test('live version shows', async ({ page }) => {
+  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: { version: '9.9.9' }, headers: { 'access-control-allow-origin': '*' } }));
+  await page.goto('/projects/blueprint');
+  await expect(page.locator('.meta .v')).toHaveText('v9.9.9');
+});
+
+test('resize keeps the galaxy on stage', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/jarvis');
+  const box = () => page.locator('#project-gal').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width };
+  });
+  const check = async (vw: number, vh: number) => {
+    const st = galaxyStage(vw, vh);
+    await expect.poll(async () => Math.abs((await box()).width - st.size)).toBeLessThanOrEqual(1);
+    const b = await box();
+    expect(Math.abs(b.left - (st.x - st.size / 2))).toBeLessThanOrEqual(1);
+  };
+  await check(1440, 900);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await check(900, 700);
+  await expect(page.locator('#project-gal canvas')).toHaveCount(1);
+  await expect(page.locator('#project-sky')).toHaveCount(1);
+});
+
+test('reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  for (const loc of [page.locator('h1'), page.locator('.hook'), page.locator('.go'), page.locator('.cue')]) {
+    await expect(loc).toBeVisible();
+    expect(await loc.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  }
+  for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
+    await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
+  }
+  await page.locator('.scene').scrollIntoViewIfNeeded();
+  await expect(page.locator('.fx-scene')).not.toHaveClass(/playing/);
+  expect(await page.locator('.hero-copy > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
+});
+
+test('scenes move', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    await page.locator('.scene').scrollIntoViewIfNeeded();
+    const snap = () => page.locator('.scene').evaluate((el) =>
+      el.innerHTML + Array.from(el.querySelectorAll('*')).slice(0, 400).map((e) => getComputedStyle(e).cssText.length + getComputedStyle(e).opacity + getComputedStyle(e).backgroundColor).join('|'));
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      seen.add(await snap());
+      await page.waitForTimeout(700);
+    }
+    expect(seen.size, slug).toBeGreaterThan(1);
+  }
+});
+
+test('links go to the right repository', async ({ page }) => {
+  for (const p of projects) {
+    await page.goto(`/projects/${p.slug}`);
+    for (const sel of ['.go', '.source']) {
+      const link = page.locator(sel);
+      await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
+      await expect(link, p.slug).toHaveAttribute('target', '_blank');
+    }
+  }
+});
