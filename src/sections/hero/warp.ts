@@ -23,10 +23,12 @@ export interface TunnelOpts {
   marks?: { at: number; run: () => void; done?: boolean }[];
 }
 
-const veil = (): HTMLElement => document.getElementById('veil')!;
+// both layers live in the Hero: a route change mid-tunnel unmounts them, so they may be gone
+const veil = (): HTMLElement | null => document.getElementById('veil');
 
 export function fadeVeil(to: number, ms: number): void {
   const v = veil();
+  if (!v) return;
   v.style.transition = `opacity ${ms}ms ease`;
   v.style.opacity = String(to);
 }
@@ -112,12 +114,13 @@ export function runTunnel(canvas: HTMLCanvasElement, opts: TunnelOpts): void {
   frame(t0);
 }
 
-const warpCanvas = (): HTMLCanvasElement => document.getElementById('warp') as HTMLCanvasElement;
+const warpCanvas = (): HTMLCanvasElement | null => document.getElementById('warp') as HTMLCanvasElement | null;
 
 /** Into space: streaks accelerate out of the dawn, die out, black, then the page fades in. */
 export function warpOut(done: () => void): void {
-  if (reduceMotion()) { done(); return; }
-  runTunnel(warpCanvas(), {
+  const canvas = warpCanvas();
+  if (reduceMotion() || !canvas) { done(); return; }
+  runTunnel(canvas, {
     dur: 2800,
     speedAt: (t) => t * t * t * 0.075,
     fadeAt: (t) => Math.min(1, t * 4, (1 - t) / 0.14),
@@ -131,9 +134,10 @@ export function warpOut(done: () => void): void {
 
 /** Back to the hero: space goes black while stars converge, then the dawn zooms back out. */
 export function warpBack(done: () => void): void {
-  if (reduceMotion()) { done(); return; }
+  const canvas = warpCanvas();
+  if (reduceMotion() || !canvas) { done(); return; }
   fadeVeil(1, 650);
-  runTunnel(warpCanvas(), {
+  runTunnel(canvas, {
     dur: 2200,
     inward: true,
     speedAt: (t) => 0.006 + (1 - t) * (1 - t) * 0.03,
