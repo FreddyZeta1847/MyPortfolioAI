@@ -28,11 +28,13 @@ body { background: var(--night); color: var(--cream); font: 400 1rem/1.6 var(--s
 a { color: inherit; text-underline-offset: .25em; }
 :focus-visible { outline: 1.5px solid var(--cream); outline-offset: 4px; border-radius: 999px; }
 
-/* iOS Safari 26 tints its bottom toolbar from a solid fixed element at the bottom edge: a strip above
-   everything, mostly below the screen, coloured by edgeTint.ts; other browsers never show it */
+/* iOS Safari 26 tints its toolbars from solid fixed elements at the screen edges: a strip above
+   everything at each edge, mostly off screen, coloured by edgeTint.ts; other browsers never show it */
 .edge-tint { display: none; }
 @supports (-webkit-touch-callout: none) {
-  .edge-tint { display: block; position: fixed; left: 0; right: 0; bottom: -8px; height: 12px; pointer-events: none; z-index: 2147483647; }
+  .edge-tint { display: block; position: fixed; left: 0; right: 0; height: 12px; pointer-events: none; z-index: 2147483647; }
+  .edge-tint.top { top: -8px; }
+  .edge-tint.bottom { bottom: -8px; }
 }
 
 /* Film grain over the whole page */

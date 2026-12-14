@@ -1,19 +1,21 @@
 /**
  * edgeTint.ts
  *
- * Safari 26 on the phone colours its bottom toolbar from a solid fixed element touching the bottom
- * edge (the film grain, a full-screen overlay, would freeze it); older browsers use the body
- * background or theme-color. startEdgeTint() adds a thin strip there (shown only on iOS, under the
- * toolbar) and keeps all three equal to the colour at the bottom edge of the screen: the
- * dawn's on the hero, in space the colour of the section under the edge, blended along it. The
- * colours are in edgeColours.ts.
+ * Safari 26 on the phone colours its top and bottom toolbars from a solid fixed element touching
+ * each edge (the film grain, a full-screen overlay, would freeze them; without one it uses the body
+ * background, which stays night). startEdgeTint() adds a thin strip at each edge (shown only on iOS,
+ * under the toolbars) and keeps each equal to the page's colour at its edge: the dawn's on the hero,
+ * in space the colour of the section there, blended along it. theme-color follows the top, for
+ * older browsers. The colours are in edgeColours.ts.
  */
 import { getMode, onModeChange } from './mode';
 import { colourAt, DAWN, NIGHT, SECTIONS } from './edgeColours';
 
-function edgeColour(): string {
-  if (getMode() === 'hero' && document.getElementById('top')) return DAWN; // a project page has no dawn
-  const y = window.innerHeight - 1; // the last row of pixels
+type Edge = 'top' | 'bottom';
+
+function edgeColour(edge: Edge): string {
+  if (getMode() === 'hero' && document.getElementById('top')) return DAWN[edge]; // a project page has no dawn
+  const y = edge === 'top' ? 0 : window.innerHeight - 1; // the first or last row of pixels
   for (const [id, stops] of Object.entries(SECTIONS)) {
     const r = document.getElementById(id)?.getBoundingClientRect();
     if (r && r.top <= y && r.bottom > y) return colourAt(stops, (y - r.top) / r.height);
@@ -24,17 +26,18 @@ function edgeColour(): string {
 /** Follows scroll, resize and mode changes, once per frame; returns a stop function. */
 export function startEdgeTint(): () => void {
   const meta = document.querySelector('meta[name="theme-color"]');
-  const strip = document.createElement('div');
-  strip.className = 'edge-tint';
-  strip.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(strip);
+  const strips = (['top', 'bottom'] as const).map((edge) => {
+    const strip = document.createElement('div');
+    strip.className = `edge-tint ${edge}`;
+    strip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(strip);
+    return { edge, strip };
+  });
   let frame = 0;
   const apply = () => {
     frame = 0;
-    const colour = edgeColour();
-    meta?.setAttribute('content', colour);
-    document.body.style.backgroundColor = colour;
-    strip.style.backgroundColor = colour;
+    for (const { edge, strip } of strips) strip.style.backgroundColor = edgeColour(edge);
+    meta?.setAttribute('content', edgeColour('top'));
   };
   const later = () => { frame ||= requestAnimationFrame(apply); };
   apply();
@@ -46,6 +49,6 @@ export function startEdgeTint(): () => void {
     window.removeEventListener('resize', later);
     unsubscribe();
     cancelAnimationFrame(frame);
-    strip.remove();
+    strips.forEach(({ strip }) => strip.remove());
   };
 }

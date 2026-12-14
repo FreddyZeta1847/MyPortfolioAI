@@ -1,15 +1,16 @@
 /**
  * edgeColours.ts
  *
- * The colour of the screen's bottom edge: the dawn's, and for each space section a list of stops
- * sampled from the rendered sections at 390×844 (median of the edge, left and right). colourAt()
- * blends between the two stops around a point of the section.
+ * The colour of the page at the screen's edges: the dawn's top and bottom, and for each space section
+ * a list of stops down the section (the same at either edge), sampled from the rendered sections at
+ * 390×844 (median of the edge row, left and right). colourAt() blends between the two stops around
+ * a point of the section.
  */
 export type Stops = [number, string][];
 
-export const DAWN = '#ce703e';
+export const DAWN = { top: '#09122e', bottom: '#ce703e' };
 export const NIGHT = '#060b1f';
-/** Section id → [how far down the section the screen's bottom edge is, colour there]. */
+/** Section id → [how far down the section, colour there]. */
 export const SECTIONS: Record<string, Stops> = {
   work: [[0, NIGHT]],
   skills: [[0, NIGHT], [1, '#081130']],
