@@ -34,6 +34,15 @@ test('when the clipboard refuses, the pill shows the address instead of Copied',
   await expect(page.locator('#copy .lbl')).toHaveText(EMAIL);
 });
 
+test('after a refused copy, the address is a mail link and the pill comes back', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+  });
+  await page.locator('#copy').click();
+  await expect(page.locator('#contact a[href="mailto:' + EMAIL + '"]')).toBeVisible();
+  await expect(page.locator('#copy .lbl')).toHaveText('Copy email', { timeout: 8000 });
+});
+
 test('label stays centred while Copied', async ({ page }) => {
   const pill = page.locator('#copy'), label = page.locator('#copy .lbl');
   const before = await pill.boundingBox();

@@ -3,7 +3,8 @@
  *
  * Behaviour of the "Copy email" button: copies the address, brings daybreak into the pill
  * (class "done", relabel to "Copied"), spills 40 rays and a glow out of it, and resets after
- * 2.4 s. If the browser refuses the clipboard the pill shows the address instead. With reduced
+ * 2.4 s. If the browser refuses the clipboard the pill shows the address for 8 s and `refused` lets
+ * the section offer a mail link meanwhile. With reduced
  * motion the label just changes. Rays are transient DOM outside React's tree.
  */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
@@ -12,6 +13,7 @@ import { pillEdge } from './pillEdge';
 
 export const EMAIL = 'santinifederico06@gmail.com';
 const RESET_MS = 2400;
+const SHOW_ADDRESS_MS = 8000; // long enough to read or copy it by hand
 
 /** Thin rays leave the pill edge (short upwards, long sideways) and the section glow swells. */
 export function daylight(pill: HTMLElement, core: HTMLElement): void {
@@ -47,17 +49,18 @@ export function useCopyEmail(
   pillRef: RefObject<HTMLButtonElement>,
   coreRef: RefObject<HTMLElement>,
   labelRef: RefObject<HTMLElement>,
-): { copied: boolean; copy(): void } {
+): { copied: boolean; refused: boolean; copy(): void } {
   const [copied, setCopied] = useState(false);
+  const [refused, setRefused] = useState(false);
   const timer = useRef<number>();
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = useCallback(() => {
     const pill = pillRef.current, core = coreRef.current, label = labelRef.current;
     if (!pill || !core || !label) return;
-    const resetLater = () => {
+    const resetLater = (ms = RESET_MS) => {
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(reset, RESET_MS);
+      timer.current = window.setTimeout(reset, ms);
     };
     const copiedIt = () => {
       if (!pill.classList.contains('done')) {
@@ -69,16 +72,21 @@ export function useCopyEmail(
       if (!reduceMotion()) daylight(pill, core);
       resetLater();
     };
-    // no clipboard (permission, insecure page): the address stays on the pill, to copy by hand
-    const showAddress = () => relabel(label, EMAIL);
+    // no clipboard (permission, insecure page): the address on the pill, to copy by hand, and a mail link
+    const showAddress = () => {
+      relabel(label, EMAIL);
+      setRefused(true);
+      resetLater(SHOW_ADDRESS_MS);
+    };
     const reset = () => {
       pill.classList.remove('done');
       pill.style.minWidth = ''; // back to its own width (the screen may have rotated meanwhile)
       relabel(label, 'Copy email');
       setCopied(false);
+      setRefused(false);
     };
     (navigator.clipboard?.writeText(EMAIL) ?? Promise.reject(new Error('no clipboard'))).then(copiedIt, showAddress);
   }, [pillRef, coreRef, labelRef]);
 
-  return { copied, copy };
+  return { copied, refused, copy };
 }

@@ -6,7 +6,7 @@
  */
 import { useRef } from 'react';
 import { reachLinks, type ReachLink } from './links';
-import { useCopyEmail } from './useCopyEmail';
+import { EMAIL, useCopyEmail } from './useCopyEmail';
 import './Contact.css';
 
 function Reach({ link }: { link: ReachLink }) {
@@ -25,7 +25,7 @@ export default function Contact() {
   const coreRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
-  const { copy } = useCopyEmail(pillRef, coreRef, labelRef);
+  const { refused, copy } = useCopyEmail(pillRef, coreRef, labelRef);
 
   return (
     <section className="core" id="contact" ref={coreRef}>
@@ -37,6 +37,7 @@ export default function Contact() {
             {/* the label text is owned by relabel(), not by React */}
             <span className="lbl" aria-live="polite" ref={labelRef}>Copy email</span>
           </button>
+          {refused && <a className="text" href={`mailto:${EMAIL}`}>Open in your mail app</a>}
         </div>
         <ul className="reach">{reachLinks.map((l) => <Reach key={l.cls} link={l} />)}</ul>
         <footer className="measure"><span>© 2026 Federico Santini</span></footer>
