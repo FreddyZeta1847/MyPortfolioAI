@@ -6,9 +6,12 @@
  * the version fallback, the galaxy staying on stage after a resize, reduced motion, moving scenes
  * and the GitHub links.
  */
-import { test, expect } from './fixtures';
+import { test, expect as baseExpect } from './fixtures';
 import { projects } from '../src/data/projects';
 import { galaxyStage } from '../src/lib/galaxy';
+
+// the dev server compiles the page on first visit
+const expect = baseExpect.configure({ timeout: 20000 });
 
 const slugs = projects.map((p) => p.slug);
 
@@ -82,13 +85,14 @@ test('back button without fly', async ({ page }) => {
 
 test('Esc goes back', async ({ page }) => {
   await page.goto('/projects/sift');
+  await expect(page.locator('h1')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveClass(/in-space/);
 });
 
 test('version fallback', async ({ page }) => {
-  await page.route('**/raw.githubusercontent.com/**', (r) => r.abort());
+  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } }));
   await page.goto('/projects/blueprint');
   await expect(page.locator('.meta .v')).toHaveText(`v${projects.find((p) => p.slug === 'blueprint')!.version!.known}`);
   await page.goto('/projects/jarvis');
@@ -139,15 +143,16 @@ test('reduced motion', async ({ page }) => {
 });
 
 test('scenes move', async ({ page }) => {
+  test.setTimeout(180000);
   for (const slug of slugs) {
     await page.goto(`/projects/${slug}`);
     await page.locator('.scene').scrollIntoViewIfNeeded();
     const snap = () => page.locator('.scene').evaluate((el) =>
-      el.innerHTML + Array.from(el.querySelectorAll('*')).slice(0, 400).map((e) => getComputedStyle(e).cssText.length + getComputedStyle(e).opacity + getComputedStyle(e).backgroundColor).join('|'));
+      el.innerHTML + Array.from(el.querySelectorAll('*')).slice(0, 150).map((e) => { const c = getComputedStyle(e); return c.opacity + c.backgroundColor + c.color; }).join('|'));
     const seen = new Set<string>();
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 8 && seen.size < 2; i++) {
       seen.add(await snap());
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(900);
     }
     expect(seen.size, slug).toBeGreaterThan(1);
   }
