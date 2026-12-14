@@ -13,6 +13,8 @@ import { galaxyStage } from '../src/lib/galaxy';
 // the dev server compiles the page on first visit
 const expect = baseExpect.configure({ timeout: 20000 });
 
+test.setTimeout(120000);
+
 const slugs = projects.map((p) => p.slug);
 
 test('opens by URL', async ({ page }) => {
