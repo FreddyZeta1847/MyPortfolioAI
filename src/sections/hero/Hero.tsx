@@ -4,7 +4,8 @@
  * The hero (section id "top"): the grainy dawn, the title, the description, "Explore my universe"
  * and "Download CV". It is its own page; the tunnel (tunnel.ts) takes the visitor from here into
  * space. Also renders the tunnel's canvas (#warp) and the black veil (#veil), which only the home
- * page needs. Stars follow the pointer through heroSky.ts.
+ * page needs. Stars follow the pointer through heroSky.ts and are repainted whenever the dawn changes
+ * size, also when it comes back from display:none (home entered in space, then back to the hero).
  */
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
@@ -29,11 +30,11 @@ export default function Hero() {
   useEffect(() => {
     const svgs = layers.current.filter((l): l is SVGSVGElement => l !== null);
     const paint = () => svgs.forEach((svg, i) => paintHeroStars(svg, i as 0 | 1 | 2));
-    paint();
-    window.addEventListener('resize', paint);
+    const watch = new ResizeObserver(paint); // fires once at the start too
+    svgs.forEach((svg) => watch.observe(svg));
     const stop = startSky(svgs, dawn.current!);
     return () => {
-      window.removeEventListener('resize', paint);
+      watch.disconnect();
       stop();
     };
   }, []);

@@ -223,3 +223,23 @@ test('three-letter initials fit inside their small box in the stack', async ({ p
   });
   expect(fits).toBe(true);
 });
+
+test('back home from a project, the dawn still has its stars', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.getByRole('button', { name: /Back to the galaxies/ }).click();
+  await expect(page.locator('html')).toHaveClass(/in-space/);
+  await page.locator('.topbar .mark').click();
+  await expect(page.locator('html')).toHaveClass(/at-hero/, { timeout: 10000 });
+  await expect.poll(() => page.locator('.hero .sky-layer').first().getAttribute('viewBox')).not.toMatch(/^0 0 0 /);
+});
+
+test('the project sky keeps the same stars when the window changes size', async ({ page }) => {
+  await page.goto('/projects/sift');
+  const sky = page.locator('#project-sky');
+  await expect(sky.locator('circle').first()).toBeAttached();
+  const before = await sky.locator('circle').first().getAttribute('r');
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: size.height - 60 }); // a phone's address bar hiding
+  await page.waitForTimeout(600);
+  expect(await sky.locator('circle').first().getAttribute('r')).toBe(before);
+});
