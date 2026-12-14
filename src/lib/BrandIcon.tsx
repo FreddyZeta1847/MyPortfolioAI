@@ -8,7 +8,7 @@
 import {
   siClaude, siCplusplus, siCursor, siDocker, siDotnet, siExpress, siFastapi, siFlask, siGit, siGithub,
   siGithubactions, siGodotengine, siGooglecalendar, siJavascript, siMediapipe, siMongodb, siNodedotjs,
-  siOllama, siOpenjdk, siPostgresql, siPython, siPytorch, siRaspberrypi, siReact, siSqlite, siSvelte,
+  siOllama, siOpenjdk, siPython, siPytorch, siRaspberrypi, siReact, siSqlite, siSvelte,
   siSvg, siTailwindcss, siTauri, siTypescript,
 } from 'simple-icons';
 import type { SimpleIcon } from 'simple-icons';
@@ -16,7 +16,7 @@ import type { SimpleIcon } from 'simple-icons';
 const ICONS: SimpleIcon[] = [
   siClaude, siCplusplus, siCursor, siDocker, siDotnet, siExpress, siFastapi, siFlask, siGit, siGithub,
   siGithubactions, siGodotengine, siGooglecalendar, siJavascript, siMediapipe, siMongodb, siNodedotjs,
-  siOllama, siOpenjdk, siPostgresql, siPython, siPytorch, siRaspberrypi, siReact, siSqlite, siSvelte,
+  siOllama, siOpenjdk, siPython, siPytorch, siRaspberrypi, siReact, siSqlite, siSvelte,
   siSvg, siTailwindcss, siTauri, siTypescript,
 ];
 const BY_SLUG = new Map(ICONS.map((i) => [i.slug, i]));

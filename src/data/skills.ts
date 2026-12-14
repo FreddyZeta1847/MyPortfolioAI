@@ -13,7 +13,7 @@ const t = (name: string, slug: string, where: string): Tool => ({ name, slug, wh
 export const skills: Group[] = [
   { name: 'Languages', size: 104, orbit: 250, angle: -30, tools: [
     t('Python', 'python', 'Jarvis · sift · ASL-live'), t('TypeScript', 'typescript', 'fOS'), t('JavaScript', 'javascript', 'blueprint · mods'),
-    t('C++', 'cplusplus', 'Coursework'), t('Java', 'openjdk', 'Coursework'), t('C#', 'dotnet', 'Coursework'), t('SQL', 'postgresql', 'PORINI')] },
+    t('C++', 'cplusplus', 'Coursework'), t('Java', 'openjdk', 'Coursework'), t('C#', 'dotnet', 'Coursework'), t('SQL', '', 'PORINI')] },
   { name: 'Web', size: 112, orbit: 420, angle: 24, tools: [
     t('React', 'react', 'Jarvis · this site'), t('Node.js', 'nodedotjs', 'blueprint'), t('Express', 'express', 'PORINI'),
     t('FastAPI', 'fastapi', 'Jarvis'), t('Flask', 'flask', 'Early projects'), t('Tailwind', 'tailwindcss', 'This site')] },

@@ -65,6 +65,7 @@ export function useCopyEmail(
     if (!reduceMotion()) daylight(pill, core);
     timer.current = window.setTimeout(() => {
       pill.classList.remove('done');
+      pill.style.minWidth = ''; // back to its own width (the screen may have rotated meanwhile)
       relabel(label, 'Copy email');
       setCopied(false);
     }, RESET_MS);

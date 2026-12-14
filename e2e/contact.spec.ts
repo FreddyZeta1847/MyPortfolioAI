@@ -19,6 +19,13 @@ test('copy email copies the address and returns', async ({ page }) => {
   await expect(page.locator('#copy .lbl')).toHaveText('Copy email', { timeout: 4500 });
 });
 
+test('the pill lets go of its fixed width once it is back', async ({ page }) => {
+  await page.locator('#copy').click();
+  await expect(page.locator('#copy .lbl')).toHaveText('Copied');
+  await expect(page.locator('#copy .lbl')).toHaveText('Copy email', { timeout: 4500 });
+  expect(await page.locator('#copy').evaluate((el) => (el as HTMLElement).style.minWidth)).toBe('');
+});
+
 test('label stays centred while Copied', async ({ page }) => {
   const pill = page.locator('#copy'), label = page.locator('#copy .lbl');
   const before = await pill.boundingBox();
