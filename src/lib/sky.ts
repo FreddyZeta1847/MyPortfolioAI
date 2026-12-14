@@ -2,10 +2,13 @@
  * sky.ts
  *
  * Still star fields and shooting stars, shared by the sky sections (ported from the mockup).
- * stars() clears the svg and draws `count` stars at its current CSS size (call it again after a
- * resize if needed); seeded() gives the mockup's repeatable generator. meteors() fires a shooting
- * star now and then inside a section and returns a stop function; it does nothing with reduced motion.
+ * stars() clears the svg and draws `count` stars at its current CSS size; starsFollowingWidth() does
+ * the same and redraws when the width changes (a rotated tablet), returning a stop function.
+ * seeded() gives the mockup's repeatable generator. meteors() fires a shooting star now and then
+ * inside a section while it is on screen in space, and returns a stop function; it does nothing
+ * with reduced motion.
  */
+import { getMode } from './mode';
 import { reduceMotion } from './motion';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -29,6 +32,24 @@ export function stars(svg: SVGSVGElement, count: number, rand: () => number = Ma
   }
 }
 
+/** Redraws only on a width change: a taller section (a planet opening) keeps its stars. */
+export function starsFollowingWidth(svg: SVGSVGElement, count: number, rand?: () => () => number): () => void {
+  let width = -1;
+  const watch = new ResizeObserver(() => {
+    if (svg.clientWidth === width) return;
+    width = svg.clientWidth;
+    stars(svg, count, rand?.());
+  });
+  watch.observe(svg);
+  return () => watch.disconnect();
+}
+
+/** A meteor is worth drawing only where the visitor can see it. */
+function inView(section: HTMLElement): boolean {
+  const r = section.getBoundingClientRect();
+  return getMode() === 'space' && r.bottom > 0 && r.top < window.innerHeight;
+}
+
 function fireMeteor(section: HTMLElement): void {
   const m = document.createElement('div'), w = section.clientWidth, h = section.clientHeight;
   const ang = 18 + Math.random() * 16, len = 380 + Math.random() * 260;
@@ -47,7 +68,7 @@ function fireMeteor(section: HTMLElement): void {
 export function meteors(section: HTMLElement): () => void {
   if (reduceMotion()) return () => {};
   let timer = window.setTimeout(function next() {
-    fireMeteor(section);
+    if (inView(section)) fireMeteor(section);
     timer = window.setTimeout(next, 4000 + Math.random() * 7000);
   }, 1500 + Math.random() * 3000);
   return () => window.clearTimeout(timer);

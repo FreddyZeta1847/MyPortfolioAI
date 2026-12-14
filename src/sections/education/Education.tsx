@@ -5,7 +5,7 @@
  * marked as crosshairs and joined by a sight line to their stars. Root id "education".
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { stars } from '../../lib/sky';
+import { starsFollowingWidth } from '../../lib/sky';
 import { education, type School } from '../../data/education';
 import { topoPaths, type TopoLine } from './topo';
 import './Education.css';
@@ -58,7 +58,7 @@ export default function Education() {
   const starsRef = useRef<SVGSVGElement>(null);
   const topoRef = useRef<SVGSVGElement>(null);
   const topo = useTopo(topoRef);
-  useEffect(() => { if (starsRef.current) stars(starsRef.current, 150); }, []);
+  useEffect(() => (starsRef.current ? starsFollowingWidth(starsRef.current, 150) : undefined), []);
 
   return (
     <section className="horizon" id="education">

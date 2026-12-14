@@ -8,7 +8,7 @@
 import { useEffect, useRef } from 'react';
 import { experience } from '../../data/experience';
 import { noHover } from '../../lib/motion';
-import { meteors, stars } from '../../lib/sky';
+import { meteors, starsFollowingWidth } from '../../lib/sky';
 import Constellation from './Constellation';
 import './Experience.css';
 
@@ -37,7 +37,7 @@ export default function Experience() {
 
   useEffect(() => {
     const svg = field.current;
-    if (svg) stars(svg, 210);
+    return svg ? starsFollowingWidth(svg, 210) : undefined;
   }, []);
   useEffect(() => meteors(section.current!), []);
 

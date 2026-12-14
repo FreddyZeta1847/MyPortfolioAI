@@ -8,7 +8,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { skills } from '../../data/skills';
 import { noHover, reduceMotion } from '../../lib/motion';
-import { meteors, stars } from '../../lib/sky';
+import { meteors, starsFollowingWidth } from '../../lib/sky';
 import { centreOpened, type Closing } from './centre';
 import { H, SUN, W } from './geometry';
 import { useFit, useOnScreen } from './hooks';
@@ -47,9 +47,9 @@ function useOpenPlanet(solar: React.RefObject<HTMLDivElement>, planets: React.Mu
 
 function useSky(section: React.RefObject<HTMLElement>, svg: React.RefObject<SVGSVGElement>) {
   useEffect(() => {
-    if (svg.current) stars(svg.current, 260);
-    const stop = section.current && !reduceMotion() ? meteors(section.current) : undefined;
-    return () => stop?.();
+    const unwatch = svg.current ? starsFollowingWidth(svg.current, 260) : undefined;
+    const stop = section.current ? meteors(section.current) : undefined;
+    return () => { unwatch?.(); stop?.(); };
   }, [section, svg]);
 }
 

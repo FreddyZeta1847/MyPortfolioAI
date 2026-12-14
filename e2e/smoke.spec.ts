@@ -50,3 +50,30 @@ test('leaving the page during the tunnel does not break the way into space', asy
   await page.getByRole('button', { name: 'Explore my universe' }).click();
   await expect(page.locator('html')).toHaveClass(/in-space/, { timeout: 8000 });
 });
+
+test('star fields follow a width change (a rotated tablet)', async ({ page }) => {
+  await enterSpace(page, 'experience');
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height > size.width ? size.height : size.width - 300, height: size.width });
+  await page.waitForTimeout(500);
+  for (const id of ['work', 'skills', 'experience', 'education']) {
+    const [vbWidth, width] = await page.evaluate((s) => {
+      const svg = document.querySelector<SVGSVGElement>(`#${s} .starfield`)!;
+      return [svg.viewBox.baseVal.width, svg.clientWidth];
+    }, id);
+    expect(vbWidth, id).toBe(width);
+  }
+});
+
+test('no shooting stars while the visitor is on the dawn', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#work').waitFor({ state: 'attached' });
+  const fired = await page.evaluate(() => new Promise<number>((done) => {
+    let count = 0;
+    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
+      if ((n as Element).classList?.contains('meteor')) count++;
+    }))).observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => done(count), 12000);
+  }));
+  expect(fired).toBe(0);
+});

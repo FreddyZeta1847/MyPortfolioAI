@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { GALAXIES } from '../../lib/galaxy';
 import { getMode } from '../../lib/mode';
 import { noHover } from '../../lib/motion';
-import { meteors, seeded, stars } from '../../lib/sky';
+import { meteors, seeded, starsFollowingWidth } from '../../lib/sky';
 import GalaxyButton from './GalaxyButton';
 import { clearStaleFlight, flyBack, flyInto } from './flight';
 import './Work.css';
@@ -57,11 +57,9 @@ export default function Work() {
 
   useEffect(() => {
     const svg = starsRef.current as SVGSVGElement;
-    const draw = () => stars(svg, 520, seeded(5));
-    const watch = new ResizeObserver(draw);
-    watch.observe(svg);
+    const unwatch = starsFollowingWidth(svg, 520, () => seeded(5));
     const stop = meteors(sectionRef.current as HTMLElement);
-    return () => { watch.disconnect(); stop(); };
+    return () => { unwatch(); stop(); };
   }, []);
 
   useEffect(() => {
