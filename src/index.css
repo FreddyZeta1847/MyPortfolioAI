@@ -1,65 +1,9 @@
+/*
+ * index.css
+ *
+ * Tailwind only (still used inside the project scenes). main.tsx imports the shared look
+ * (styles/base.css) after this file, so the mockup's rules win over Tailwind's reset.
+ */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@layer base {
-  body {
-    @apply transition-colors duration-300 bg-white dark:bg-surface-950 text-surface-800 dark:text-surface-100;
-  }
-
-  ::selection {
-    @apply bg-primary-500/40 text-primary-900 dark:text-primary-100;
-  }
-
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    @apply w-2;
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-surface-300 dark:bg-surface-700 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-primary-400 dark:bg-primary-600;
-  }
-}
-
-@layer components {
-  .glass {
-    @apply border border-surface-200 dark:border-surface-700;
-  }
-
-  .section-padding {
-    @apply py-24 md:py-32;
-  }
-
-  /* Edge-fade mask for the scrolling tech-icon marquee */
-  .edge-fade {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  }
-}
-
-/* Ambient motion inside the project scenes (components/projects/scenes.tsx) */
-@keyframes scene-caret { 50% { opacity: 0; } }
-@keyframes scene-wave { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-@keyframes scene-pulse { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.5); } }
-@keyframes scene-breathe { 50% { box-shadow: 0 0 0 5px rgba(47, 168, 159, 0.18); } }
-/* Progress bar under the active step of a walkthrough project page */
-@keyframes step-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-@layer utilities {
-  /* Reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-}
