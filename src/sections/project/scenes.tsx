@@ -2,47 +2,35 @@
  * scenes.tsx
  *
  * One small animated "scene" per featured project, drawn in HTML/CSS (no screenshots): it shows
- * what the project does in a few seconds. Used on the Projects covers (inside a fixed-height
- * frame) and on each project page (natural height). Keyed by the project's slug in SCENES.
+ * what the project does in a few seconds. Used on each project page ("How it works"). Keyed by
+ * the project's slug in SCENES; fOS and Escape Room live in fxScenes.tsx.
  *
  * Every scene is a short story in steps driven by useLoopStep: the steps play one after the
  * other, the last frame rests ~2 s, then it starts over — only while the scene is on screen.
- * A scene can also be held on one step from outside (the walkthrough page): SCENE_STEP_OF says
- * which scene step shows each of the project's 4 "how it works" steps.
- * Ambient motion (voice wave, landmark pulse, caret) uses the scene-* keyframes in index.css.
+ * Ambient motion (voice wave, landmark pulse, caret) uses the scene-* keyframes in styles/scenes.css.
  * Numbers in the sift, fcc-dashboard and az-mod scenes are made up and labelled "example data".
  */
 import type { ComponentType } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Calendar, CloudSun, Mail, Mic, Rss, Volume2, Wallet } from 'lucide-react';
+import ExampleNote from './ExampleNote';
+import { EscapeScene, FosScene } from './fxScenes';
 import { useLoopStep } from '../../hooks/useLoopStep';
 
-/** `step` set from outside (the walkthrough page) freezes the scene on that step. */
-export type SceneProps = { step?: number };
-
 /** Loop state of a scene plus the ref that tells it whether it is on screen. */
-function useScene(steps: number, stepMs?: number, forced?: number) {
+function useScene(steps: number, stepMs?: number) {
   const { ref, inView } = useInView({ threshold: 0.3 });
-  const loop = useLoopStep(steps, inView && forced === undefined, stepMs);
-  return { ref, ...(forced === undefined ? loop : { step: forced, cycle: 0 }) };
+  return { ref, ...useLoopStep(steps, inView, stepMs) };
 }
 
 /** Classes that fade an element in when `on`, out (and slightly down) otherwise. */
 const show = (on: boolean) => (on ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2');
 
-function ExampleNote() {
-  return (
-    <p className="absolute bottom-2 right-3 text-[10px] uppercase tracking-wider text-surface-400 dark:text-surface-500">
-      example data
-    </p>
-  );
-}
-
 /* ---------- blueprint: a terminal where the stage phases light up one by one ---------- */
 const PHASES = ['clarify', 'plan', 'build', 'test', 'review', 'first use'];
 
-function BlueprintScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(PHASES.length + 1, 700, forced);
+function BlueprintScene() {
+  const { ref, step } = useScene(PHASES.length + 1, 700);
   return (
     <div ref={ref} className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-surface-800 bg-surface-950 font-mono text-[12px] text-surface-200 shadow-glass sm:text-[13px]">
       <div className="flex items-center gap-1.5 border-b border-surface-800 px-3 py-2">
@@ -87,8 +75,8 @@ const AGENTS = [
 const WAVE = Array.from({ length: 28 }, (_, i) => 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7)));
 const WIRE_X = [50, 150, 250, 350];
 
-function JarvisScene({ step: forced }: SceneProps) {
-  const { ref, step, cycle } = useScene(4, 900, forced);
+function JarvisScene() {
+  const { ref, step, cycle } = useScene(4, 900);
   const active = cycle % AGENTS.length;
   return (
     <div ref={ref} className="flex h-full w-full flex-col items-center justify-between gap-4 overflow-hidden rounded-lg border border-surface-200 bg-gradient-to-b from-primary-50 to-white p-5 dark:border-surface-700 dark:from-primary-900/30 dark:to-surface-900">
@@ -149,8 +137,8 @@ function JarvisScene({ step: forced }: SceneProps) {
 /* ---------- AI Calendar Assistant: a WhatsApp message becomes a calendar event ---------- */
 const HOURS = ['18', '19', '20', '21', '22'];
 
-function CalendarScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(4, 900, forced);
+function CalendarScene() {
+  const { ref, step } = useScene(4, 900);
   return (
     <div ref={ref} className="grid h-full w-full grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 overflow-hidden rounded-lg border border-surface-200 bg-cream p-4 dark:border-surface-700 dark:bg-surface-900">
       <div className="flex flex-col justify-center gap-2 text-[13px]">
@@ -190,8 +178,8 @@ const FEED = [
 const PICKED = [0, 4, 3];
 const DRAFT_STATUS = ['In review', 'Edited', 'Posted by you'];
 
-function SiftScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(5, 800, forced);
+function SiftScene() {
+  const { ref, step } = useScene(5, 800);
   return (
     <div ref={ref} className="relative grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-lg border border-surface-200 bg-white p-4 pb-8 dark:border-surface-700 dark:bg-surface-900">
       <ul className="space-y-1.5 text-[11px]">
@@ -239,8 +227,8 @@ const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [
   [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 const WORD = 'HELLO';
 
-function AslScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(WORD.length + 2, 550, forced);
+function AslScene() {
+  const { ref, step } = useScene(WORD.length + 2, 550);
   return (
     <div ref={ref} className="grid h-full w-full grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-3 overflow-hidden rounded-lg border border-surface-800 bg-surface-950 p-4 text-surface-100">
       <svg className="max-h-56 w-full" viewBox="20 36 160 196" role="img" aria-label="A hand with its 21 landmarks">
@@ -281,8 +269,8 @@ function AslScene({ step: forced }: SceneProps) {
 const BARS = [30, 42, 38, 55, 48, 62, 58, 70, 66, 81, 77, 90, 86, 100];
 const MODELS = [['deepseek-chat', '204', '$11.20'], ['kimi-k2', '96', '$7.20'], ['ollama · qwen3', '12', 'unknown']];
 
-function FccScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(4, 900, forced);
+function FccScene() {
+  const { ref, step } = useScene(4, 900);
   return (
     <div ref={ref} className="relative flex h-full w-full flex-col gap-3 overflow-hidden rounded-lg border border-surface-200 bg-white p-4 pb-8 text-[12px] dark:border-surface-700 dark:bg-surface-900">
       <div className="flex items-center justify-between">
@@ -345,8 +333,8 @@ const RESOURCES = [
   ['swa-portfolio', 'Static Web App', 'Running'],
 ];
 
-function AzModScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(RESOURCES.length + 3, 500, forced);
+function AzModScene() {
+  const { ref, step } = useScene(RESOURCES.length + 3, 500);
   return (
     <div ref={ref} className="relative grid h-full w-full grid-cols-[auto_minmax(0,1fr)] gap-4 overflow-hidden rounded-lg border border-surface-200 bg-white p-4 pb-8 text-[12px] dark:border-surface-700 dark:bg-surface-900">
       <div className="flex flex-col items-center gap-2">
@@ -389,8 +377,8 @@ function AzModScene({ step: forced }: SceneProps) {
 const GUESSES = [['CIELO', 'xxxxx'], ['PORTA', 'gxxgg'], ['PASTA', 'ggggg']];
 const GAMES = ['Parola', 'Campo minato', 'Raddoppia'];
 
-function GameclaudeScene({ step: forced }: SceneProps) {
-  const { ref, step } = useScene(GUESSES.length + 1, 900, forced);
+function GameclaudeScene() {
+  const { ref, step } = useScene(GUESSES.length + 1, 900);
   const tile = 'grid h-8 w-8 place-items-center rounded border font-mono text-sm font-bold';
   return (
     <div ref={ref} className="flex h-full w-full flex-col items-center gap-3 overflow-hidden rounded-lg border border-surface-200 bg-cream p-4 dark:border-surface-700 dark:bg-surface-900">
@@ -430,7 +418,7 @@ function GameclaudeScene({ step: forced }: SceneProps) {
   );
 }
 
-export const SCENES: Record<string, ComponentType<SceneProps>> = {
+export const SCENES: Record<string, ComponentType> = {
   blueprint: BlueprintScene,
   jarvis: JarvisScene,
   'ai-calendar-assistant': CalendarScene,
@@ -438,15 +426,8 @@ export const SCENES: Record<string, ComponentType<SceneProps>> = {
   'asl-live': AslScene,
   'az-mod': AzModScene,
   gameclaude: GameclaudeScene,
+  fos: FosScene,
+  'escape-room': EscapeScene,
   'fcc-dashboard': FccScene,
 };
 
-/**
- * For the walkthrough page: which scene step shows each of the project's 4 "how it works"
- * steps (e.g. Jarvis "Route" → the orchestrator lit). Projects without an entry just loop.
- */
-export const SCENE_STEP_OF: Record<string, number[]> = {
-  jarvis: [1, 2, 3, 3],
-  sift: [0, 1, 3, 4],
-  'asl-live': [0, 1, 5, 6],
-};
