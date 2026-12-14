@@ -3,7 +3,8 @@
  *
  * Behaviour of the "Copy email" button: copies the address, brings daybreak into the pill
  * (class "done", relabel to "Copied"), spills 40 rays and a glow out of it, and resets after
- * 2.4 s. With reduced motion the label just changes. Rays are transient DOM outside React's tree.
+ * 2.4 s. If the browser refuses the clipboard the pill shows the address instead. With reduced
+ * motion the label just changes. Rays are transient DOM outside React's tree.
  */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { reduceMotion } from '../../lib/motion';
@@ -54,21 +55,29 @@ export function useCopyEmail(
   const copy = useCallback(() => {
     const pill = pillRef.current, core = coreRef.current, label = labelRef.current;
     if (!pill || !core || !label) return;
-    navigator.clipboard?.writeText(EMAIL).catch(() => undefined); // a failure is silent, the button still answers
-    window.clearTimeout(timer.current);
-    if (!pill.classList.contains('done')) {
-      pill.style.minWidth = `${pill.offsetWidth}px`; // "Copied" is shorter: the pill keeps its size
-      pill.classList.add('done');
-      relabel(label, 'Copied');
-      setCopied(true);
-    }
-    if (!reduceMotion()) daylight(pill, core);
-    timer.current = window.setTimeout(() => {
+    const resetLater = () => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(reset, RESET_MS);
+    };
+    const copiedIt = () => {
+      if (!pill.classList.contains('done')) {
+        pill.style.minWidth = `${pill.offsetWidth}px`; // "Copied" is shorter: the pill keeps its size
+        pill.classList.add('done');
+        relabel(label, 'Copied');
+        setCopied(true);
+      }
+      if (!reduceMotion()) daylight(pill, core);
+      resetLater();
+    };
+    // no clipboard (permission, insecure page): the address stays on the pill, to copy by hand
+    const showAddress = () => relabel(label, EMAIL);
+    const reset = () => {
       pill.classList.remove('done');
       pill.style.minWidth = ''; // back to its own width (the screen may have rotated meanwhile)
       relabel(label, 'Copy email');
       setCopied(false);
-    }, RESET_MS);
+    };
+    (navigator.clipboard?.writeText(EMAIL) ?? Promise.reject(new Error('no clipboard'))).then(copiedIt, showAddress);
   }, [pillRef, coreRef, labelRef]);
 
   return { copied, copy };

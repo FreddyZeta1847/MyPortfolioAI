@@ -26,6 +26,14 @@ test('the pill lets go of its fixed width once it is back', async ({ page }) => 
   expect(await page.locator('#copy').evaluate((el) => (el as HTMLElement).style.minWidth)).toBe('');
 });
 
+test('when the clipboard refuses, the pill shows the address instead of Copied', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+  });
+  await page.locator('#copy').click();
+  await expect(page.locator('#copy .lbl')).toHaveText(EMAIL);
+});
+
 test('label stays centred while Copied', async ({ page }) => {
   const pill = page.locator('#copy'), label = page.locator('#copy .lbl');
   const before = await pill.boundingBox();
