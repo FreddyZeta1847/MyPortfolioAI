@@ -57,7 +57,7 @@ test('label stays centred while Copied', async ({ page }) => {
 
 test('copy shows rays', async ({ page }) => {
   await page.locator('#copy').click();
-  expect(await page.locator('.core .ray').count()).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('.core .ray').count()).toBeGreaterThan(0); // rays start once the copy is confirmed
 });
 
 test('reach buttons have the right links', async ({ page }, info) => {
