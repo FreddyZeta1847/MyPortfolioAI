@@ -26,7 +26,8 @@ test('in space no fixed layer touches the bottom edge', async ({ page }) => {
 
 test('on a project page no fixed layer touches the bottom edge', async ({ page }) => {
   await page.goto('/projects/sift');
-  await expect(page.locator('h1')).toBeVisible();
+  // the first project page of a run is compiled by the dev server on the spot
+  await expect(page.locator('h1')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1500);
   expect(await bottomLayers(page)).toEqual([]);
 });
