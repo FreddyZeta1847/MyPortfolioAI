@@ -5,12 +5,13 @@
  * orbits at a steady speed so each planet swells just as the wave reaches it. Sets
  * solar.dataset.flaring while it runs and ignores clicks meanwhile.
  */
-const T = 1700, DISC = 106, FAR = 1080; // sizes in the 1180-wide drawing
+const T = 1700, DISC = 106, BEYOND = 95; // sizes in drawing units; the wave dies BEYOND the last orbit
 const SNAP = 'cubic-bezier(.16, 1, .3, 1)';
 
 export function flare(solar: HTMLElement, orbits: number[]): void {
   if (solar.dataset.flaring) return;
   solar.dataset.flaring = 'true';
+  const FAR = Math.max(...orbits) + BEYOND;
   const q = (sel: string) => solar.querySelector(sel);
   // one keyframe each: they start from, and come back to, whatever the element shows at rest
   q('.sol-flash')?.animate([{ offset: .12, opacity: .9 }], { duration: 1000, easing: 'ease-out' });

@@ -158,3 +158,16 @@ test('no horizontal scroll', async ({ page }) => {
   await page.locator('#skills .planet').nth(4).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('on a wide screen the system spans the screen: sun on the left edge, last planet near the right', async ({ page }) => {
+  test.skip(page.viewportSize()!.width <= 760, 'the phone shows a list');
+  await openSkills(page);
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  const sun = (await page.locator('#skills .sol-hit').boundingBox())!;
+  expect(sun.x + sun.width / 2).toBeLessThan(80);
+  const boxes = await Promise.all((await page.locator('#skills .planet .globe').all()).map(async (g) => (await g.boundingBox())!));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  expect(right).toBeLessThanOrEqual(width);
+  expect(width - right).toBeLessThan(250);
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].x, `planet ${i} after planet ${i - 1}`).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width);
+});

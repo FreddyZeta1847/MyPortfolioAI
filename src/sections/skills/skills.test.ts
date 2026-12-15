@@ -1,12 +1,12 @@
 /**
  * skills.test.ts
  *
- * Unit tests of the Skills section's data and geometry: the five groups, the moon spots and the
- * planet drawings (every drawing must own its gradient ids so two planets never share one).
+ * Unit tests of the Skills section's data and geometry: the five groups, the moon spots, the orbits
+ * opening on wide screens and the planet drawings (every drawing must own its gradient ids so two planets never share one).
  */
 import { describe, expect, it } from 'vitest';
 import { skills } from '../../data/skills';
-import { at, moonSpot } from './geometry';
+import { moonSpot, spread } from './geometry';
 import { DRAW } from './planets';
 
 describe('skills data', () => {
@@ -33,10 +33,24 @@ describe('geometry', () => {
     expect(spots.filter((s) => s.side === 'l')).toHaveLength(3);
     for (const s of spots) { expect(Math.abs(s.y)).toBeLessThanOrEqual(185); expect(Math.abs(s.x)).toBeLessThanOrEqual(300); }
   });
-  it('places a point on an orbit around the sun', () => {
-    const [x, y] = at(250, -30);
-    expect(x).toBeCloseTo(40 + 250 * Math.cos(-Math.PI / 6), 2);
-    expect(y).toBeCloseTo(320 + 250 * Math.sin(-Math.PI / 6), 2);
+  it('at the drawing\'s own width, puts each planet on its orbit at its angle', () => {
+    const { spots, centre } = spread(1180, skills);
+    expect(spots[0].x).toBeCloseTo(40 + 250 * Math.cos(-Math.PI / 6), 2);
+    expect(spots[0].y).toBeCloseTo(320 + 250 * Math.sin(-Math.PI / 6), 2);
+    expect(spots[0].orbit).toBe(250);
+    expect(centre).toEqual([650, 290]);
+  });
+  it('on a wider screen, opens the orbits: same heights, on circles around the sun, the last planet 120 units from the right', () => {
+    const narrow = spread(1180, skills), wide = spread(1920, skills);
+    wide.spots.forEach((s, i) => {
+      expect(s.y).toBeCloseTo(narrow.spots[i].y, 6);
+      expect(s.x).toBeGreaterThan(narrow.spots[i].x);
+      expect(Math.hypot(s.x - 40, s.y - 320)).toBeCloseTo(s.orbit, 6);
+    });
+    const last = wide.spots[4], half = skills[4].size / 2;
+    expect(1920 - (last.x + half)).toBeGreaterThan(100);
+    expect(1920 - (last.x + half)).toBeLessThan(140);
+    expect(wide.centre).toEqual([1020, 290]);
   });
 });
 

@@ -1,16 +1,16 @@
 /**
  * Skills.tsx
  *
- * The "solar system" section: a sun on the left edge and five planets on its orbits, one per family
- * of tools. Clicking a planet flies it to the stage centre and its tools come out as moons; a click
+ * The "solar system" section: a sun on the left edge of the screen and five planets on its orbits,
+ * one per family of tools; on wide screens the orbits open so the planets reach across (spread()). Clicking a planet flies it to the stage centre and its tools come out as moons; a click
  * anywhere else or Escape closes them. On phones the planets are a list (see skills.css).
  */
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { skills } from '../../data/skills';
 import { noHover, reduceMotion } from '../../lib/motion';
 import { meteors, starsFollowingSize } from '../../lib/sky';
 import { centreOpened, type Closing } from './centre';
-import { H, SUN, W } from './geometry';
+import { H, spread, SUN, W } from './geometry';
 import { useFit, useOnScreen } from './hooks';
 import Lunar from './Lunar';
 import Planet from './Planet';
@@ -58,7 +58,8 @@ export default function Skills() {
   const planets = useRef<(HTMLButtonElement | null)[]>([]), lunars = useRef<(HTMLDivElement | null)[]>([]);
   const { open, toggle } = useOpenPlanet(solar, planets, lunars);
   const onScreen = useOnScreen(solar);
-  useFit(solar, W);
+  const span = useFit(solar, W);
+  const { spots, centre } = useMemo(() => spread(span, skills), [span]);
   useSky(section, svg);
 
   const cls = 'solar' + (open !== null ? ' has-open' : '') + (onScreen && !reduceMotion() ? ' live' : '');
@@ -68,21 +69,21 @@ export default function Skills() {
       <div className="wrap">
         <h2>The system <em>I work in</em></h2>
         <p className="lede">Five planets, one for each family of tools. {noHover() ? 'Tap' : 'Click'} a planet to bring out its moons.</p>
-        <div className={cls} ref={solar}>
-          <svg className="orbits" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-            {skills.map((g) => (
-              <circle key={g.name} cx={SUN[0]} cy={SUN[1]} r={g.orbit} fill="none" stroke="#f6efe4" strokeOpacity=".13" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      </div>
+      <div className={cls} ref={solar}>
+          <svg className="orbits" viewBox={`0 0 ${span.toFixed(0)} ${H}`} aria-hidden="true">
+            {skills.map((g, i) => (
+              <circle key={g.name} cx={SUN[0]} cy={SUN[1]} r={spots[i].orbit} fill="none" stroke="#f6efe4" strokeOpacity=".13" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             ))}
             <circle className="wave" cx={SUN[0]} cy={SUN[1]} r="0" fill="none" stroke="#ffe2b0" strokeWidth="1.4" opacity="0" vectorEffect="non-scaling-stroke" />
           </svg>
-          <Sun solarRef={solar} />
+          <Sun solarRef={solar} orbits={spots.map((s) => s.orbit)} />
           {skills.map((g, i) => (
             <Fragment key={g.name}>
-              <Planet group={g} index={i} open={open === i} onToggle={toggle(i)} btnRef={(el) => { planets.current[i] = el; }} />
-              <Lunar group={g} open={open === i} lunarRef={(el) => { lunars.current[i] = el; }} />
+              <Planet group={g} index={i} spot={spots[i]} centre={centre} open={open === i} onToggle={toggle(i)} btnRef={(el) => { planets.current[i] = el; }} />
+              <Lunar group={g} centre={centre} open={open === i} lunarRef={(el) => { lunars.current[i] = el; }} />
             </Fragment>
           ))}
-        </div>
       </div>
     </section>
   );

@@ -1,23 +1,23 @@
 /**
  * Planet.tsx
  *
- * One planet of the solar system: a button holding the drawn globe and its label. Its position is a
- * percentage of the 1180×640 drawing; --tx/--ty are where it flies when opened (the stage centre).
+ * One planet of the solar system: a button holding the drawn globe and its label. Its spot is in
+ * drawing units (× --k px across, a percentage of the 640-high drawing down); --tx/--ty are where it
+ * flies when opened (the stage centre).
  */
 import type { CSSProperties, Ref } from 'react';
 import type { Group } from '../../data/skills';
-import { at, CENTRE, pct, W, H } from './geometry';
+import { H, pct, type Spot } from './geometry';
 import { DRAW } from './planets';
 
 type Vars = CSSProperties & Record<`--${string}`, string>;
 
-interface Props { group: Group; index: number; open: boolean; onToggle: (e: React.MouseEvent) => void; btnRef: Ref<HTMLButtonElement> }
+interface Props { group: Group; index: number; spot: Spot; centre: [number, number]; open: boolean; onToggle: (e: React.MouseEvent) => void; btnRef: Ref<HTMLButtonElement> }
 
-export default function Planet({ group, index, open, onToggle, btnRef }: Props) {
-  const [x, y] = at(group.orbit, group.angle);
+export default function Planet({ group, index, spot: { x, y }, centre, open, onToggle, btnRef }: Props) {
   const style: Vars = {
-    left: pct(x, W), top: pct(y, H), width: pct(group.size, W),
-    '--tx': (CENTRE[0] - x).toFixed(0) + 'px', '--ty': (CENTRE[1] - y).toFixed(0) + 'px', '--fd': -index * 2.3 + 's',
+    left: `calc(${x.toFixed(1)}px * var(--k))`, top: pct(y, H), width: `calc(${group.size}px * var(--k))`,
+    '--tx': (centre[0] - x).toFixed(0) + 'px', '--ty': (centre[1] - y).toFixed(0) + 'px', '--fd': -index * 2.3 + 's',
   };
   return (
     <button type="button" className={'planet' + (open ? ' open' : '')} aria-expanded={open} style={style} onClick={onToggle} ref={btnRef}>

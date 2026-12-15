@@ -8,14 +8,14 @@
 import type { CSSProperties, Ref } from 'react';
 import type { Group } from '../../data/skills';
 import { BrandIcon } from '../../lib/BrandIcon';
-import { CENTRE, H, moonSpot, pct, W } from './geometry';
+import { H, moonSpot, pct } from './geometry';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-interface Props { group: Group; open: boolean; lunarRef: Ref<HTMLDivElement> }
+interface Props { group: Group; centre: [number, number]; open: boolean; lunarRef: Ref<HTMLDivElement> }
 
-export default function Lunar({ group, open, lunarRef }: Props) {
-  const style: Vars = { left: pct(CENTRE[0], W), top: pct(CENTRE[1], H), '--rx': 300, '--ry': 185 };
+export default function Lunar({ group, centre, open, lunarRef }: Props) {
+  const style: Vars = { left: `calc(${centre[0].toFixed(1)}px * var(--k))`, top: pct(centre[1], H), '--rx': 300, '--ry': 185 };
   return (
     <div className={'lunar' + (open ? ' open' : '')} style={style} ref={lunarRef}>
       <i className="lring" />
