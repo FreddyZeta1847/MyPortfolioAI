@@ -2,13 +2,14 @@
  * e2e/smoke.spec.ts
  *
  * Smoke test of the app shell: the home page loads on the hero with the new title, every
- * section is in the page, and the dev helper can switch to space.
+ * section is in the page, the icons are the dawn logo (night above, dawn below), and the dev
+ * helper can switch to space.
  */
 import { test, expect, enterSpace } from './fixtures';
 
 test('home loads on the hero', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Federico Santini — Software engineer');
+  await expect(page).toHaveTitle('Federico Santini');
   await expect(page.locator('html')).toHaveClass(/at-hero/);
   for (const id of ['top', 'work', 'skills', 'experience', 'education', 'contact']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
@@ -161,5 +162,24 @@ test('opening and closing a planet does not move the stars behind it', async ({ 
     await page.locator('#skills h2').click();
     await page.waitForTimeout(700);
     expect(await spots(), `planet ${i} closed`).toEqual(before);
+  }
+});
+
+test('every icon is the dawn logo at its declared size: night at the top, dawn at the bottom', async ({ page }) => {
+  await page.goto('/');
+  const icons = await page.locator('link[rel=icon], link[rel=apple-touch-icon]').evaluateAll((links) =>
+    links.map((l) => ({ href: l.getAttribute('href')!, sizes: l.getAttribute('sizes') ?? '180x180' })));
+  expect(icons).toHaveLength(3);
+  for (const { href, sizes } of icons) {
+    const look = await page.evaluate(async (src) => {
+      const img = new Image(); img.src = src; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+      const at = (y: number) => Array.from(g.getImageData(Math.round(c.width * 0.2), Math.round(c.height * y), 1, 1).data);
+      return { size: `${c.width}x${c.height}`, top: at(0.12), bottom: at(0.95) };
+    }, href);
+    expect(look.size, href).toBe(sizes);
+    expect(look.top[2], href + ' top is night blue').toBeGreaterThan(look.top[0] + 20);
+    expect(look.bottom[0], href + ' bottom is dawn orange').toBeGreaterThan(look.bottom[2] + 60);
   }
 });
