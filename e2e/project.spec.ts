@@ -34,6 +34,13 @@ test('opens by URL', async ({ page }) => {
   }
 });
 
+test('opens even when a blocker drops files named like trackers', async ({ page }) => {
+  // Firefox's tracking protection and adblockers refuse any URL with "fingerprint" in it
+  await page.route(/fingerprint/i, (route) => route.abort('blockedbyclient'));
+  await page.goto(`/projects/${slugs[0]}`);
+  await expect(page.locator('h1')).toHaveText(projects[0].title);
+});
+
 test('unknown slug', async ({ page }) => {
   await page.goto('/projects/nope');
   await expect(page.getByRole('heading', { name: 'Project not found' })).toBeVisible();
