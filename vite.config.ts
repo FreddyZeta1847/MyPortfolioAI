@@ -15,9 +15,6 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
   },
-  optimizeDeps: {
-    exclude: ['lucide-react'],
-  },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
