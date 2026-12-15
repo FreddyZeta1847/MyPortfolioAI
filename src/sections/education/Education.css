@@ -1,0 +1,34 @@
+/* Education.css — the horizon: dusk sky running into a ground of contour lines (ported from tone-sample.html). */
+.horizon { position: relative; }
+.sky-part { position: relative; padding: 7rem 0 20rem; overflow: hidden;
+  background: linear-gradient(180deg, var(--deep) 0%, #1b2f6e 40%, #4a5c9c 72%, #b79aa0 90%, #f0c9a0 100%); }
+.sky-part .starfield { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 70%); mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 70%); }
+.sky-part h2 { max-width: 16ch; }
+.ground { position: relative; padding: 5rem 0 10rem; background: linear-gradient(180deg, #4a2a1c 0%, #2e1b14 45%, #3a1a10 100%); }
+.ground .hills { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 90px; display: block; }
+/* the contour lines thin out towards the bottom, so the ground runs into the contact section with no edge */
+.ground svg.topo { position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 90%); mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 90%); }
+.sites { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.site { position: relative; display: flex; gap: 1rem; align-items: flex-start; }
+.site + .site { margin-top: 5rem; }
+.site > svg { flex: none; }
+.site h3 { font: 400 1.9rem/1.1 var(--serif); margin-top: .2rem; }
+.site p { font-size: .9rem; color: rgba(246, 239, 228, .82); margin-top: .25rem; }
+/* a sightline from each place on the ground up to its star */
+.site .sight { position: absolute; left: 16.5px; bottom: calc(100% - 6px); width: 1px; height: var(--h);
+  background: linear-gradient(180deg, rgba(246, 239, 228, .7) 0%, rgba(246, 239, 228, .28) 100%); }
+.site .sight::before { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--cream); }
+.site .sight::after { content: ""; position: absolute; left: -10px; top: 0; width: 21px; height: 1px; background: rgba(246, 239, 228, .7); }
+.site .yr { display: none; font-weight: inherit; }
+.site .sight span { position: absolute; left: 14px; top: -.6em; white-space: nowrap; color: var(--cream); }
+
+@media (max-width: 760px) {
+  .sky-part { padding-bottom: 11rem; }
+  .sites { grid-template-columns: 1fr; gap: 2.5rem; }
+  .site + .site { margin-top: 0; }
+  .site .sight { height: 225px; }
+  .site .sight span { display: none; }
+  .site .yr { display: inline; }
+  .site + .site .sight { display: none; }
+}

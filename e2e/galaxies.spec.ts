@@ -1,0 +1,158 @@
+/**
+ * e2e/galaxies.spec.ts
+ *
+ * The "Selected work" field: every galaxy opens its project's URL, the touch two-tap rule, the
+ * keyboard, hover, reduced motion, Back returning to the galaxy and the flight layer following a
+ * resize. Runs on the four screen projects; the project page itself is letter D's.
+ */
+import type { Locator, Page } from '@playwright/test';
+import { test, expect, enterSpace } from './fixtures';
+import { projects } from '../src/data/projects';
+import { galaxyStage } from '../src/lib/galaxy';
+
+const galaxy = (page: Page, slug: string): Locator => page.locator(`.galaxy[data-slug="${slug}"]`);
+
+/** Opens a galaxy the way the device does: a click, or two taps (the first only shows the message). */
+async function open(page: Page, slug: string, touch: boolean): Promise<void> {
+  const g = galaxy(page, slug);
+  await g.scrollIntoViewIfNeeded();
+  if (touch) await g.tap();
+  await (touch ? g.tap() : g.click());
+}
+
+test.describe('galaxies', () => {
+  test('every galaxy opens its own project URL', async ({ page, isMobile }) => {
+    test.setTimeout(180_000);
+    for (const { slug } of projects) {
+      await enterSpace(page, 'work');
+      await open(page, slug, isMobile);
+      await expect(page).toHaveURL(new RegExp(`/projects/${slug}$`));
+      // the placeholder page never says "galaxy:ready": the timeout must still remove the flight layer
+      await expect(page.locator('.fly-layer')).toHaveCount(0, { timeout: 5000 });
+    }
+  });
+
+  test('a flight cancelled halfway still lands on the project', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'one device is enough');
+    await enterSpace(page, 'work');
+    await open(page, 'jarvis', false);
+    await page.waitForTimeout(150);
+    await page.evaluate(() => document.getAnimations().forEach((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target as Element | null;
+      if (target?.closest('.fly-layer')) a.cancel();
+    }));
+    await expect(page).toHaveURL(/\/projects\/jarvis$/);
+    await expect(page.locator('.fly-layer')).toHaveCount(0, { timeout: 5000 });
+  });
+
+  test('on a touch screen the first tap shows the message and the second opens', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch only');
+    await enterSpace(page, 'work');
+    const g = galaxy(page, 'blueprint');
+    await g.scrollIntoViewIfNeeded();
+    await g.tap();
+    await expect(g).toHaveClass(/\bon\b/);
+    await expect(g.locator('.note')).toHaveCSS('opacity', '1');
+    await expect(page).toHaveURL(/\/$/);
+    await g.tap();
+    await expect(page).toHaveURL(/\/projects\/blueprint$/);
+  });
+
+  test('with the keyboard, Enter opens the focused galaxy', async ({ page }) => {
+    await enterSpace(page, 'work');
+    const g = galaxy(page, 'blueprint');
+    await g.focus();
+    await expect(g.locator('.note')).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/projects\/blueprint$/);
+  });
+
+  test('hover shows the message and dims the others', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'hover screens only');
+    await enterSpace(page, 'work');
+    const g = galaxy(page, 'blueprint');
+    await g.scrollIntoViewIfNeeded();
+    await g.hover();
+    await expect(g.locator('.note')).toHaveCSS('opacity', '1');
+    await expect(galaxy(page, 'jarvis')).toHaveCSS('opacity', '0.36');
+  });
+
+  test('the field has ten galaxies and no horizontal scroll', async ({ page }) => {
+    await enterSpace(page, 'work');
+    await expect(page.locator('.galaxy')).toHaveCount(10);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test('an open note never covers another galaxy\'s label', async ({ page, isMobile }) => {
+    test.setTimeout(120_000);
+    await enterSpace(page, 'work');
+    for (const { slug } of projects) {
+      const g = galaxy(page, slug);
+      await g.scrollIntoViewIfNeeded();
+      await (isMobile ? g.tap() : g.hover());
+      await expect(g.locator('.note')).toHaveCSS('opacity', '1');
+      await page.waitForTimeout(1200); // the note slides out for 0.9 s
+      const clashes = await page.evaluate((own) => {
+        const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const note = document.querySelector(`.galaxy[data-slug="${own}"] .note`)!.getBoundingClientRect();
+        return Array.from(document.querySelectorAll<HTMLElement>(".galaxy"))
+          .filter((el) => el.dataset.slug !== own && hit(note, el.querySelector('.name')!.getBoundingClientRect()))
+          .map((el) => el.dataset.slug);
+      }, slug);
+      expect(clashes, `note of ${slug}`).toEqual([]);
+    }
+  });
+
+  test('back returns to the galaxy', async ({ page, isMobile }) => {
+    await enterSpace(page, 'work');
+    await open(page, 'gameclaude', isMobile);
+    await expect(page).toHaveURL(/\/projects\/gameclaude$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('html')).toHaveClass(/in-space/);
+    await expect(page.locator('html')).not.toHaveClass(/at-hero/);
+    await expect(page.locator('#top')).not.toBeInViewport();
+    await expect(galaxy(page, 'gameclaude')).toBeInViewport();
+    await expect(page.locator('.fly-layer')).toHaveCount(0, { timeout: 2000 });
+    await expect(galaxy(page, 'gameclaude')).toBeVisible();
+  });
+
+  test('resize keeps the galaxy on stage', async ({ page, isMobile }) => {
+    await page.addInitScript(() => window.addEventListener('galaxy:ready', (e) => e.stopImmediatePropagation(), true));
+    await enterSpace(page, 'work');
+    await open(page, 'blueprint', isMobile);
+    await expect(page).toHaveURL(/\/projects\/blueprint$/);
+    const layer = page.locator('.fly-layer');
+    const centred = async () => layer.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, vw: document.documentElement.clientWidth, vh: innerHeight };
+    });
+    const check = () => expect.poll(async () => {
+      const m = await centred();
+      const st = galaxyStage(m.vw, m.vh);
+      return Math.max(Math.abs(m.x - st.x), Math.abs(m.y - st.y), Math.abs(m.size - st.size));
+    }).toBeLessThan(2);
+    await check();
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await check();
+  });
+});
+
+test.describe('galaxies with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('opens at once, without a flight layer', async ({ page, isMobile }) => {
+    await enterSpace(page, 'work');
+    const started = Date.now();
+    await open(page, 'blueprint', isMobile);
+    await expect(page).toHaveURL(/\/projects\/blueprint$/, { timeout: 500 });
+    expect(Date.now() - started).toBeLessThan(1350);
+    expect(await page.evaluate(() => document.querySelector('.fly-layer'))).toBeNull();
+  });
+
+  test('every galaxy and its name are visible at once', async ({ page }) => {
+    await enterSpace(page, 'work');
+    await expect(page.locator('.galaxy .name').first()).toBeVisible();
+    await expect(page.locator('.galaxy')).toHaveCount(10);
+  });
+});

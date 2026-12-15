@@ -1,0 +1,59 @@
+/* Contact.css — the core: warm glow, Copy email daybreak, reach buttons, footer (ported from tone-sample.html). */
+.core { position: relative; padding: 10rem 0 3rem; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 70% 75% at 50% 100%, #ffc58a 0%, #f08a45 22%, #b8481c 45%, #5c2010 70%, #3a1a10 100%); }
+.core h2 { font-size: clamp(3rem, 7vw, 6rem); }
+.core .lede { margin-inline: auto; color: rgba(246, 239, 228, .86); }
+.core .actions { justify-content: center; }
+.core .pill.solid { color: #5c2010; }
+/* "Copy email": day breaks inside the pill. Pointing at it brings first light over a night sky; copying brings the
+   sun all the way up. */
+.daybreak { position: relative; overflow: hidden; isolation: isolate; transition: color .5s, transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .6s; }
+.daybreak::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity .6s ease;
+  background:
+    radial-gradient(circle at 14% 30%, rgba(246, 239, 228, .9) 0 .7px, transparent 1.3px), radial-gradient(circle at 31% 16%, rgba(246, 239, 228, .7) 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 68% 22%, rgba(246, 239, 228, .85) 0 .7px, transparent 1.3px), radial-gradient(circle at 87% 34%, rgba(246, 239, 228, .7) 0 .6px, transparent 1.2px),
+    radial-gradient(circle at 52% 12%, rgba(246, 239, 228, .6) 0 .5px, transparent 1.1px),
+    linear-gradient(180deg, #0b1740 0%, #1b2f6e 48%, #6a548c 72%, #e2763a 94%, #ffc58a 100%); }
+.daybreak::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5rem; aspect-ratio: 1; margin-left: -.75rem; border-radius: 50%; z-index: -1;
+  background: #fff4d8; box-shadow: 0 0 14px 6px rgba(255, 204, 130, .75); opacity: 0; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity .4s; }
+.core .daybreak:is(:hover, :focus-visible) { color: var(--cream); box-shadow: 0 14px 38px -14px rgba(255, 176, 110, .85); }
+.daybreak:is(:hover, :focus-visible)::before, .daybreak.done::before { opacity: 1; }
+.daybreak:is(:hover, :focus-visible)::after { transform: translateY(-46%); opacity: 1; }
+.core .daybreak.done { color: #5c2010; }
+.daybreak.done::after { transform: translateY(-110%) scale(12); opacity: 1; transition-duration: .9s; }
+.daybreak { justify-content: center; } /* "Copied" is shorter than the pill, which keeps its width */
+.daybreak .lbl { display: inline-block; }
+/* copying: daylight spills out of the pill. Thin rays leave its edge, running further sideways like light along a
+   horizon, and the glow of the whole section swells for a moment (both started from the script) */
+.core::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 100%;
+  background: radial-gradient(ellipse 62% 70% at 50% 100%, rgba(255, 232, 186, .8) 0%, rgba(255, 176, 104, .42) 32%, rgba(255, 150, 80, 0) 66%); }
+.core > .wrap { z-index: 1; }
+.core .ray { position: absolute; z-index: 1; height: 1px; border-radius: 1px; transform-origin: 0 50%; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 238, 204, 0), rgba(255, 238, 204, .95)); }
+/* three more ways to reach me: each button fills with its app's colour, from the bottom up */
+.reach { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; justify-content: center; gap: 1.1rem; }
+.reach li { position: relative; }
+.reach a { position: relative; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; color: var(--cream); overflow: hidden; isolation: isolate;
+  background: rgba(58, 26, 16, .4); border: 1px solid rgba(246, 239, 228, .36);
+  transition: transform .5s cubic-bezier(.16, 1, .3, 1), border-color .4s, box-shadow .5s; }
+.reach a::before { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--app); transform: translateY(102%); transition: transform .55s cubic-bezier(.16, 1, .3, 1); }
+.reach svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.reach .tip { position: absolute; left: 50%; top: calc(100% + .55rem); transform: translate(-50%, -4px); white-space: nowrap; pointer-events: none; opacity: 0;
+  padding: .32rem .6rem; border-radius: 6px; background: rgba(58, 26, 16, .86); color: var(--cream); transition: opacity .35s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.reach a:is(:hover, :focus-visible) { transform: translateY(-3px); border-color: transparent; box-shadow: 0 12px 26px -12px rgba(20, 8, 4, .9); }
+.reach a:is(:hover, :focus-visible)::before { transform: none; }
+.reach li:has(a:is(:hover, :focus-visible)) .tip { opacity: 1; transform: translate(-50%, 0); }
+.reach .in { --app: #0a66c2; }
+.reach .gh { --app: #0d1117; }
+.reach .tel { --app: #1ea952; }
+/* no hover on touch screens: the buttons wear their colours all the time */
+@media (hover: none) { .reach a { border-color: transparent; } .reach a::before { transform: none; } }
+.core footer { margin-top: 9rem; display: flex; justify-content: center; color: rgba(246, 239, 228, .8); }
+
+@media (max-width: 760px) {
+  .core { padding-top: 7rem; }
+  .core footer { margin-top: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daybreak::before, .daybreak::after, .reach a, .reach a::before { transition: none; }
+}

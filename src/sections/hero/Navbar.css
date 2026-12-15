@@ -1,0 +1,26 @@
+/*
+ * Navbar.css
+ *
+ * The fixed top bar (mockups/redesign/tone-sample.html): name, section links and "Get in touch".
+ * Over the hero it floats on the dawn; in space a blue-night fade sits behind it and it slips away
+ * while scrolling down. Small screens keep only the name and the button. The root keeps the class
+ * "topbar" (the galaxy flight hides it with html.viewing .topbar).
+ */
+.topbar { position: fixed; inset: 0 0 auto; padding-top: env(safe-area-inset-top); z-index: 30; transition: opacity .5s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
+/* In space the bar blends into the sky: no box, no border, a soft fade behind it keeps it legible */
+.topbar::before { content: ""; position: absolute; inset: 0 0 -60px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 50%, rgba(5, 10, 28, 0) 100%); }
+html.in-space .topbar::before { opacity: 1; }
+html.in-space.nav-away .topbar { opacity: 0; transform: translateY(-24px); pointer-events: none; }
+html.leaving .topbar { opacity: 0; pointer-events: none; }
+
+.topbar nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem 0; }
+.topbar .mark { font-weight: 500; text-decoration: none; }
+.topbar nav ul { display: flex; gap: 2.2rem; list-style: none; font-size: .88rem; color: var(--cream-dim); }
+.topbar nav ul a { text-decoration: none; transition: color .3s; }
+.topbar nav ul a:hover { color: var(--cream); }
+
+@media (max-width: 760px) {
+  .topbar nav ul { display: none; }
+  .topbar nav { padding: 1rem 0; }
+}

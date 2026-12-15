@@ -1,0 +1,15 @@
+/*
+ * scenes.css
+ *
+ * Ambient motion inside the project scenes (sections/project/scenes.tsx), recoloured from the old
+ * site's teal to the new ember.
+ */
+@keyframes scene-caret { 50% { opacity: 0; } }
+@keyframes scene-wave { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+@keyframes scene-pulse { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.5); } }
+@keyframes scene-breathe { 50% { box-shadow: 0 0 0 5px rgba(226, 118, 58, 0.18); } }
+@keyframes step-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-'], [style*='animation'] { animation: none !important; }
+}

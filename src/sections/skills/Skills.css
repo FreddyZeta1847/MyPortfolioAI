@@ -1,0 +1,91 @@
+/*
+ * Skills.css
+ *
+ * Styles of the Skills section (the solar system), copied from the mockup's tone-sample.html: the
+ * sun, planets, moons, and the phone layout where planets become a list and moons a grid. The
+ * touch/tablet adaptations at the end are ours (the mockup is not responsive below 760px).
+ */
+.system { position: relative; padding: 7rem 0; overflow: hidden; background: linear-gradient(180deg, var(--night) 0%, #070f2c 100%); }
+/* the drawing spans the whole screen (the sun on its left edge); --k scales it with the page column */
+.solar { position: relative; height: calc(640px * var(--k)); margin-top: 2rem; --k: 1; }
+.solar svg.orbits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity .8s; will-change: opacity; }
+.solar:not(.live) * { animation-play-state: paused !important; }
+.sol { position: absolute; left: calc(40px * var(--k)); top: 50%; width: 560px; height: 560px; transform: translate(-50%, -50%) scale(var(--k));
+  pointer-events: none; }
+.sol > * { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.sol-glow { border-radius: 50%; background: radial-gradient(circle closest-side, transparent 34%, rgba(255, 206, 150, .5) 38%, rgba(246, 150, 85, .2) 50%, rgba(226, 118, 58, .06) 70%, transparent 97%); }
+.sol-rays { animation: spin 340s linear infinite; will-change: transform; } /* its own layer: the rays are drawn once and only turned */
+/* the sun can be clicked: it flares (solar-system.js). The flash is plain light over the disc; only the disc takes the click */
+.sol > .sol-flash { border-radius: 50%; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(circle closest-side, rgba(255, 251, 238, .95) 0%, rgba(255, 238, 196, .8) 35%, rgba(255, 214, 150, .3) 46%, rgba(255, 200, 130, 0) 64%); }
+.sol > .sol-hit { inset: auto; left: 50%; top: 50%; width: 212px; height: 212px; margin: -106px 0 0 -106px; padding: 0; border: 0; border-radius: 50%; background: none;
+  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.sol > .sol-hit:focus-visible { outline: 1px solid rgba(246, 239, 228, .55); outline-offset: 8px; }
+.sol:has(.sol-hit:is(:hover, :focus-visible)) .sol-flash { opacity: .16; }
+.planet { position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  transform: translate(-50%, -50%); transition: transform 1.1s cubic-bezier(.6, 0, .2, 1), opacity .7s ease; -webkit-tap-highlight-color: transparent; }
+.planet:focus-visible { outline: 1px solid rgba(246, 239, 228, .55); outline-offset: 8px; border-radius: 50%; }
+.planet .globe { display: block; width: 100%; aspect-ratio: 1; animation: float 10s ease-in-out infinite; animation-delay: var(--fd); }
+.planet .globe svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.planet:hover .globe svg { transform: scale(1.06); }
+@keyframes float { 50% { transform: translateY(-6px); } }
+.planet .plabel { position: absolute; left: 50%; top: calc(100% + .7rem); transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none; transition: opacity .5s; }
+.planet .plabel b { display: block; font: 400 1.55rem/1.1 var(--serif); }
+.planet .plabel small { font: 400 .68rem/1.5 var(--mono); color: var(--cream-dim); }
+.planet.open { transform: translate(calc(-50% + var(--tx) * var(--k)), calc(-50% + var(--ty) * var(--k))) scale(1.3); z-index: 3; }
+.planet.open .plabel { opacity: 0; }
+.solar.has-open .planet:not(.open) { opacity: .22; pointer-events: none; }
+.solar.has-open .planet:not(.open) .plabel { opacity: 0; }
+.solar.has-open .planet:not(.open) * { animation-play-state: paused !important; }
+.solar.has-open .sol-rays, .solar.has-open svg.orbits { opacity: .3; }
+.sol-rays { transition: opacity .8s; }
+/* surface motion inside the planets (SVG groups) */
+.planet .drift { animation: drift var(--dur, 60s) linear infinite; }
+@keyframes drift { to { transform: translateX(-100px); } }
+.planet .pulse { animation: pulse 3.8s ease-in-out infinite; animation-delay: var(--pd); }
+@keyframes pulse { 0%, 100% { opacity: .22; } 40% { opacity: 1; } }
+/* the moons: one per tool, they come out from behind the planet onto a ring */
+.lunar { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; }
+.lunar .lring { position: absolute; left: 0; top: 0; width: calc(var(--rx) * 2 * var(--k) * 1px); height: calc(var(--ry) * 2 * var(--k) * 1px); border-radius: 50%;
+  border: 1px dashed rgba(246, 239, 228, .18); transform: translate(-50%, -50%) scale(.55); opacity: 0; transition: transform 1s cubic-bezier(.16, 1, .3, 1), opacity .6s; }
+.lunar.open .lring { transform: translate(-50%, -50%); opacity: 1; transition-delay: .3s; }
+.lunar .ltitle { position: absolute; left: 0; top: calc(var(--ry) * var(--k) * 1px + 2.6rem); transform: translateX(-50%); text-align: center; white-space: nowrap; opacity: 0; transition: opacity .6s; }
+.lunar.open .ltitle { opacity: 1; transition-delay: .7s; }
+.lunar .ltitle b { display: block; font: 400 2rem/1.1 var(--serif); }
+.lunar .ltitle small { font: 400 .68rem/1.6 var(--mono); color: var(--cream-dim); }
+.moon { position: absolute; left: 0; top: 0; opacity: 0; transform: scale(.3); transition: transform .9s cubic-bezier(.16, 1, .3, 1), opacity .45s ease; }
+.lunar.open .moon { opacity: 1; transform: translate(calc(var(--x) * var(--k) * 1px), calc(var(--y) * var(--k) * 1px)); transition-delay: calc(.4s + var(--i) * .07s); }
+.moon .mdisc { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 30%, #33457f 0%, #16224f 55%, #0a1230 100%); border: 1px solid rgba(246, 239, 228, .26);
+  box-shadow: inset -6px -5px 10px rgba(2, 5, 16, .6); }
+.moon .mdisc svg { width: 20px; height: 20px; }
+.moon .mdisc em { font: 400 .72rem/1 var(--mono); font-style: normal; color: var(--cream); }
+.moon .ml { position: absolute; white-space: nowrap; line-height: 1.25; }
+.moon .ml b { display: block; font-weight: 500; font-size: .95rem; }
+.moon .ml small { color: var(--cream-dim); font-size: .74rem; }
+.moon.r .ml { left: 34px; top: 0; transform: translateY(-50%); text-align: left; }
+.moon.l .ml { right: 34px; top: 0; transform: translateY(-50%); text-align: right; }
+.moon.t .ml { left: 0; bottom: 32px; transform: translateX(-50%); text-align: center; }
+
+@media (max-width: 760px) {
+  .solar { width: min(1180px, 100% - 3rem); margin-inline: auto; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .solar svg.orbits { display: none; }
+  .sol { position: relative; left: 50%; top: auto; transform: translateX(-50%) scale(.6); margin: -120px 0 -140px; }
+  .planet, .planet.open { position: relative; left: auto !important; top: auto !important; width: 100% !important; aspect-ratio: auto; transform: none;
+    display: grid; grid-template-columns: 84px 1fr; gap: 1.2rem; align-items: center; }
+  .planet .plabel, .planet.open .plabel { position: static; transform: none; text-align: left; opacity: 1; }
+  .solar.has-open .planet:not(.open) { opacity: .5; pointer-events: auto; }
+  .solar.has-open .planet:not(.open) .plabel { opacity: 1; }
+  .solar.has-open .sol-rays { opacity: 1; }
+  .lunar { position: static; width: auto; height: auto; left: auto !important; top: auto !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
+    max-height: 0; overflow: hidden; opacity: 0; transition: max-height .7s cubic-bezier(.16, 1, .3, 1), opacity .5s; }
+  .lunar.open { max-height: 560px; opacity: 1; padding-bottom: 1rem; }
+  .lunar .lring, .lunar .ltitle { display: none; }
+  .moon, .lunar.open .moon { position: static; transform: none; opacity: 1; display: flex; gap: .7rem; align-items: center; padding: .45rem 0; }
+  .moon .mdisc { position: static; flex: none; width: 40px; height: 40px; }
+  .moon .ml, .moon.r .ml, .moon.l .ml, .moon.t .ml { position: static; transform: none; text-align: left; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sol-rays, .planet .globe, .planet .drift, .planet .pulse { animation: none !important; }
+}

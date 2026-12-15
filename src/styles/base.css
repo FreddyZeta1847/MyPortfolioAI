@@ -1,0 +1,78 @@
+/*
+ * base.css
+ *
+ * The mockup's shared look (mockups/redesign/tone-sample.html): colour and font variables, body,
+ * film grain, layout helpers (.wrap, .measure, .lede, .actions), the pill buttons, section titles,
+ * star fields, shooting stars and the scrollbar. Sections use these names and never redefine them.
+ */
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/geist-sans/400.css';
+@import '@fontsource/geist-sans/500.css';
+@import '@fontsource/geist-mono/400.css';
+
+:root {
+  --cream: #f6efe4;
+  --cream-dim: rgba(246, 239, 228, .72);
+  --cream-faint: rgba(246, 239, 228, .16);
+  --night: #050a1c;
+  --deep: #0b1740;
+  --ember: #e2763a;
+  --serif: "Instrument Serif", serif;
+  --sans: "Geist Sans", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+body { background: var(--night); color: var(--cream); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--ember); color: var(--night); }
+a { color: inherit; text-underline-offset: .25em; }
+:focus-visible { outline: 1.5px solid var(--cream); outline-offset: 4px; border-radius: 999px; }
+
+/* Film grain over the whole page. It stops 8px short of the top and bottom edges: iOS Safari 26 paints
+   a solid band under its toolbar for a fixed layer touching an edge, and the toolbar stops shrinking */
+.grain { position: fixed; inset: 8px -50%; pointer-events: none; z-index: 50; opacity: .28; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+h2 { font: 400 clamp(2.6rem, 4.6vw, 3.9rem)/1.02 var(--serif); letter-spacing: -.01em; }
+h2 em { font-style: italic; }
+.lede { color: var(--cream-dim); max-width: 46ch; margin-top: .9rem; }
+.measure { font: 400 .72rem/1.4 var(--mono); letter-spacing: .02em; color: var(--cream-dim); }
+
+/* The hero is its own page: the rest is reachable only through the warp */
+html.at-hero, html.at-hero body { overflow: hidden; }
+/* the home sections below the dawn are off stage: hidden also from Tab and screen readers (#page is a project) */
+html.at-hero main:not(#page) > section:not(#top) { visibility: hidden; }
+/* Each section keeps its own stacking, so nothing inside it can climb over the fixed bar */
+main > section, body > section { isolation: isolate; }
+
+/* Light, transparent scrollbar */
+html { scrollbar-width: thin; scrollbar-color: rgba(246, 239, 228, .22) transparent; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(246, 239, 228, .2); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(246, 239, 228, .38); }
+
+/* Buttons */
+.pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .62rem 1.15rem; font: 500 .88rem/1 var(--sans);
+  text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .35s, transform .35s cubic-bezier(.16, 1, .3, 1); }
+.pill.ghost { background: rgba(246, 239, 228, .1); border-color: var(--cream-faint); color: var(--cream); }
+.pill.ghost:hover { background: rgba(246, 239, 228, .18); }
+.pill.solid { background: var(--cream); color: #10204d; padding: 1rem 1.6rem; font-size: .95rem; box-shadow: 0 10px 30px -12px rgba(8, 16, 42, .6); }
+.pill.solid:hover { transform: translateY(-2px); }
+.actions { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; margin-top: 2.4rem; }
+.actions a.text { font-size: .92rem; text-decoration: underline; text-decoration-color: rgba(246, 239, 228, .35); text-decoration-thickness: 1px;
+  transition: text-decoration-color .4s; color: var(--cream); }
+.actions a.text:hover { text-decoration-color: var(--cream); }
+
+/* ---------- Space, shared ---------- */
+/* still backgrounds get a layer of their own: whatever moves above them never makes the browser repaint them */
+.starfield { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+section > .wrap { position: relative; }
+.meteor { position: absolute; height: 1px; width: 160px; pointer-events: none; transform-origin: left center;
+  background: linear-gradient(90deg, rgba(255, 236, 210, 0), rgba(255, 236, 210, .9)); }
+@keyframes spin { to { transform: rotate(calc(var(--dir, 1) * 360deg)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

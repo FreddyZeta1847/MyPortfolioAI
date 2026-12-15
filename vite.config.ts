@@ -1,13 +1,13 @@
 /**
  * vite.config.ts
  *
- * Vite build and dev-server configuration for the portfolio: React plugin,
- * dependency pre-bundling tweaks and the dev-server bind address.
+ * Vite build and dev-server configuration for the portfolio (React plugin, dev-server bind
+ * address), plus the Vitest unit-test settings: `npm test -- <name>` runs the src files whose
+ * path contains <name>.
  */
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   // Bind to IPv4 explicitly: the default `localhost` resolves to ::1 only on this
@@ -17,5 +17,9 @@ export default defineConfig({
   },
   optimizeDeps: {
     exclude: ['lucide-react'],
+  },
+  test: {
+    include: ['src/**/*.test.ts'],
+    environment: 'node',
   },
 });

@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<!--
+  tone-sample.html — mockup of the "scientific atlas" tone for the portfolio redesign.
+  Two scenes: the grainy dawn hero (its own page), then a warp into space. Space is a journey from far to near:
+  galaxies (projects, galaxy-paint.js and galaxies.js), the solar system (skills, solar-system.js), constellations (experience,
+  constellations.js), the horizon where sky meets ground (education) and the core (contact).
+  Serve the mockups folder over HTTP and open /redesign/tone-sample.html; it is a sample to judge the tone, not production code.
+-->
+<html lang="en" class="at-hero">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federico Santini — tone sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f6efe4;
+    --cream-dim: rgba(246, 239, 228, .72);
+    --cream-faint: rgba(246, 239, 228, .16);
+    --night: #050a1c;
+    --deep: #0b1740;
+    --ember: #e2763a;
+    --serif: "Instrument Serif", serif;
+    --sans: "Geist", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--night); color: var(--cream); font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ember); color: var(--night); }
+  a { color: inherit; text-underline-offset: .25em; }
+  :focus-visible { outline: 1.5px solid var(--cream); outline-offset: 4px; border-radius: 999px; }
+
+  /* Film grain over the whole page */
+  .grain { position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .28; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+  h2 { font: 400 clamp(2.6rem, 4.6vw, 3.9rem)/1.02 var(--serif); letter-spacing: -.01em; }
+  h2 em { font-style: italic; }
+  .lede { color: var(--cream-dim); max-width: 46ch; margin-top: .9rem; }
+  .measure { font: 400 .72rem/1.4 var(--mono); letter-spacing: .02em; color: var(--cream-dim); }
+
+  /* ---------- Hero: grainy dawn ---------- */
+  /* The hero is its own page: the rest is reachable only through the warp */
+  html.at-hero, html.at-hero body { overflow: hidden; }
+  html.in-space .hero { display: none; }
+  .hero { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; background: #000; overflow: hidden; }
+  .dawn { position: absolute; inset: 0; transform-origin: 50% 55%;
+    background: linear-gradient(180deg, #08102a 0%, #12245a 30%, #2f4c92 58%, #6f84bd 72%, #e9c7a6 82%, #ec9c62 90%, #c75f2c 100%); }
+  .dawn::after { content: ""; position: absolute; left: 50%; bottom: -38vh; width: 120vw; height: 60vh; transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 214, 170, .55), transparent 62%); pointer-events: none; }
+  .topbar { position: fixed; inset: 0 0 auto; z-index: 30; transition: opacity .6s, background .6s; }
+  /* In space the bar blends into the sky: no box, no border, a soft fade behind it keeps it legible.
+     It slips away while scrolling down and comes back when scrolling stops or goes up. */
+  .topbar { transition: opacity .5s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .topbar::before { content: ""; position: absolute; inset: 0 0 -60px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s;
+    background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 50%, rgba(5, 10, 28, 0) 100%); }
+  html.in-space .topbar::before { opacity: 1; }
+  html.in-space.nav-away .topbar { opacity: 0; transform: translateY(-24px); pointer-events: none; }
+  /* Each section keeps its own stacking, so nothing inside it can climb over the fixed bar */
+  main > section, body > section { isolation: isolate; }
+  /* Light, transparent scrollbar */
+  html { scrollbar-width: thin; scrollbar-color: rgba(246, 239, 228, .22) transparent; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(246, 239, 228, .2); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(246, 239, 228, .38); }
+  html.leaving .topbar { opacity: 0; pointer-events: none; }
+  nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 0; }
+  .mark { font-weight: 500; text-decoration: none; }
+  nav ul { display: flex; gap: 2.2rem; list-style: none; font-size: .88rem; color: var(--cream-dim); }
+  nav ul a { text-decoration: none; transition: color .3s; }
+  nav ul a:hover { color: var(--cream); }
+  .pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .62rem 1.15rem; font: 500 .88rem/1 var(--sans);
+    text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .35s, transform .35s cubic-bezier(.16, 1, .3, 1); }
+  .pill.ghost { background: rgba(246, 239, 228, .1); border-color: var(--cream-faint); color: var(--cream); }
+  .pill.ghost:hover { background: rgba(246, 239, 228, .18); }
+  .pill.solid { background: var(--cream); color: #10204d; padding: 1rem 1.6rem; font-size: .95rem; box-shadow: 0 10px 30px -12px rgba(8, 16, 42, .6); }
+  .pill.solid:hover { transform: translateY(-2px); }
+  /* "Explore my universe": on hover the pill turns to night sky and a tiny warp streams out from its centre */
+  .launch { position: relative; overflow: hidden; isolation: isolate; transition: color .6s, border-color .6s, box-shadow .6s; }
+  .launch::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity .7s cubic-bezier(.16, 1, .3, 1);
+    background: radial-gradient(120% 140% at 50% 50%, #12245a 0%, #08102a 55%, #050a1c 100%); }
+  .launch .fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .launch .fx i { position: absolute; left: 50%; top: 50%; width: 12px; height: 1px; transform-origin: 0 50%; opacity: 0;
+    background: linear-gradient(90deg, rgba(255, 236, 210, 0), rgba(255, 236, 210, .95)); }
+  .pill.launch:hover, .pill.launch:focus-visible { transform: none; color: var(--cream); border-color: rgba(246, 239, 228, .3); box-shadow: 0 10px 34px -14px rgba(5, 10, 28, .9); }
+  .launch:hover::before, .launch:focus-visible::before { opacity: 1; }
+  .launch:hover .fx i, .launch:focus-visible .fx i { animation: streak 1.15s cubic-bezier(.55, 0, .9, .45) var(--d) infinite; }
+  @keyframes streak {
+    0% { opacity: 0; transform: rotate(var(--a)) translateX(6px) scaleX(.3); }
+    30% { opacity: .9; }
+    100% { opacity: 0; transform: rotate(var(--a)) translateX(130px) scaleX(2.6); }
+  }
+  @media (prefers-reduced-motion: reduce) { .launch:hover .fx i { animation: none; } }
+  .hero-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(14vh + 4.6rem); }
+  /* Arriving (page load is static; this timing is used when coming back from space) */
+  .hero-body > * { transition: opacity 1.1s ease, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+  .hero-body > h1 { transition-delay: .9s; }
+  .hero-body > p { transition-delay: 1.05s; }
+  .hero-body > .actions { transition-delay: 1.2s; }
+  /* Leaving for space */
+  .hero.leaving .hero-body > * { opacity: 0; transform: translateY(-18px) scale(.98); transition: opacity .6s ease, transform .9s cubic-bezier(.5, 0, .75, 0); }
+  .hero.leaving .hero-body > p { transition-delay: .08s; }
+  .hero.leaving .hero-body > .actions { transition-delay: .16s; }
+  .hero .shade { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.8s cubic-bezier(.3, 0, .2, 1) .2s; }
+  .hero.leaving .shade { opacity: 1; transition: opacity 2.1s cubic-bezier(.4, 0, .9, .5); }
+  .hero.no-anim, .hero.no-anim * { transition: none !important; }
+  html.leaving .grain { opacity: 0; }
+  .grain { transition: opacity .6s; }
+  #veil { position: fixed; inset: 0; z-index: 39; background: #000; opacity: 0; pointer-events: none; }
+  /* The sun just under the horizon: it follows the pointer along the skyline */
+  .dawn .sunglow { position: absolute; left: 50%; bottom: -26vh; width: 64vw; height: 58vh; pointer-events: none; mix-blend-mode: screen;
+    transform: translate(calc(-50% + var(--gx, 0px)), var(--gy, 0px));
+    background: radial-gradient(ellipse at center, rgba(255, 214, 160, .55) 0%, rgba(242, 150, 85, .28) 30%, rgba(226, 118, 58, .08) 52%, transparent 68%); }
+  /* Faint parallax sky: three depths, fading out before the horizon */
+  .dawn svg.sky-layer { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); will-change: transform;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%); }
+  .dawn { will-change: transform; transition: transform 2.4s cubic-bezier(.16, 1, .3, 1); }
+  .hero.leaving .dawn { transform: scale(2.6); transition: transform 2.6s cubic-bezier(.45, 0, .75, .35); }
+  .hero h1 { font: 400 clamp(3.1rem, 7vw, 6rem)/1 var(--serif); letter-spacing: -.015em; max-width: 13ch; text-wrap: balance; }
+  .hero h1 em { font-style: italic; }
+  .hero h1 { max-width: 18ch; }
+  .hero p { margin-top: 1.6rem; max-width: 54ch; color: rgba(246, 239, 228, .84); font-size: 1.02rem; }
+  .actions { display: flex; gap: 1.4rem; align-items: center; margin-top: 2.4rem; }
+  .actions a.text { font-size: .92rem; text-decoration: underline; text-decoration-color: rgba(246, 239, 228, .35); text-decoration-thickness: 1px;
+    transition: text-decoration-color .4s; color: var(--cream); }
+  .actions a.text:hover { text-decoration-color: var(--cream); }
+
+  /* Warp canvas (the tunnel) */
+  #warp { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0; }
+
+  /* ---------- Space, shared ---------- */
+  html { scrollbar-gutter: stable; }
+  /* still backgrounds get a layer of their own: whatever moves above them never makes the browser repaint them */
+  .starfield { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+  section > .wrap, .sky-part > .wrap { position: relative; }
+  .meteor { position: absolute; height: 1px; width: 160px; pointer-events: none; transform-origin: left center;
+    background: linear-gradient(90deg, rgba(255, 236, 210, 0), rgba(255, 236, 210, .9)); }
+  @keyframes spin { to { transform: rotate(calc(var(--dir, 1) * 360deg)); } }
+
+  /* ---------- Work: a field of galaxies (galaxies.js) ---------- */
+  .work { position: relative; background: var(--night); padding: 8rem 0 5rem; overflow: hidden; }
+  .field { position: relative; aspect-ratio: 1; margin-top: -1.5rem; }
+  .galaxy { position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    transition: opacity .7s ease; -webkit-tap-highlight-color: transparent; }
+  .galaxy:focus-visible { outline: none; }
+  .galaxy:is(:hover, :focus-visible, .on) { z-index: 4; }
+  .galaxy.target { z-index: 5; }
+  /* the disc is painted face-on; this wrapper tilts it, so the slow spin inside stays in the galaxy's own plane */
+  .galaxy .disc { position: absolute; inset: 0; transform: rotate(var(--pa)) scaleY(var(--tilt)); }
+  .galaxy .lw { position: absolute; inset: 0; transition: transform 2.2s cubic-bezier(.16, 1, .3, 1); }
+  .galaxy canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .galaxy:focus-visible .name b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .galaxy .bulge { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bw); border-radius: 50%; pointer-events: none;
+    transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash));
+    background: radial-gradient(circle closest-side, rgba(255, 250, 236, .95) 0%, rgba(255, 226, 170, .5) 24%, rgba(255, 190, 140, .14) 55%, transparent 100%);
+    transition: transform 2.2s cubic-bezier(.16, 1, .3, 1); }
+  /* pointed at: the layers drift apart a little, outer stars the most */
+  .galaxy:is(:hover, :focus-visible, .on) .l0 { transform: rotate(calc(var(--dir) * 5deg)) scale(1.04); }
+  .galaxy:is(:hover, :focus-visible, .on) .l1 { transform: rotate(calc(var(--dir) * 11deg)) scale(1.09); }
+  .galaxy:is(:hover, :focus-visible, .on) .l2 { transform: rotate(calc(var(--dir) * 20deg)) scale(1.17); }
+  .galaxy:is(:hover, :focus-visible, .on) .bulge { transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash)) scale(1.14); }
+  .field:has(.galaxy:is(:hover, :focus-visible, .on)) .galaxy:not(:is(:hover, :focus-visible, .on)) { opacity: .36; }
+  .galaxy .name { position: absolute; left: 50%; top: calc(50% + var(--label) + .5rem); transform: translateX(-50%); text-align: center; white-space: nowrap;
+    pointer-events: none; transition: opacity .5s; }
+  .galaxy .name b { display: block; font: 400 1.55rem/1.1 var(--serif); }
+  .galaxy.flagship .name b { font-size: 2.2rem; }
+  .galaxy .name small { font: 400 .66rem/1.5 var(--mono); letter-spacing: .03em; color: var(--cream-dim); }
+  /* the message that comes out of the galaxy */
+  .galaxy .note { position: absolute; top: 50%; width: 230px; display: grid; gap: .45rem; pointer-events: none; opacity: 0;
+    transition: opacity .4s ease, transform .9s cubic-bezier(.16, 1, .3, 1); }
+  .galaxy.right .note { left: calc(50% + var(--reach) + 54px); text-align: left; transform: translateY(-50%) translateX(-46px) scale(.92); transform-origin: 0 50%; }
+  .galaxy.left .note { right: calc(50% + var(--reach) + 54px); text-align: right; transform: translateY(-50%) translateX(46px) scale(.92); transform-origin: 100% 50%; }
+  .galaxy .note::before { content: ""; position: absolute; top: 50%; width: 38px; height: 1px; background: rgba(246, 239, 228, .6); transform: scaleX(0); transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+  .galaxy.right .note::before { right: calc(100% + 8px); transform-origin: 0 50%; }
+  .galaxy.left .note::before { left: calc(100% + 8px); transform-origin: 100% 50%; }
+  .galaxy .note .say { font-size: .92rem; line-height: 1.5; color: var(--cream); }
+  .galaxy .note .go { font: 500 .78rem/1 var(--sans); color: #f2a35f; }
+  .galaxy:is(:hover, :focus-visible, .on) .note { opacity: 1; transform: translateY(-50%); transition-delay: .12s; }
+  .galaxy:is(:hover, :focus-visible, .on) .note::before { transform: scaleX(1); transition-delay: .1s; }
+  /* flying in */
+  .field.diving .galaxy:not(.target) { opacity: 0 !important; }
+  .field.diving .name, .field.diving .note { opacity: 0 !important; }
+  /* the galaxy travels, at rest, to where the project page draws it; the page then fades in over it */
+  .work.lifted { overflow: visible; z-index: 3; }
+  .work h2, .work .lede { transition: opacity .5s; }
+  .work.lifted h2, .work.lifted .lede { opacity: 0; }
+  .field .galaxy.target .lw { transform: none; transition-duration: 1s; }
+  .field .galaxy.target .bulge { transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash)); transition-duration: 1s; }
+  .project-view { position: fixed; inset: 0; z-index: 45; background: #050a1c; opacity: 0; transition: opacity .6s ease; }
+  .project-view.shown { opacity: 1; }
+  .project-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .project-view .back-btn { position: absolute; top: 1.5rem; left: max(1.5rem, calc((100% - 1180px) / 2)); z-index: 2;
+    background: rgba(10, 18, 46, .84); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } /* the page scrolls under it */
+  .project-view .back-btn:hover { background: rgba(24, 36, 78, .92); }
+  html.viewing .topbar { opacity: 0; pointer-events: none; }
+  html.viewing, html.viewing body { overflow: hidden; }
+
+  /* ---------- Skills: the solar system (solar-system.js) ---------- */
+  .system { position: relative; padding: 7rem 0; overflow: hidden; background: linear-gradient(180deg, var(--night) 0%, #070f2c 100%); }
+  .solar { position: relative; aspect-ratio: 1180 / 640; margin-top: 2rem; --k: 1; }
+  .solar svg.orbits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity .8s; will-change: opacity; }
+  .solar:not(.live) * { animation-play-state: paused !important; }
+  .sol { position: absolute; left: calc(40 / 1180 * 100%); top: 50%; width: 560px; height: 560px; transform: translate(-50%, -50%) scale(var(--k));
+    pointer-events: none; }
+  .sol > * { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+  .sol-glow { border-radius: 50%; background: radial-gradient(circle closest-side, transparent 34%, rgba(255, 206, 150, .5) 38%, rgba(246, 150, 85, .2) 50%, rgba(226, 118, 58, .06) 70%, transparent 97%); }
+  .sol-rays { animation: spin 340s linear infinite; will-change: transform; } /* its own layer: the rays are drawn once and only turned */
+  /* the sun can be clicked: it flares (solar-system.js). The flash is plain light over the disc; only the disc takes the click */
+  .sol > .sol-flash { border-radius: 50%; opacity: 0; transition: opacity .5s;
+    background: radial-gradient(circle closest-side, rgba(255, 251, 238, .95) 0%, rgba(255, 238, 196, .8) 35%, rgba(255, 214, 150, .3) 46%, rgba(255, 200, 130, 0) 64%); }
+  .sol > .sol-hit { inset: auto; left: 50%; top: 50%; width: 212px; height: 212px; margin: -106px 0 0 -106px; padding: 0; border: 0; border-radius: 50%; background: none;
+    cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+  .sol > .sol-hit:focus-visible { outline: 1px solid rgba(246, 239, 228, .55); outline-offset: 8px; }
+  .sol:has(.sol-hit:is(:hover, :focus-visible)) .sol-flash { opacity: .16; }
+  .planet { position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    transform: translate(-50%, -50%); transition: transform 1.1s cubic-bezier(.6, 0, .2, 1), opacity .7s ease; -webkit-tap-highlight-color: transparent; }
+  .planet:focus-visible { outline: 1px solid rgba(246, 239, 228, .55); outline-offset: 8px; border-radius: 50%; }
+  .planet .globe { display: block; width: 100%; aspect-ratio: 1; animation: float 10s ease-in-out infinite; animation-delay: var(--fd); }
+  .planet .globe svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+  .planet:hover .globe svg { transform: scale(1.06); }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  .planet .plabel { position: absolute; left: 50%; top: calc(100% + .7rem); transform: translateX(-50%); text-align: center; white-space: nowrap; pointer-events: none; transition: opacity .5s; }
+  .planet .plabel b { display: block; font: 400 1.55rem/1.1 var(--serif); }
+  .planet .plabel small { font: 400 .68rem/1.5 var(--mono); color: var(--cream-dim); }
+  .planet.open { transform: translate(calc(-50% + var(--tx) * var(--k)), calc(-50% + var(--ty) * var(--k))) scale(1.3); z-index: 3; }
+  .planet.open .plabel { opacity: 0; }
+  .solar.has-open .planet:not(.open) { opacity: .22; pointer-events: none; }
+  .solar.has-open .planet:not(.open) .plabel { opacity: 0; }
+  .solar.has-open .planet:not(.open) * { animation-play-state: paused !important; }
+  .solar.has-open .sol-rays, .solar.has-open svg.orbits { opacity: .3; }
+  .sol-rays { transition: opacity .8s; }
+  /* surface motion inside the planets (SVG groups) */
+  .planet .drift { animation: drift var(--dur, 60s) linear infinite; }
+  @keyframes drift { to { transform: translateX(-100px); } }
+  .planet .pulse { animation: pulse 3.8s ease-in-out infinite; animation-delay: var(--pd); }
+  @keyframes pulse { 0%, 100% { opacity: .22; } 40% { opacity: 1; } }
+  /* the moons: one per tool, they come out from behind the planet onto a ring */
+  .lunar { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; }
+  .lunar .lring { position: absolute; left: 0; top: 0; width: calc(var(--rx) * 2 * var(--k) * 1px); height: calc(var(--ry) * 2 * var(--k) * 1px); border-radius: 50%;
+    border: 1px dashed rgba(246, 239, 228, .18); transform: translate(-50%, -50%) scale(.55); opacity: 0; transition: transform 1s cubic-bezier(.16, 1, .3, 1), opacity .6s; }
+  .lunar.open .lring { transform: translate(-50%, -50%); opacity: 1; transition-delay: .3s; }
+  .lunar .ltitle { position: absolute; left: 0; top: calc(var(--ry) * var(--k) * 1px + 2.6rem); transform: translateX(-50%); text-align: center; white-space: nowrap; opacity: 0; transition: opacity .6s; }
+  .lunar.open .ltitle { opacity: 1; transition-delay: .7s; }
+  .lunar .ltitle b { display: block; font: 400 2rem/1.1 var(--serif); }
+  .lunar .ltitle small { font: 400 .68rem/1.6 var(--mono); color: var(--cream-dim); }
+  .moon { position: absolute; left: 0; top: 0; opacity: 0; transform: scale(.3); transition: transform .9s cubic-bezier(.16, 1, .3, 1), opacity .45s ease; }
+  .lunar.open .moon { opacity: 1; transform: translate(calc(var(--x) * var(--k) * 1px), calc(var(--y) * var(--k) * 1px)); transition-delay: calc(.4s + var(--i) * .07s); }
+  .moon .mdisc { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 30%, #33457f 0%, #16224f 55%, #0a1230 100%); border: 1px solid rgba(246, 239, 228, .26);
+    box-shadow: inset -6px -5px 10px rgba(2, 5, 16, .6); }
+  .moon .mdisc img { width: 20px; height: 20px; }
+  .moon .mdisc em { font: 400 .72rem/1 var(--mono); font-style: normal; color: var(--cream); }
+  .moon .ml { position: absolute; white-space: nowrap; line-height: 1.25; }
+  .moon .ml b { display: block; font-weight: 500; font-size: .95rem; }
+  .moon .ml small { color: var(--cream-dim); font-size: .74rem; }
+  .moon.r .ml { left: 34px; top: 0; transform: translateY(-50%); text-align: left; }
+  .moon.l .ml { right: 34px; top: 0; transform: translateY(-50%); text-align: right; }
+  .moon.t .ml { left: 0; bottom: 32px; transform: translateX(-50%); text-align: center; }
+
+  /* ---------- Experience: constellations (constellations.js) ---------- */
+  .sky { position: relative; padding: 7rem 0 8rem; background: linear-gradient(180deg, #070f2c, var(--deep)); overflow: hidden; }
+  .cons-field { position: relative; height: 770px; margin-top: 2.5rem;
+    background-image: linear-gradient(rgba(246, 239, 228, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(246, 239, 228, .045) 1px, transparent 1px);
+    background-size: 10% 100px; }
+  .cons-field .tick { position: absolute; opacity: .8; font-size: .62rem; pointer-events: none; }
+  .cons { position: absolute; width: 22.9%; min-width: 210px; outline: none; cursor: default; }
+  .cons:focus-visible h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  .cons svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cons .fig { fill: none; stroke: #a9c8ff; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%;
+    transform: scale(.96); transition: opacity 1s ease, transform 1.5s cubic-bezier(.16, 1, .3, 1); }
+  .cons .fig .wash { fill: rgba(169, 200, 255, .06); stroke: none; }
+  .cons .fig text { fill: #a9c8ff; stroke: none; font: 400 9px var(--mono); }
+  .cons .stick { fill: none; stroke: rgba(246, 239, 228, .8); stroke-width: .9; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .6s cubic-bezier(.6, 0, .3, 1); }
+  .cons .star { fill: var(--cream); }
+  .cons .halo { fill: var(--cream); opacity: .1; }
+  .cons.now .star.main + .halo, .cons.now .halo:first-of-type { fill: #f2a35f; }
+  .cons .flare { stroke: var(--cream); stroke-width: .6; opacity: .65; fill: none; }
+  .cons.now .star.main { fill: #f2a35f; }
+  .cons.now .flare { stroke: #f2a35f; }
+  .cons .tw { animation: twinkle 4.4s ease-in-out infinite; animation-delay: var(--td); }
+  @keyframes twinkle { 50% { opacity: .4; } }
+  .cons.lit .stick { stroke-dashoffset: 0; transition-delay: calc(var(--i) * .1s); }
+  .cons.lit .fig { opacity: .62; transform: none; transition-delay: .45s; }
+  .cons .cap { margin-top: .9rem; }
+  /* the company's mark slides in on the left and nudges the name aside */
+  .cons .head { position: relative; }
+  .cons .logo { position: absolute; left: 0; top: .3rem; width: 54px; height: 54px; border-radius: 13px; background-color: var(--cream); background-repeat: no-repeat;
+    display: grid; place-items: center; opacity: 0; transform: translateX(-14px) scale(.84); transition: opacity .45s ease, transform .8s cubic-bezier(.16, 1, .3, 1); }
+  .cons .logo b { font: 400 1.55rem/1 var(--serif); color: #10204d; }
+  .cons .who { transition: transform .8s cubic-bezier(.16, 1, .3, 1); }
+  .cons.lit .logo { opacity: 1; transform: none; transition-delay: .12s; }
+  .cons.lit .who { transform: translateX(68px); }
+  .cons h3 { font: 400 1.9rem/1.1 var(--serif); margin-top: .15rem; }
+  .cons .role { font-size: .92rem; }
+  .cons .when { display: block; margin-top: .2rem; }
+  .cons .more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .7s cubic-bezier(.16, 1, .3, 1), opacity .5s ease; }
+  .cons .more > div { overflow: hidden; }
+  .cons.lit .more { grid-template-rows: 1fr; opacity: 1; transition-delay: .2s; }
+  .cons .more p { font-size: .86rem; color: var(--cream-dim); margin-top: .7rem; }
+  .cons .more .measure { display: block; margin-top: .5rem; }
+
+  /* ---------- Education: where the sky meets the ground ---------- */
+  .horizon { position: relative; }
+  .sky-part { position: relative; padding: 7rem 0 20rem; overflow: hidden;
+    background: linear-gradient(180deg, var(--deep) 0%, #1b2f6e 40%, #4a5c9c 72%, #b79aa0 90%, #f0c9a0 100%); }
+  .sky-part .starfield { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 70%); mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 70%); }
+  .sky-part h2 { max-width: 16ch; }
+  .ground { position: relative; padding: 5rem 0 10rem; background: linear-gradient(180deg, #4a2a1c 0%, #2e1b14 45%, #3a1a10 100%); }
+  .ground .hills { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 90px; display: block; }
+  /* the contour lines thin out towards the bottom, so the ground runs into the contact section with no edge */
+  .ground svg.topo { position: absolute; inset: 0; width: 100%; height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 90%); mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 90%); }
+  .sites { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .site { position: relative; display: flex; gap: 1rem; align-items: flex-start; }
+  .site + .site { margin-top: 5rem; }
+  .site > svg { flex: none; }
+  .site h3 { font: 400 1.9rem/1.1 var(--serif); margin-top: .2rem; }
+  .site p { font-size: .9rem; color: rgba(246, 239, 228, .82); margin-top: .25rem; }
+  /* a sightline from each place on the ground up to its star */
+  .site .sight { position: absolute; left: 16.5px; bottom: calc(100% - 6px); width: 1px; height: var(--h);
+    background: linear-gradient(180deg, rgba(246, 239, 228, .7) 0%, rgba(246, 239, 228, .28) 100%); }
+  .site .sight::before { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--cream); }
+  .site .sight::after { content: ""; position: absolute; left: -10px; top: 0; width: 21px; height: 1px; background: rgba(246, 239, 228, .7); }
+  .site .yr { display: none; font-weight: inherit; }
+  .site .sight span { position: absolute; left: 14px; top: -.6em; white-space: nowrap; color: var(--cream); }
+
+  /* ---------- Contact: the core ---------- */
+  .core { position: relative; padding: 10rem 0 3rem; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse 70% 75% at 50% 100%, #ffc58a 0%, #f08a45 22%, #b8481c 45%, #5c2010 70%, #3a1a10 100%); }
+  .core h2 { font-size: clamp(3rem, 7vw, 6rem); }
+  .core .lede { margin-inline: auto; color: rgba(246, 239, 228, .86); }
+  .core .actions { justify-content: center; }
+  .core .pill.solid { color: #5c2010; }
+  /* "Copy email": day breaks inside the pill. Pointing at it brings first light over a night sky; copying brings the
+     sun all the way up. It answers "Explore my universe" in the hero, whose pill turns to night. */
+  .daybreak { position: relative; overflow: hidden; isolation: isolate; transition: color .5s, transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .6s; }
+  .daybreak::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity .6s ease;
+    background:
+      radial-gradient(circle at 14% 30%, rgba(246, 239, 228, .9) 0 .7px, transparent 1.3px), radial-gradient(circle at 31% 16%, rgba(246, 239, 228, .7) 0 .6px, transparent 1.2px),
+      radial-gradient(circle at 68% 22%, rgba(246, 239, 228, .85) 0 .7px, transparent 1.3px), radial-gradient(circle at 87% 34%, rgba(246, 239, 228, .7) 0 .6px, transparent 1.2px),
+      radial-gradient(circle at 52% 12%, rgba(246, 239, 228, .6) 0 .5px, transparent 1.1px),
+      linear-gradient(180deg, #0b1740 0%, #1b2f6e 48%, #6a548c 72%, #e2763a 94%, #ffc58a 100%); }
+  .daybreak::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5rem; aspect-ratio: 1; margin-left: -.75rem; border-radius: 50%; z-index: -1;
+    background: #fff4d8; box-shadow: 0 0 14px 6px rgba(255, 204, 130, .75); opacity: 0; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity .4s; }
+  .core .daybreak:is(:hover, :focus-visible) { color: var(--cream); box-shadow: 0 14px 38px -14px rgba(255, 176, 110, .85); }
+  .daybreak:is(:hover, :focus-visible)::before, .daybreak.done::before { opacity: 1; }
+  .daybreak:is(:hover, :focus-visible)::after { transform: translateY(-46%); opacity: 1; }
+  .core .daybreak.done { color: #5c2010; }
+  .daybreak.done::after { transform: translateY(-110%) scale(12); opacity: 1; transition-duration: .9s; }
+  .daybreak { justify-content: center; } /* "Copied" is shorter than the pill, which keeps its width */
+  .daybreak .lbl { display: inline-block; }
+  /* copying: daylight spills out of the pill. Thin rays leave its edge, running further sideways like light along a
+     horizon, and the glow of the whole section swells for a moment (both started from the script) */
+  .core::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transform-origin: 50% 100%;
+    background: radial-gradient(ellipse 62% 70% at 50% 100%, rgba(255, 232, 186, .8) 0%, rgba(255, 176, 104, .42) 32%, rgba(255, 150, 80, 0) 66%); }
+  .core > .wrap { z-index: 1; }
+  .core .ray { position: absolute; z-index: 1; height: 1px; border-radius: 1px; transform-origin: 0 50%; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(255, 238, 204, 0), rgba(255, 238, 204, .95)); }
+  /* three more ways to reach me: each button fills with its app's colour, from the bottom up */
+  .reach { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; justify-content: center; gap: 1.1rem; }
+  .reach li { position: relative; }
+  .reach a { position: relative; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; color: var(--cream); overflow: hidden; isolation: isolate;
+    background: rgba(58, 26, 16, .4); border: 1px solid rgba(246, 239, 228, .36);
+    transition: transform .5s cubic-bezier(.16, 1, .3, 1), border-color .4s, box-shadow .5s; }
+  .reach a::before { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--app); transform: translateY(102%); transition: transform .55s cubic-bezier(.16, 1, .3, 1); }
+  .reach svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .reach .tip { position: absolute; left: 50%; top: calc(100% + .55rem); transform: translate(-50%, -4px); white-space: nowrap; pointer-events: none; opacity: 0;
+    padding: .32rem .6rem; border-radius: 6px; background: rgba(58, 26, 16, .86); color: var(--cream); transition: opacity .35s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .reach a:is(:hover, :focus-visible) { transform: translateY(-3px); border-color: transparent; box-shadow: 0 12px 26px -12px rgba(20, 8, 4, .9); }
+  .reach a:is(:hover, :focus-visible)::before { transform: none; }
+  .reach li:has(a:is(:hover, :focus-visible)) .tip { opacity: 1; transform: translate(-50%, 0); }
+  .reach .in { --app: #0a66c2; }
+  .reach .gh { --app: #0d1117; }
+  .reach .tel { --app: #1ea952; }
+  /* no hover on touch screens: the buttons wear their colours all the time */
+  @media (hover: none) { .reach a { border-color: transparent; } .reach a::before { transform: none; } }
+  footer { margin-top: 9rem; display: flex; justify-content: center; color: rgba(246, 239, 228, .8); }
+
+  @media (max-width: 760px) {
+    nav ul { display: none; }
+    /* galaxies: one column, alternating sides; the message opens under the name on tap */
+    .field { aspect-ratio: auto; display: grid; gap: 6.5rem; padding: 1rem 0 5rem; }
+    .galaxy { position: relative; left: auto !important; top: auto !important; width: var(--mw) !important; max-width: 82%; }
+    .galaxy:nth-child(odd) { margin-left: 2%; }
+    .galaxy:nth-child(even) { margin-left: auto; margin-right: 2%; }
+    .galaxy .note, .galaxy.right .note, .galaxy.left .note { top: calc(50% + var(--label) + 4rem); width: min(78vw, 300px); transform: translateY(-8px); }
+    .galaxy:nth-child(odd) .note { left: 0; right: auto; text-align: left; }
+    .galaxy:nth-child(even) .note { left: auto; right: 0; text-align: right; }
+    .galaxy:is(:hover, :focus-visible, .on) .note { transform: none; }
+    .galaxy .note::before { display: none; }
+    /* solar system: the sun on top, planets as a list, moons as a grid under the planet */
+    .solar { aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    .solar svg.orbits { display: none; }
+    .sol { position: relative; left: 50%; top: auto; transform: translateX(-50%) scale(.6); margin: -120px 0 -140px; }
+    .planet, .planet.open { position: relative; left: auto !important; top: auto !important; width: 100% !important; aspect-ratio: auto; transform: none;
+      display: grid; grid-template-columns: 84px 1fr; gap: 1.2rem; align-items: center; }
+    .planet .plabel, .planet.open .plabel { position: static; transform: none; text-align: left; opacity: 1; }
+    .solar.has-open .planet:not(.open) { opacity: .5; pointer-events: auto; }
+    .solar.has-open .planet:not(.open) .plabel { opacity: 1; }
+    .solar.has-open .sol-rays { opacity: 1; }
+    .lunar { position: static; width: auto; height: auto; left: auto !important; top: auto !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem;
+      max-height: 0; overflow: hidden; opacity: 0; transition: max-height .7s cubic-bezier(.16, 1, .3, 1), opacity .5s; }
+    .lunar.open { max-height: 560px; opacity: 1; padding-bottom: 1rem; }
+    .lunar .lring, .lunar .ltitle { display: none; }
+    .moon, .lunar.open .moon { position: static; transform: none; opacity: 1; display: flex; gap: .7rem; align-items: center; padding: .45rem 0; }
+    .moon .mdisc { position: static; flex: none; width: 40px; height: 40px; }
+    .moon .ml, .moon.r .ml, .moon.l .ml, .moon.t .ml { position: static; transform: none; text-align: left; white-space: normal; }
+    /* constellations: stacked */
+    .cons-field { height: auto; display: grid; gap: 4rem; background: none; }
+    .cons-field .tick { display: none; }
+    .cons { position: static; width: min(100%, 320px); margin-inline: auto; }
+    .cons .more { grid-template-rows: 1fr; opacity: 1; }
+    /* education */
+    .sky-part { padding-bottom: 11rem; }
+    .sites { grid-template-columns: 1fr; gap: 2.5rem; }
+    .site + .site { margin-top: 0; }
+    .site .sight { height: 270px; }
+    .site .sight span { display: none; }
+    .site .yr { display: inline; }
+    .site + .site .sight { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .galaxy canvas, .sol-rays, .planet .globe, .planet .drift, .planet .pulse, .cons .tw { animation: none !important; }
+    .daybreak::before, .daybreak::after, .reach a, .reach a::before, .cons .logo, .cons .who { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+<canvas id="warp" aria-hidden="true"></canvas>
+
+<!-- HERO -->
+<div class="topbar">
+  <div class="wrap">
+    <nav>
+      <a class="mark" href="#top" id="home">Federico Santini</a>
+      <ul>
+        <li><a href="#work" data-go="work">Work</a></li>
+        <li><a href="#skills" data-go="skills">Skills</a></li>
+        <li><a href="#experience" data-go="experience">Experience</a></li>
+        <li><a href="#education" data-go="education">Education</a></li>
+      </ul>
+      <a class="pill ghost" href="#contact" data-go="contact">Get in touch</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="dawn" aria-hidden="true">
+    <div class="sunglow"></div>
+    <svg class="sky-layer" data-depth="2"></svg>
+    <svg class="sky-layer" data-depth="4"></svg>
+    <svg class="sky-layer" data-depth="8"></svg>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="hero-body wrap">
+    <h1>Software engineer, <em>building with agents.</em></h1>
+    <p>I design and ship AI and cloud applications, from the first sketch to production on Azure, with coding agents like Claude Code as part of the team. Computer Engineering at Politecnico di Milano.</p>
+    <div class="actions">
+      <button class="pill solid launch" data-go="work"><span class="fx" aria-hidden="true"></span>Explore my universe</button>
+      <a class="text" href="cv.pdf" download>Download CV</a>
+    </div>
+  </div>
+</header>
+
+<!-- WORK: a field of galaxies, one per project -->
+<section class="work" id="work">
+  <svg class="starfield" id="stars1" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h2>Selected <em>work</em></h2>
+    <p class="lede">Ten projects, ten galaxies. Point at one to hear what it is, click to fly in.</p>
+    <div class="field" id="field"></div>
+  </div>
+</section>
+
+<!-- SKILLS: the solar system, one planet per family of tools -->
+<section class="system" id="skills">
+  <svg class="starfield" id="stars3" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h2>The system <em>I work in</em></h2>
+    <p class="lede">Five planets, one for each family of tools. Click a planet to bring out its moons.</p>
+    <div class="solar" id="solar"></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE: constellations -->
+<section class="sky" id="experience">
+  <svg class="starfield" id="stars2" aria-hidden="true"></svg>
+  <div class="wrap">
+    <h2>Experience, <em>charted</em></h2>
+    <p class="lede">Four roles, four constellations. Point at one and its figure appears.</p>
+    <div class="cons-field" id="constellations"></div>
+  </div>
+</section>
+
+<!-- EDUCATION: where the sky meets the ground -->
+<section class="horizon" id="education">
+  <div class="sky-part">
+    <svg class="starfield" id="stars4" aria-hidden="true"></svg>
+    <div class="wrap">
+      <h2>Education, <em>between sky and ground</em></h2>
+      <p class="lede">Two places on the map, a few kilometres apart, sighted against the same sky.</p>
+    </div>
+  </div>
+  <div class="ground">
+    <svg class="hills" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 90V40C200 10 380 46 560 30C760 12 980 50 1180 22C1300 8 1380 20 1440 14V90Z" fill="#8a6360" opacity=".55"/>
+      <path d="M0 90V56C120 34 220 62 360 46C470 34 560 12 700 34C820 52 900 60 1040 40C1160 22 1300 44 1440 30V90Z" fill="#4a2a1c"/>
+    </svg>
+    <svg class="topo" id="topo" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <div class="wrap sites">
+      <article class="site" style="--h:276px">
+        <i class="sight" aria-hidden="true"><span class="measure">2021 – 2025</span></i>
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="none" stroke="#f6efe4" stroke-width="1"/><path d="M17 0v11M17 23v11M0 17h11M23 17h11" stroke="#f6efe4" stroke-width="1"/><circle cx="17" cy="17" r="1.6" fill="#f6efe4"/></svg>
+        <div><span class="measure">45.5845° N · 9.2744° E<b class="yr"> · 2021 – 2025</b></span><h3>ITIS P. Hensemberger</h3><p>High school diploma, Computer Science and Telecommunications. Monza.</p></div>
+      </article>
+      <article class="site" style="--h:446px">
+        <i class="sight" aria-hidden="true"><span class="measure">2025 – now</span></i>
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="none" stroke="#f6efe4" stroke-width="1"/><path d="M17 0v11M17 23v11M0 17h11M23 17h11" stroke="#f6efe4" stroke-width="1"/><circle cx="17" cy="17" r="1.6" fill="#f2a35f"/></svg>
+        <div><span class="measure">45.4781° N · 9.2273° E<b class="yr"> · 2025 – now</b></span><h3>Politecnico di Milano</h3><p>BSc Computer Engineering, in progress.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT: the core -->
+<section class="core" id="contact">
+  <div class="wrap">
+    <h2>Let's build <em>something.</em></h2>
+    <p class="lede">Open to internships, junior roles and freelance web work. I usually answer within a day.</p>
+    <div class="actions">
+      <button class="pill solid daybreak" id="copy" type="button"><span class="lbl" aria-live="polite">Copy email</span></button>
+    </div>
+    <ul class="reach">
+      <li><a class="in" href="https://www.linkedin.com/in/federico-santini" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a><span class="tip measure" aria-hidden="true">LinkedIn</span></li>
+      <li><a class="gh" href="https://github.com/FreddyZeta1847" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a><span class="tip measure" aria-hidden="true">GitHub</span></li>
+      <li><a class="tel" href="tel:+393393338159" aria-label="Call +39 339 333 8159"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a><span class="tip measure" aria-hidden="true">+39 339 333 8159</span></li>
+    </ul>
+    <footer class="measure"><span>© 2026 Federico Santini</span></footer>
+  </div>
+</section>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
+
+// Deterministic random so the sky is the same on every load
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---- Star fields ----
+function stars(svg, count) {
+  const w = svg.clientWidth, h = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  for (let i = 0; i < count; i++) {
+    const r = rand() < .93 ? rand() * .7 + .25 : rand() * 1.1 + .8;
+    el('circle', { cx: rand() * w, cy: rand() * h, r, fill: '#f6efe4', opacity: (rand() * .6 + .2).toFixed(2) }, svg);
+  }
+}
+for (let i = 0; i < 2100; i++) rand(); // keeps the hero sky exactly as it was approved (another star field used to be drawn first)
+
+// ---- Hero sky: faint stars on three depths + the glow under the horizon drift toward the pointer ----
+const skyLayers = [...document.querySelectorAll('.sky-layer')];
+skyLayers.forEach((svg, i) => {
+  const w = svg.clientWidth, h = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const [count, rMin, rSpan, oMin] = [[110, .3, .4, .15], [45, .45, .5, .25], [14, .8, .5, .4]][i];
+  for (let k = 0; k < count; k++)
+    el('circle', { cx: rand() * w, cy: rand() * h * .62, r: rMin + rand() * rSpan, fill: '#f6efe4', opacity: (oMin + rand() * .3).toFixed(2) }, svg);
+});
+const dawn = document.querySelector('.dawn');
+const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+const noHover = matchMedia('(hover: none)').matches;
+addEventListener('pointermove', e => { aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1; });
+function skyFrame(now) {
+  requestAnimationFrame(skyFrame);
+  if (!root.classList.contains('at-hero')) return;
+  if (noHover) { aim.x = Math.sin(now / 9000) * .6; aim.y = Math.cos(now / 13000) * .3; } // slow drift where there is no mouse
+  cur.x += (aim.x - cur.x) * .035; cur.y += (aim.y - cur.y) * .035; // ~1 s of lag, no overshoot
+  skyLayers.forEach(l => { const d = +l.dataset.depth; l.style.transform = `translate(${(-cur.x * d).toFixed(2)}px, ${(-cur.y * d * .5).toFixed(2)}px)`; });
+  dawn.style.setProperty('--gx', (cur.x * innerWidth * .26).toFixed(1) + 'px');
+  dawn.style.setProperty('--gy', (cur.y * 24).toFixed(1) + 'px'); // pointer higher → the sun rises a touch
+}
+if (!reduce) requestAnimationFrame(skyFrame);
+
+// ---- Topographic lines of the ground under the horizon ----
+function topo() {
+  const svg = document.getElementById('topo'), w = svg.clientWidth, h = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const peaks = [[w * .14, h * .8, 11], [w * .6, h * .55, 13], [w * .93, h * .25, 9]];
+  peaks.forEach(([px, py, n], k) => {
+    for (let i = 1; i <= n; i++) {
+      const base = i * 22, pts = [];
+      for (let t = 0; t <= 72; t++) {
+        const a = t / 72 * Math.PI * 2;
+        const wob = 1 + .16 * Math.sin(a * 3 + k + i * .3) + .08 * Math.sin(a * 5 + i * .7);
+        pts.push(`${(px + Math.cos(a) * base * 1.6 * wob).toFixed(1)},${(py + Math.sin(a) * base * wob).toFixed(1)}`);
+      }
+      el('polygon', { points: pts.join(' '), fill: 'none', stroke: '#f6efe4', 'stroke-width': i % 5 === 0 ? 1 : .6, opacity: i % 5 === 0 ? .26 : .13 }, svg);
+    }
+  });
+}
+
+// ---- Shooting stars, now and then ----
+function meteors(section) {
+  if (reduce) return;
+  const fire = () => {
+    const m = document.createElement('div'), w = section.clientWidth, h = section.clientHeight;
+    const ang = 18 + Math.random() * 16, len = 380 + Math.random() * 260;
+    m.className = 'meteor';
+    m.style.left = (w * (.1 + Math.random() * .7)) + 'px'; m.style.top = (h * (.05 + Math.random() * .45)) + 'px';
+    section.appendChild(m);
+    const dx = Math.cos(ang * Math.PI / 180) * len, dy = Math.sin(ang * Math.PI / 180) * len;
+    m.animate([
+      { transform: `rotate(${ang}deg) scaleX(.2)`, opacity: 0, translate: '0 0' },
+      { opacity: 1, offset: .25 },
+      { transform: `rotate(${ang}deg) scaleX(1)`, opacity: 0, translate: `${dx}px ${dy}px` },
+    ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.3,.6,.4,1)' }).onfinish = () => m.remove();
+    setTimeout(fire, 4000 + Math.random() * 7000);
+  };
+  setTimeout(fire, 1500 + Math.random() * 3000);
+}
+
+// ---- Warp: the hero dissolves, the dawn zooms into the centre and goes black, stars stream out ----
+const root = document.documentElement, hero = document.getElementById('top');
+const cv = document.getElementById('warp'), ctx = cv.getContext('2d');
+const tints = ['242,163,95', '159,179,230', '246,239,228', '236,156,98'];
+let warping = false;
+
+const veil = document.getElementById('veil');
+const DPR = Math.min(devicePixelRatio, 1.25); // thin streaks gain nothing from more pixels
+const CREAM = [246, 239, 228];
+
+// Streaks are grouped by tint and by one of four alpha steps: ~16 strokes a frame instead of 800
+function drawStreaks(pts, W, H, t, speed, fade, inward) {
+  const R = Math.hypot(W, H) * .6, k = Math.min(1, t * 1.3), groups = new Map();
+  for (const p of pts) {
+    const r0 = p.d * R;
+    p.d += inward ? -(speed * p.s * p.d + .0008) : speed * p.s * p.d + .0008;
+    // a star that left the screen restarts at the far end; drawing that jump would cross the whole screen
+    if (inward ? p.d < .004 : p.d > 1.2) { p.d = inward ? 1.1 + Math.random() * .1 : Math.random() * .08 + .01; continue; }
+    const r1 = p.d * R;
+    // shortcut: length capped per streak so the tunnel never turns into long lines at full speed
+    const maxLen = (14 + 46 * Math.min(1, p.d)) * DPR;
+    const rA = inward ? Math.min(r0, r1 + maxLen) : Math.max(r0, r1 - maxLen);
+    // inward: stars melt into the centre instead of vanishing at a hard edge (that edge read as a black hole)
+    const alpha = Math.min(1, (inward ? 1.2 - p.d : p.d) * 1.5) * fade * (inward ? Math.min(1, p.d / .06) : 1);
+    const key = p.c + '|' + Math.min(3, alpha * 4 | 0);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(Math.cos(p.a), Math.sin(p.a), rA, r1);
+  }
+  ctx.lineWidth = DPR * 1.1;
+  groups.forEach((segs, key) => {
+    const [c, step] = key.split('|');
+    const rgb = c.split(',').map((v, i) => Math.round(v * (1 - k) + CREAM[i] * k));
+    ctx.strokeStyle = `rgba(${rgb},${((+step + 1) / 4).toFixed(2)})`;
+    ctx.beginPath();
+    for (let i = 0; i < segs.length; i += 4) {
+      ctx.moveTo(W / 2 + segs[i] * segs[i + 2], H / 2 + segs[i + 1] * segs[i + 2]);
+      ctx.lineTo(W / 2 + segs[i] * segs[i + 3], H / 2 + segs[i + 1] * segs[i + 3]);
+    }
+    ctx.stroke();
+  });
+}
+
+// opts: dur, inward (stars converge), speedAt(t), fadeAt(t), at(t) callbacks keyed by progress
+function runTunnel({ dur, inward, speedAt, fadeAt, onEnd, marks = [] }) {
+  cv.width = innerWidth * DPR; cv.height = innerHeight * DPR;
+  const W = cv.width, H = cv.height, t0 = performance.now();
+  const pts = Array.from({ length: 700 }, () => ({ a: Math.random() * Math.PI * 2, d: inward ? Math.random() * 1.15 + .005 : Math.random() * .5 + .01, s: Math.random() * .6 + .4, c: tints[Math.random() * 4 | 0] }));
+  cv.style.transition = ''; cv.style.opacity = 1;
+  (function frame(now) {
+    const t = Math.min((now - t0) / dur, 1);
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = `rgba(0,0,0,${Math.min(.85, .3 + speedAt(t) * 8).toFixed(2)})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    drawStreaks(pts, W, H, inward ? 1 : t, speedAt(t), fadeAt(t), inward);
+    marks.forEach(m => { if (!m.done && t >= m.at) { m.done = true; m.run(); } });
+    if (t < 1) return requestAnimationFrame(frame);
+    ctx.clearRect(0, 0, W, H); cv.style.opacity = 0;
+    onEnd && onEnd();
+  })(t0);
+}
+
+const fadeVeil = (to, ms) => { veil.style.transition = `opacity ${ms}ms ease`; veil.style.opacity = to; };
+
+// Into space: streaks accelerate out of the dawn, die out, black, then the page fades in
+function warpOut(done) {
+  if (reduce) return done();
+  runTunnel({
+    dur: 2800, speedAt: t => t * t * t * .075, fadeAt: t => Math.min(1, t * 4, (1 - t) / .14),
+    onEnd: () => { fadeVeil(1, 0); done(); requestAnimationFrame(() => requestAnimationFrame(() => fadeVeil(0, 1100))); }
+  });
+}
+
+// Back to the hero: space goes black while stars converge, then the dawn zooms back out and the words return
+function warpBack(done) {
+  if (reduce) return done();
+  fadeVeil(1, 650);
+  runTunnel({
+    dur: 2200, inward: true, speedAt: t => .006 + (1 - t) * (1 - t) * .03, fadeAt: t => Math.min(1, t * 5, (1 - t) / .35),
+    marks: [{ at: .32, run: done }],
+    onEnd: () => {}
+  });
+}
+
+// Streaks inside the launch button (angles and delays scattered so the loop never looks in step)
+document.querySelectorAll('.launch .fx').forEach(fx => {
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('i');
+    el.style.setProperty('--a', (i / 26 * 360 + Math.random() * 14) + 'deg');
+    el.style.setProperty('--d', (-Math.random() * 1.15).toFixed(2) + 's');
+    fx.appendChild(el);
+  }
+});
+
+function enterSpace(id) {
+  root.classList.remove('at-hero', 'leaving'); root.classList.add('in-space');
+  hero.classList.add('no-anim'); hero.classList.remove('leaving'); // reset quietly: the hero is hidden now
+  root.style.scrollBehavior = 'auto'; document.getElementById(id).scrollIntoView(); root.style.scrollBehavior = '';
+  requestAnimationFrame(() => hero.classList.remove('no-anim'));
+  warping = false;
+}
+
+// Back home: start the hero in its "left" state (zoomed, dark, words gone) and let it arrive
+function enterHero() {
+  hero.classList.add('no-anim', 'leaving');
+  root.classList.remove('in-space'); root.classList.add('at-hero', 'leaving');
+  root.style.scrollBehavior = 'auto'; scrollTo(0, 0); root.style.scrollBehavior = '';
+  hero.offsetWidth; // commit the start state before transitions come back
+  hero.classList.remove('no-anim');
+  requestAnimationFrame(() => {
+    hero.classList.remove('leaving');
+    fadeVeil(0, 900);
+    setTimeout(() => { root.classList.remove('leaving'); warping = false; }, 1400);
+  });
+}
+
+function go(id) {
+  if (root.classList.contains('in-space')) return document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  if (warping) return;
+  warping = true;
+  root.classList.add('leaving'); hero.classList.add('leaving');
+  warpOut(() => enterSpace(id));
+}
+
+// Bar: away while scrolling down, back when scrolling stops or goes up
+let lastY = scrollY, idle;
+addEventListener('scroll', () => {
+  if (!root.classList.contains('in-space')) return;
+  const y = scrollY;
+  root.classList.toggle('nav-away', y > lastY && y > 80);
+  lastY = y;
+  clearTimeout(idle); idle = setTimeout(() => root.classList.remove('nav-away'), 260);
+}, { passive: true });
+
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); go(el.dataset.go); }));
+document.getElementById('home').addEventListener('click', e => {
+  e.preventDefault();
+  if (warping || !root.classList.contains('in-space')) return;
+  warping = true;
+  root.classList.add('leaving');
+  warpBack(enterHero);
+});
+
+// ---- "Copy email": the sun fills the pill, daylight spills out of it, then the night comes back ----
+const copyBtn = document.getElementById('copy'), core = document.getElementById('contact');
+
+// Distance from the centre of a pill (half-width a, half-height b) to its edge, along a direction given by |cos| and |sin|
+const pillEdge = (a, b, c, s) => {
+  const flat = a - b; // the two ends are half circles of radius b
+  return s > 0 && c * b / s <= flat ? b / s : c * flat + Math.sqrt(b * b - s * s * flat * flat);
+};
+
+function daylight() {
+  const p = copyBtn.getBoundingClientRect(), o = core.getBoundingClientRect();
+  const a = p.width / 2, b = p.height / 2, cx = p.left - o.left + a, cy = p.top - o.top + b;
+  for (let i = 0; i < 40; i++) {
+    const t = (i + Math.random() * .8) / 40 * Math.PI * 2, c = Math.abs(Math.cos(t)), sn = Math.abs(Math.sin(t));
+    const from = pillEdge(a, b, c, sn) + 4, reach = 22 + 70 * c * c * (.6 + Math.random() * .4); // short upwards, long sideways
+    const ray = document.createElement('i');
+    ray.className = 'ray'; ray.style.cssText = `left:${cx}px;top:${cy}px;width:${10 + reach * .35}px`;
+    core.appendChild(ray);
+    ray.animate([
+      { transform: `rotate(${t}rad) translateX(${from}px) scaleX(.2)`, opacity: 0 },
+      { opacity: 1, offset: .25 },
+      { transform: `rotate(${t}rad) translateX(${from + reach}px) scaleX(1)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 500, delay: 120 + Math.random() * 160, easing: 'cubic-bezier(.16, 1, .3, 1)' }).onfinish = () => ray.remove();
+  }
+  core.animate([{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, offset: .28 }, { opacity: 0, transform: 'scale(1.14)' }],
+    { duration: 2200, easing: 'cubic-bezier(.16, 1, .3, 1)', pseudoElement: '::after' });
+}
+
+// The old word leaves upwards, the new one comes from below
+function relabel(label, text) {
+  if (reduce) return void (label.textContent = text);
+  label.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-90%)', opacity: 0 }], { duration: 180, easing: 'ease-in' }).onfinish = () => {
+    label.textContent = text;
+    label.animate([{ transform: 'translateY(90%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  };
+}
+
+copyBtn.addEventListener('click', () => {
+  const label = copyBtn.querySelector('.lbl');
+  navigator.clipboard?.writeText('santinifederico06@gmail.com');
+  clearTimeout(copyBtn.timer);
+  if (!copyBtn.classList.contains('done')) {
+    copyBtn.style.minWidth = copyBtn.offsetWidth + 'px'; // "Copied" is shorter: the pill keeps its size
+    copyBtn.classList.add('done'); relabel(label, 'Copied');
+  }
+  if (!reduce) daylight();
+  copyBtn.timer = setTimeout(() => { copyBtn.classList.remove('done'); relabel(label, 'Copy email'); }, 2400);
+});
+</script>
+<script src="galaxy-paint.js"></script>
+<script src="galaxies.js"></script>
+<script src="solar-system.js"></script>
+<script src="constellations.js"></script>
+<script>
+// Star fields, shooting stars and the ground: drawn once every section has its final height
+[['stars1', 520], ['stars3', 260], ['stars2', 210], ['stars4', 150]].forEach(([id, n]) => stars(document.getElementById(id), n));
+['work', 'skills', 'experience'].forEach(id => meteors(document.getElementById(id)));
+topo();
+</script>
+</body>
+</html>

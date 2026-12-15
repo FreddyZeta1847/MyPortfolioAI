@@ -1,0 +1,90 @@
+/* Work.css — the "Selected work" field of galaxies and the flight layer (ported from tone-sample.html). */
+.work { position: relative; background: var(--night); padding: 8rem 0 5rem; overflow: hidden; }
+.field { position: relative; aspect-ratio: 1; margin-top: -1.5rem; }
+.galaxy { position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  transition: opacity .7s ease; -webkit-tap-highlight-color: transparent; }
+.galaxy:focus-visible { outline: none; }
+.galaxy:is(:hover, :focus-visible, .on) { z-index: 4; }
+.galaxy.target { z-index: 5; }
+/* the disc is painted face-on; this wrapper tilts it, so the slow spin inside stays in the galaxy's own plane */
+.galaxy .disc { position: absolute; inset: 0; transform: rotate(var(--pa)) scaleY(var(--tilt)); }
+.galaxy .lw { position: absolute; inset: 0; transition: transform 2.2s cubic-bezier(.16, 1, .3, 1); }
+.galaxy canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.galaxy:focus-visible .name b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.galaxy .bulge { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bw); border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash));
+  background: radial-gradient(circle closest-side, rgba(255, 250, 236, .95) 0%, rgba(255, 226, 170, .5) 24%, rgba(255, 190, 140, .14) 55%, transparent 100%);
+  transition: transform 2.2s cubic-bezier(.16, 1, .3, 1); }
+/* pointed at: the layers drift apart a little, outer stars the most */
+.galaxy:is(:hover, :focus-visible, .on) .l0 { transform: rotate(calc(var(--dir) * 5deg)) scale(1.04); }
+.galaxy:is(:hover, :focus-visible, .on) .l1 { transform: rotate(calc(var(--dir) * 11deg)) scale(1.09); }
+.galaxy:is(:hover, :focus-visible, .on) .l2 { transform: rotate(calc(var(--dir) * 20deg)) scale(1.17); }
+.galaxy:is(:hover, :focus-visible, .on) .bulge { transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash)) scale(1.14); }
+.field:has(.galaxy:is(:hover, :focus-visible, .on)) .galaxy:not(:is(:hover, :focus-visible, .on)) { opacity: .36; }
+.galaxy .name { position: absolute; left: 50%; top: calc(50% + var(--label) + .5rem); transform: translateX(-50%); text-align: center; white-space: nowrap;
+  pointer-events: none; transition: opacity .5s; }
+.galaxy .name b { display: block; font: 400 1.55rem/1.1 var(--serif); }
+.galaxy.flagship .name b { font-size: 2.2rem; }
+.galaxy .name small { font: 400 .66rem/1.5 var(--mono); letter-spacing: .03em; color: var(--cream-dim); }
+/* the message that comes out of the galaxy */
+.galaxy .note { position: absolute; top: 50%; width: 230px; display: grid; gap: .45rem; pointer-events: none; opacity: 0;
+  transition: opacity .4s ease, transform .9s cubic-bezier(.16, 1, .3, 1); }
+.galaxy.right .note { left: calc(50% + var(--reach) + 54px); text-align: left; transform: translateY(-50%) translateX(-46px) scale(.92); transform-origin: 0 50%; }
+.galaxy.left .note { right: calc(50% + var(--reach) + 54px); text-align: right; transform: translateY(-50%) translateX(46px) scale(.92); transform-origin: 100% 50%; }
+.galaxy .note::before { content: ""; position: absolute; top: 50%; width: 38px; height: 1px; background: rgba(246, 239, 228, .6); transform: scaleX(0); transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.galaxy.right .note::before { right: calc(100% + 8px); transform-origin: 0 50%; }
+.galaxy.left .note::before { left: calc(100% + 8px); transform-origin: 100% 50%; }
+.galaxy .note .say { font-size: .92rem; line-height: 1.5; color: var(--cream); }
+.galaxy .note .go { font: 500 .78rem/1 var(--sans); color: #f2a35f; }
+.galaxy:is(:hover, :focus-visible, .on) .note { opacity: 1; transform: translateY(-50%); transition-delay: .12s; }
+.galaxy:is(:hover, :focus-visible, .on) .note::before { transform: scaleX(1); transition-delay: .1s; }
+/* flying in */
+.field.diving .galaxy:not(.target) { opacity: 0 !important; }
+.field.diving .name, .field.diving .note { opacity: 0 !important; }
+/* the galaxy travels, at rest, to where the project page draws it; the page then fades in over it */
+.work.lifted { overflow: visible; z-index: 3; }
+.work h2, .work .lede { transition: opacity .5s; }
+.work.lifted h2, .work.lifted .lede { opacity: 0; }
+.field .galaxy.target .lw, .fly-layer .galaxy.target .lw { transform: none; transition-duration: 1s; }
+.field .galaxy.target .bulge, .fly-layer .galaxy.target .bulge { transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash)); transition-duration: 1s; }
+/* the flying clone lives on <body>, outside React, so it survives the page change */
+.fly-layer { position: fixed; z-index: 45; pointer-events: none; }
+.fly-layer .galaxy { position: absolute !important; inset: 0 !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+.fly-layer .name, .fly-layer .note { opacity: 0; }
+html.viewing, html.viewing body { overflow: hidden; }
+html.viewing .topbar { opacity: 0; pointer-events: none; }
+
+/* wide screens: the note opens under the name where a side would hit a neighbour (.below), and on every galaxy
+   when the field is narrow (tablets), where the 230px note no longer fits beside a galaxy */
+@media (min-width: 761px) {
+  .galaxy.below .note { left: 50%; right: auto; top: calc(50% + var(--label) + 4rem); text-align: center; transform: translateX(-50%) translateY(-8px); transform-origin: 50% 0; }
+  .galaxy.below.flagship .note { top: calc(50% + var(--label) + 5.2rem); }
+  .galaxy.below:is(:hover, :focus-visible, .on) .note { transform: translateX(-50%); }
+  .galaxy.below .note::before { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  /* under the name, leaning away from the middle of the field so it stays clear of the neighbour on its inner side */
+  .galaxy .note, .galaxy.right .note, .galaxy.left .note { top: calc(50% + var(--label) + 4rem); width: 190px; transform: translateY(-8px); transform-origin: 50% 0; }
+  .galaxy.right .note { left: calc(50% - 90px); right: auto; text-align: left; }
+  .galaxy.left .note { right: calc(50% - 50px); left: auto; text-align: right; }
+  .galaxy.flagship .note { top: calc(50% + var(--label) + 5.2rem); }
+  .galaxy:is(:hover, :focus-visible, .on) .note { transform: none; }
+  .galaxy .note::before { display: none; }
+}
+
+@media (max-width: 760px) {
+  /* galaxies: one column, alternating sides; the message opens under the name on tap */
+  .field { aspect-ratio: auto; display: grid; gap: 6.5rem; padding: 1rem 0 5rem; }
+  .galaxy { position: relative; left: auto !important; top: auto !important; width: var(--mw) !important; max-width: 82%; }
+  .galaxy:nth-child(odd) { margin-left: 2%; }
+  .galaxy:nth-child(even) { margin-left: auto; margin-right: 2%; }
+  .galaxy .note, .galaxy.right .note, .galaxy.left .note { top: calc(50% + var(--label) + 4rem); width: min(78vw, 300px); transform: translateY(-8px); }
+  .galaxy.flagship .note { top: calc(50% + var(--label) + 5.2rem); } /* the flagship's name is larger */
+  .galaxy:nth-child(odd) .note { left: 0; right: auto; text-align: left; }
+  .galaxy:nth-child(even) .note { left: auto; right: 0; text-align: right; }
+  .galaxy:is(:hover, :focus-visible, .on) .note { transform: none; }
+  .galaxy .note::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy canvas { animation: none !important; }
+}
