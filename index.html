@@ -14,8 +14,12 @@
     <meta property="og:title" content="Federico Santini" />
     <meta property="og:description" content="AI agents, cloud on Azure and tools for developers. Ten projects to explore." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/og.png" />
+    <!-- absolute: link previews (LinkedIn, X, Slack) do not resolve relative URLs. No og:url or
+         canonical: this one HTML serves every route, and either would turn a shared project link
+         into the home page. -->
+    <meta property="og:image" content="https://federicosantini.dev/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://federicosantini.dev/og.png" />
 
     <title>Federico Santini</title>
 
