@@ -1,157 +1,114 @@
-# My Personal Portfolio
+<p align="center">
+  <h1 align="center">
+    <img src="public/favicon.png" alt="" height="90" align="middle" />
+    &nbsp;Federico Santini
+  </h1>
+  <p align="center"><b>A portfolio you fly through.</b></p>
+  <p align="center">My personal site: a dawn that opens into space, with my projects as galaxies, my skills as a solar system, my jobs as constellations and my studies as a horizon.</p>
+</p>
 
-*A professional portfolio created entirely with artificial intelligence*
+<p align="center">
+  <img src="https://img.shields.io/badge/typescript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" />
+  <img src="https://img.shields.io/badge/Azure_Static_Web_Apps-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" />
+  <img src="https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=anthropic&logoColor=white" />
+</p>
 
-[![Last Commit](https://img.shields.io/badge/last%20commit-today-blue)](#)
-[![TypeScript](https://img.shields.io/badge/typescript-93.2%25-blue)](https://www.typescriptlang.org/)
-[![AI Generated](https://img.shields.io/badge/AI%20Generated-100%25-brightgreen)](#ai-development)
-
-## 🤖 Fully AI-Driven Development
-
-**This portfolio was entirely generated using artificial intelligence**, representing a concrete example of how AI can be used to create professional web solutions. After thorough research, analysis, and evaluation of various available tools, the following were strategically selected:
-
-- **💬 ChatGPT**: Copy creation, textual content, and descriptions
-- **⚡ Bolt.ai**: Page structure generation and source code development
-- **🛠️ Replit IDE**: Modifications, specific code corrections, and image integration
-
-## 📋 Overview
-
-This is my personal portfolio that tells my professional story, educational journey, and technical competencies. The website elegantly and interactively presents who I am, what I study, and what I work on, while demonstrating the potential of AI-assisted development.
-
-## 🏗️ Portfolio Structure
-
-### 🎯 Hero Section
-- **Personal introduction** with profile photo
-- **Description of my passions** and interests  
-- **Professional overview** and current focus
-
-### 🎓 Education Section
-- **Academic journey** and educational background
-- **Politecnico enrollment** and current studies
-- **Key achievements** and milestones
-
-### 💻 Competences Section
-Technical skills showcase including:
-- **Programming Languages**: Python (Jupyter), JavaScript (React, Node.js), C++, Java, PHP
-- **Web Technologies**: HTML, CSS
-- **Development Tools**: VS Code, GitHub, Cisco Packet Tracer
-- **Additional Skills**: Basic Networking, Version Control, Problem Solving, Debugging, REST APIs
-
-### 🚀 Projects Section
-Featured projects pulled from GitHub:
-- **🌱 Sustainability Project**: Environmental-focused application
-- **💬 Chat Application**: Real-time messaging platform
-- **🐦 Twitter Clone**: Social media platform replica
-
-## 🛠️ Built With
-
-### Core Technologies
-![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white)
-![Markdown](https://img.shields.io/badge/Markdown-000000?style=for-the-badge&logo=markdown&logoColor=white)
-![npm](https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white)
-![Autoprefixer](https://img.shields.io/badge/Autoprefixer-DD3735?style=for-the-badge&logo=autoprefixer&logoColor=white)
-![PostCSS](https://img.shields.io/badge/PostCSS-DD3A0A?style=for-the-badge&logo=postcss&logoColor=white)
-
-### Frontend Stack
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)
-
-## ✨ Key Features
-
-- 📱 **Responsive Design**: Mobile-first approach ensuring optimal viewing on all devices
-- 🎨 **Modern UI/UX**: Clean, professional design with smooth animations
-- 🔗 **GitHub Integration**: Dynamic project showcase pulled from repositories
-- 🚀 **Performance Optimized**: Fast loading times and smooth user experience
-- 🎯 **Professional Focus**: Tailored for academic and career opportunities
-- 🤖 **AI-Generated Content**: Demonstrates cutting-edge development approaches
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v16 or higher)
-- npm or yarn package manager
-- Modern web browser
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/my-portfolio.git
-   cd my-portfolio
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open your browser**
-   Navigate to `http://localhost:3000` to view the portfolio
-
-## 🎯 AI Development Workflow
-
-This project showcases a complete AI-driven development process:
-
-1. **Research Phase**: Comprehensive analysis of AI development tools
-2. **Tool Selection**: Strategic choice based on specific capabilities:
-   - **ChatGPT** for natural language and content generation
-   - **Bolt.ai** for rapid prototyping and code structure
-   - **Replit IDE** for fine-tuning and visual integration
-3. **Content Creation**: AI-powered copywriting and personal branding
-4. **Code Generation**: Automated frontend development and component creation
-5. **Refinement**: AI-assisted debugging and optimization
-6. **Integration**: Seamless combination of AI-generated assets
-
-## 📈 Technical Highlights
-
-- **Type Safety**: 93.2% TypeScript coverage for robust code quality
-- **Modern Architecture**: Built with React and Vite for optimal performance
-- **Responsive Design**: Tailwind CSS for consistent styling across devices
-- **Clean Code**: ESLint integration for code quality and consistency
-- **AI Innovation**: Demonstrates practical AI application in web development
-
-## 🎨 Design Philosophy
-
-The portfolio balances professionalism with personality, featuring:
-- Clean, modern aesthetic
-- Intuitive navigation
-- Engaging visual elements
-- Clear information hierarchy
-- Professional yet approachable tone
-
-## 🌟 What Makes It Special
-
-This portfolio stands out because it:
-- **Showcases AI capabilities** in practical web development
-- **Demonstrates technical skills** through real projects
-- **Tells a personal story** while maintaining professionalism
-- **Integrates multiple AI tools** in a cohesive workflow
-- **Serves as a case study** for AI-assisted development
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **OpenAI ChatGPT** for exceptional content generation and copywriting
-- **Bolt.ai** for streamlined development and rapid prototyping
-- **Replit IDE** for seamless editing environment and collaboration
-- The AI development community for pioneering automated coding solutions
-
-## 📞 Contact
-
-Feel free to reach out through the contact section of the portfolio or connect with me on professional networks.
+<p align="center"><b>Live at <a href="https://federicosantini.dev">federicosantini.dev</a></b></p>
 
 ---
 
-*Entirely built with AI (also this README) • Showcasing the future of web development*
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="The hero of the portfolio: a grainy dawn with the title, a short description and the buttons Explore my universe and Download CV." width="900" />
+</p>
+
+## What it is
+
+This is the site at [federicosantini.dev](https://federicosantini.dev). I built it to show my work in a way a plain list of cards could not: you start at dawn, press "Explore my universe", and the page flies you into space.
+
+It is a single page, in the order a visitor meets it:
+
+- **Hero**: the dawn, with stars that follow the pointer; the title, the text and the buttons come in one after the other. A short dawn intro plays on the first visit.
+- **Work**: ten projects, each one a galaxy. Click one to fly in to its own page at `/projects/<name>`, with a short story and a looping animated scene.
+- **Skills**: five groups of tools (languages, web, cloud and data, AI, tools) as planets, with each tool as a moon and a note on where I used it.
+- **Experience**: my jobs, each one a constellation.
+- **Education**: my two schools on a horizon.
+- **Contact**: a "Copy email" button and links to LinkedIn, GitHub and phone. There is no form and no backend.
+
+The site is static: the copy lives in `src/data/`, and everything you see is drawn in the browser.
+
+I built it together with Claude Code. I decide what it should look and feel like and check every result in the browser; the coding agent writes most of the code.
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/screenshots/work.png" alt="The Work section: the ten projects drawn as galaxies in a field of stars." /> | <img src="docs/screenshots/project.png" alt="A project page, here for sift, with its story and an animated scene." /> |
+| <img src="docs/screenshots/skills.png" alt="The Skills section: five groups of tools drawn as planets around a sun." /> | <img src="docs/screenshots/experience.png" alt="The Experience section: each job drawn as a constellation." /> |
+
+| | |
+|---|---|
+| <img src="docs/screenshots/education.png" alt="The Education section: a horizon with a marker for each school." /> | <img src="docs/screenshots/phone.png" alt="The hero on a phone." width="260" /> |
+
+It is built for desktop, laptop, tablet and phone.
+
+## How it's made
+
+| Part | Where | With what |
+|---|---|---|
+| Sections | `src/sections/` (hero, work, project, skills, experience, education, contact) | React, TypeScript, plain CSS per section |
+| Content | `src/data/` | Typed files: projects, skills, experience, education |
+| Styling | `src/`, `index.html` | Tailwind CSS, Geist and Instrument Serif fonts |
+| Skill logos | `src/data/skills.ts` | simple-icons |
+| Tests | `src/**/*.test.ts`, `e2e/` | Vitest, Playwright |
+| Hosting | `.github/workflows/` | Azure Static Web Apps, GitHub Actions |
+
+## Run it locally
+
+You need **Node.js 20 or newer**.
+
+```sh
+git clone https://github.com/FreddyZeta1847/MyPortfolioAI.git
+cd MyPortfolioAI
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173.
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests with Vitest |
+| `npm run e2e` | End-to-end tests with Playwright, on four screen sizes (desktop, laptop, tablet, phone), in your installed Chrome |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm run build` | Production build |
+
+The e2e tests start their own dev server on port 5180; change it with `E2E_PORT`. Run them with `--workers=1`:
+
+```sh
+npm run e2e -- --workers=1
+```
+
+<details>
+<summary><b>Deployment</b></summary>
+
+<br>
+
+The site is hosted on Azure Static Web Apps and deployed by a GitHub Actions workflow in `.github/workflows/`.
+
+- A push to `main` deploys the live site.
+- Every pull request gets its own preview, deleted when the PR closes.
+- The domain's DNS is on Cloudflare.
+- `public/staticwebapp.config.json` sends every unknown route to `index.html`, so `/projects/<name>` opens directly.
+
+</details>
+
+## Rights
+
+All rights reserved. The code is public so you can read it; there is no open-source license, so please do not reuse it or the content without asking.

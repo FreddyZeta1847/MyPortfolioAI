@@ -3,6 +3,15 @@
 ├── .github/
 │   └── workflows/
 │       └── azure-static-web-apps-salmon-smoke-012fe4403.yml
+├── docs/
+│   └── screenshots/
+│       ├── education.png
+│       ├── experience.png
+│       ├── hero.png
+│       ├── phone.png
+│       ├── project.png
+│       ├── skills.png
+│       └── work.png
 ├── e2e/
 │   ├── contact.spec.ts
 │   ├── edge.spec.ts
@@ -10,6 +19,7 @@
 │   ├── fixtures.ts
 │   ├── galaxies.spec.ts
 │   ├── hero.spec.ts
+│   ├── motion.spec.ts
 │   ├── project.spec.ts
 │   ├── skills.spec.ts
 │   └── smoke.spec.ts

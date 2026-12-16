@@ -16,6 +16,16 @@ test('home loads on the hero', async ({ page }) => {
   }
 });
 
+test('link previews get the social image by its full address, and every route keeps its own URL', async ({ page, request }) => {
+  await page.goto('/');
+  const image = 'https://federicosantini.dev/og.png';
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', image);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image);
+  // one HTML serves every route: a fixed og:url or canonical would send shared project links home
+  await expect(page.locator('meta[property="og:url"], link[rel="canonical"]')).toHaveCount(0);
+  expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png');
+});
+
 test('the dev helper enters space', async ({ page }) => {
   await enterSpace(page, 'work');
   await expect(page.locator('html')).not.toHaveClass(/at-hero/);

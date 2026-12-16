@@ -41,7 +41,18 @@ html.in-space #top.hero { display: none; }
 #top.hero p { margin-top: 1.6rem; max-width: 54ch; color: rgba(246, 239, 228, .84); font-size: 1.02rem; }
 #top.hero .actions { justify-content: center; }
 
-/* Arriving (page load is static; this timing is used when coming back from space) */
+/* Page load: the words come in one after the other, after the dawn intro when it plays (index.html).
+   "backwards" only: once in, the words go back to the transitions below (leaving, coming back). */
+html.intro { --enter: .15s; }
+html.loading { --enter: .1s; }
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } }
+/* under the dawn intro the words wait, unseen, until it gives way (html.ready, Hero.tsx) */
+html.loading:not(.ready) .hero-body > * { opacity: 0; }
+html.intro:is(:not(.loading), .ready) .hero-body > h1 { animation: enter 1.2s cubic-bezier(.16, 1, .3, 1) calc(var(--enter) + .12s) backwards; }
+html.intro:is(:not(.loading), .ready) .hero-body > p { animation: enter 1.2s cubic-bezier(.16, 1, .3, 1) calc(var(--enter) + .3s) backwards; }
+html.intro:is(:not(.loading), .ready) .hero-body > .actions { animation: enter 1.2s cubic-bezier(.16, 1, .3, 1) calc(var(--enter) + .46s) backwards; }
+
+/* Arriving (this timing is used when coming back from space) */
 .hero-body > * { transition: opacity 1.1s ease, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
 .hero-body > h1 { transition-delay: .9s; }
 .hero-body > p { transition-delay: 1.05s; }

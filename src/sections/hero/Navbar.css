@@ -14,6 +14,9 @@ html.in-space .topbar::before { opacity: 1; }
 html.in-space.nav-away .topbar { opacity: 0; transform: translateY(-24px); pointer-events: none; }
 html.leaving .topbar { opacity: 0; pointer-events: none; }
 
+/* page load: the bar comes in first, then the hero's words (Hero.css) */
+html.loading:not(.ready) .topbar nav { opacity: 0; }
+html.intro:is(:not(.loading), .ready) .topbar nav { animation: enter 1s cubic-bezier(.16, 1, .3, 1) var(--enter) backwards; }
 .topbar nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem 0; }
 .topbar .mark { font-weight: 500; text-decoration: none; }
 .topbar nav ul { display: flex; gap: 2.2rem; list-style: none; font-size: .88rem; color: var(--cream-dim); }
