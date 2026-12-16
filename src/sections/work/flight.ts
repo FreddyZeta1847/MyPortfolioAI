@@ -4,7 +4,8 @@
  * The flight between the field and a project page, outside React. React unmounts the home page on
  * navigate(), so the galaxy cannot fly inside it: a clone of the button travels in a fixed layer on
  * <body>, survives the page change and is removed once the page's own galaxy is painted
- * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, flyBack() returns.
+ * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, turning the disc once
+ * on the way (spin), flyBack() returns.
  */
 import { galaxyStage } from '../../lib/galaxy';
 import { navigate } from '../../lib/router';
@@ -100,6 +101,24 @@ function keepUntilReady(overlay: HTMLElement): void {
   endFlight = finish;
 }
 
+// how far each star layer had drifted while pointed at (Work.css), so the spin starts where it is
+const DRIFT: Record<string, [deg: number, scale: number]> = { l0: [5, 1.04], l1: [11, 1.09], l2: [20, 1.17] };
+
+/** While it flies, the disc turns once in its own plane, outer stars a little later than inner ones,
+ *  and lands at rest, as the page draws it. */
+function spin(button: HTMLElement, overlay: HTMLElement): void {
+  const dir = Number(getComputedStyle(button).getPropertyValue('--dir')) || 1;
+  const pointed = button.matches(':hover, :focus-visible, .on');
+  overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) => {
+    const key = [...layer.classList].find((c) => c in DRIFT) ?? 'l0';
+    const [deg, scale] = pointed ? DRIFT[key] : [0, 1];
+    layer.animate(
+      [{ transform: `rotate(${dir * deg}deg) scale(${scale})` }, { transform: `rotate(${dir * 360}deg) scale(1)` }],
+      { duration: FLY_IN_MS, easing: 'cubic-bezier(.4, 0, .2, 1)', delay: Number(key[1]) * 40, fill: 'both' },
+    );
+  });
+}
+
 const toProject = (slug: string) => navigate('/projects/' + slug, null, { fly: true });
 
 /** Click on a galaxy: remember it on the home entry, fly to the stage, then open the page. */
@@ -109,6 +128,7 @@ export function flyInto(button: HTMLElement, slug: string): void {
   if (reduceMotion()) return toProject(slug);
   const rect = button.getBoundingClientRect();
   const overlay = makeOverlay(button, rect);
+  spin(button, overlay);
   liftPage(button);
   const flight = overlay.animate([{ transform: 'none' }, { transform: toStage(rect) }], { duration: FLY_IN_MS, easing: FLY_EASE, fill: 'forwards' });
   const land = () => {

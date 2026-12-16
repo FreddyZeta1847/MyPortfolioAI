@@ -6,7 +6,9 @@
  * space. Also renders the tunnel's canvas (#warp) and the black veil (#veil), which only the home
  * page needs, and the dawn's warm strip for iOS Safari's bottom toolbar (Hero.css). Stars follow
  * the pointer through heroSky.ts and are repainted whenever the dawn changes size, also when it
- * comes back from display:none (home entered in space, then back to the hero).
+ * comes back from display:none (home entered in space, then back to the hero). On page load the
+ * words come in one after the other (html.intro, set in index.html), after the dawn intro when it
+ * plays (html.loading): runIntro() lets it give way and then drops the classes.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
@@ -16,6 +18,20 @@ import './Hero.css';
 
 const DEPTHS = [2, 4, 8] as const;
 const STREAKS = 26;
+// the dawn intro plays at least this long from the start of the page load (index.html)
+const DAWN_MS = 1300;
+// from then, the intro's fade and the words' entrance (Hero.css) are over within this time
+const ENTRANCE_MS = 2200;
+
+/** Lets the dawn intro give way once the hero is mounted and the dawn has played (html.ready),
+ *  then drops the page-load classes, so coming back from space does not replay the entrance. */
+function runIntro(): () => void {
+  const root = document.documentElement.classList;
+  const wait = root.contains('loading') ? Math.max(0, DAWN_MS - performance.now()) : 0;
+  const ready = window.setTimeout(() => root.add('ready'), wait);
+  const end = window.setTimeout(() => root.remove('intro', 'loading', 'ready'), wait + ENTRANCE_MS);
+  return () => { window.clearTimeout(ready); window.clearTimeout(end); };
+}
 
 /** Streaks of the button: angles and delays scattered so the loop never looks in step. */
 const makeStreaks = () => Array.from({ length: STREAKS }, (_, i) => ({
@@ -27,6 +43,8 @@ export default function Hero() {
   const dawn = useRef<HTMLDivElement>(null);
   const streaks = useMemo(makeStreaks, []);
   const layers = useRef<(SVGSVGElement | null)[]>([]);
+
+  useEffect(runIntro, []);
 
   useEffect(() => {
     const svgs = layers.current.filter((l): l is SVGSVGElement => l !== null);
