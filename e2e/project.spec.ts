@@ -1,10 +1,10 @@
 /**
  * e2e/project.spec.ts
  *
- * Tests of the project pages (/projects/<slug>): every address opens by URL, unknown names say so,
- * "Next project" cycles through the ten, nothing sticks out at 390 px, the back button and Esc,
- * the version fallback, the galaxy staying on stage after a resize, reduced motion, moving scenes
- * and the GitHub links.
+ * Tests of the project pages (/projects/<slug>), each one card on one screen: every address opens
+ * by URL, unknown names say so, the card fits the screen at every size, "Next" cycles through the
+ * ten, the back button and Esc, the version fallback, the galaxy staying on stage after a resize,
+ * reduced motion and the GitHub links.
  */
 import { test, expect as baseExpect } from './fixtures';
 import { projects } from '../src/data/projects';
@@ -26,10 +26,9 @@ test('opens by URL', async ({ page }) => {
     await page.goto(`/projects/${p.slug}`);
     await expect(page.locator('h1')).toHaveText(p.title);
     await page.waitForFunction(() => (window as unknown as { __ready: boolean }).__ready);
-    for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
-      await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
-    }
+    for (const loc of [page.locator('.card .hook'), page.locator('.card .go')]) await expect(loc).toBeVisible();
+    await expect(page.locator('.card .facts b')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'Why it exists' })).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveClass(/at-hero/);
   }
 });
@@ -55,7 +54,6 @@ test('next project cycles through all ten', async ({ page }) => {
   await page.evaluate(() => { (window as unknown as { __mark: number }).__mark = 1; });
   const titles: string[] = [];
   for (let i = 0; i < projects.length; i++) {
-    await page.locator('.next').scrollIntoViewIfNeeded();
     await page.locator('.next').click();
     await expect(page).toHaveURL(new RegExp(`/projects/${slugs[(i + 1) % slugs.length]}$`));
     titles.push((await page.locator('h1').textContent()) ?? '');
@@ -64,13 +62,18 @@ test('next project cycles through all ten', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
 });
 
-test('no text outside the edges at 390', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the card fits one screen at this size', async ({ page }) => {
   for (const slug of slugs) {
     await page.goto(`/projects/${slug}`);
     await expect(page.locator('h1')).toBeVisible();
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(over, slug).toBeLessThanOrEqual(0);
+    const fit = await page.evaluate(() => ({
+      down: document.documentElement.scrollHeight - innerHeight,
+      across: document.documentElement.scrollWidth - innerWidth,
+      actions: document.querySelector('.card .actions')!.getBoundingClientRect().bottom - innerHeight,
+    }));
+    expect(fit.down, slug).toBeLessThanOrEqual(0);
+    expect(fit.across, slug).toBeLessThanOrEqual(0);
+    expect(fit.actions, slug).toBeLessThanOrEqual(0);
   }
 });
 
@@ -138,59 +141,33 @@ test('resize keeps the galaxy on stage', async ({ page }) => {
 test('reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects/fos');
-  for (const loc of [page.locator('h1'), page.locator('.hook'), page.locator('.go'), page.locator('.cue')]) {
+  for (const loc of [page.locator('h1'), page.locator('.hook'), page.locator('.go')]) {
     await expect(loc).toBeVisible();
     expect(await loc.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   }
-  for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
-    await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
-  }
-  await page.locator('.scene').scrollIntoViewIfNeeded();
-  await expect(page.locator('.fx-scene')).not.toHaveClass(/playing/);
-  expect(await page.locator('.hero-copy > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
-});
-
-test('scenes move', async ({ page }) => {
-  test.setTimeout(180000);
-  for (const slug of slugs) {
-    await page.goto(`/projects/${slug}`);
-    await page.locator('.scene').scrollIntoViewIfNeeded();
-    const snap = () => page.locator('.scene').evaluate((el) =>
-      el.innerHTML + Array.from(el.querySelectorAll('*')).slice(0, 150).map((e) => { const c = getComputedStyle(e); return c.opacity + c.backgroundColor + c.color; }).join('|'));
-    const seen = new Set<string>();
-    for (let i = 0; i < 8 && seen.size < 2; i++) {
-      seen.add(await snap());
-      await page.waitForTimeout(900);
-    }
-    expect(seen.size, slug).toBeGreaterThan(1);
-  }
+  expect(await page.locator('.card > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
 });
 
 test('links go to the right repository', async ({ page }) => {
   for (const p of projects) {
     await page.goto(`/projects/${p.slug}`);
-    for (const sel of ['.go', '.source']) {
-      const link = page.locator(sel);
-      await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
-      await expect(link, p.slug).toHaveAttribute('target', '_blank');
-    }
+    const link = page.locator('.card .go');
+    await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
+    await expect(link, p.slug).toHaveAttribute('target', '_blank');
   }
 });
 
-test('text never shows under the back button on narrow screens', async ({ page }) => {
-  const width = page.viewportSize()!.width;
-  test.skip(width > 860, 'two columns: the button sits above the empty title column');
-  await page.goto('/projects/blueprint');
-  await page.getByRole('heading', { name: 'How it works' }).scrollIntoViewIfNeeded();
-  // a fixed fade behind the button covers whatever scrolls under it
-  const fade = await page.locator('.project-page').evaluate((el) => {
-    const s = getComputedStyle(el, '::before');
-    return { position: s.position, height: parseFloat(s.height), z: Number(s.zIndex) };
-  });
-  expect(fade.position).toBe('fixed');
-  expect(fade.height).toBeGreaterThanOrEqual(80);
-  expect(fade.z).toBeGreaterThanOrEqual(2);
+test('the back and next buttons never cover the text', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    await expect(page.locator('h1')).toBeVisible();
+    const hits = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return ['.back-btn', '.next'].flatMap((btn) => ['.card .meta', '.card h1', '.card .hook'].filter((t) => meet(box(btn), box(t))).map((t) => `${btn} on ${t}`));
+    });
+    expect(hits, slug).toEqual([]);
+  }
 });
 
 test('not-found page can scroll (not locked like the hero)', async ({ page }) => {
@@ -200,35 +177,12 @@ test('not-found page can scroll (not locked like the hero)', async ({ page }) =>
   await expect(page.locator('html')).not.toHaveClass(/at-hero/);
 });
 
-test('next project starts at the top at once, not with a smooth scroll', async ({ page }) => {
-  await page.goto('/projects/blueprint');
-  await page.locator('.next').scrollIntoViewIfNeeded();
-  await page.locator('.next').click();
-  await expect(page).toHaveURL(/\/projects\/jarvis$/);
-  await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Jarvis');
-  // a smooth scroll would still be far from the top right after the page change
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-});
-
-test('the dawn rule never hides a project chapter, even before the page settles', async ({ page }) => {
+test('the dawn rule never hides the card, even before the page settles', async ({ page }) => {
   await page.goto('/projects/jarvis');
-  await page.locator('.chapter').first().waitFor({ state: 'attached' });
+  await page.locator('.card').waitFor({ state: 'attached' });
   // the first frame of a direct visit still carries at-hero: force it and look
   await page.evaluate(() => document.documentElement.classList.add('at-hero'));
-  expect(await page.locator('.chapter').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
-});
-
-test('three-letter initials fit inside their small box in the stack', async ({ page }) => {
-  await page.goto('/projects/sift');
-  const stack = page.locator('.stack').first();
-  await stack.waitFor();
-  const fits = await stack.evaluate((el) => {
-    const em = document.createElement('em');
-    em.textContent = 'SQL'; // a tool with no logo and a three-letter name
-    el.appendChild(em);
-    return em.scrollWidth <= em.clientWidth && em.clientWidth > 16;
-  });
-  expect(fits).toBe(true);
+  expect(await page.locator('.card').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
 });
 
 test('back home from a project, the dawn still has its stars', async ({ page }) => {

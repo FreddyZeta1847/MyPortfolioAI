@@ -1,16 +1,16 @@
 /**
  * ProjectPage.tsx
  *
- * One project's page at /projects/<slug>: the galaxy backdrop, the first screen, four chapters on
- * one grid and the link to the next project. Fixed back button (also Esc). An unknown slug shows
- * the not-found page. Keyed by slug, so "Next project" repaints everything from scratch.
+ * One project's page at /projects/<slug>, on one screen: the galaxy backdrop, the card and the
+ * "Next" pill. Fixed back button (also Esc). An unknown slug shows the not-found page. Keyed by
+ * slug, so "Next" repaints everything from scratch.
  */
 import { useEffect } from 'react';
 import { projects } from '../../data/projects';
 import { setMode } from '../../lib/mode';
 import type { Project } from '../../types';
 import Backdrop from './GalaxyBackdrop';
-import { FirstScreen, Hood, How, Next, Numbers, Why } from './Chapters';
+import { Card, NextLink } from './Card';
 import NotFound from './NotFound';
 import { useBack } from './useBack';
 import './project.css';
@@ -38,14 +38,9 @@ function Page({ project }: { project: Project }) {
     <div className={'project-page' + (flown ? ' flown' : '')}>
       <Backdrop slug={project.slug} />
       <button type="button" className="pill ghost back-btn" onClick={back}>← Back to the galaxies</button>
-      <header className="hero"><FirstScreen project={project} /></header>
-      <main className="wrap" id="page">
-        <Why project={project} />
-        <How project={project} />
-        <Numbers project={project} />
-        <Hood project={project} />
-        <Next project={project} />
-      </main>
+      <NextLink project={project} />
+      {/* id="page": base.css's dawn rule hides every other main's sections at the hero */}
+      <main className="stage" id="page"><Card project={project} /></main>
     </div>
   );
 }

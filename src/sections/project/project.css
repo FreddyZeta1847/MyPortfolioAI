@@ -1,10 +1,10 @@
 /*
  * project.css
  *
- * Styles of the project page, ported from mockups/redesign/project.html: the fixed backdrop (stars
- * and the project's galaxy), the first screen, the four chapters on one grid, the next-project
- * link, the fOS and Escape Room scenes, reduced motion and the phone layout. Every bare selector is
- * scoped under .project-page so the home sections are never touched.
+ * Styles of the project page, one card on one screen: the fixed backdrop (stars and the project's
+ * galaxy), the back and next pills, the card in two columns or stacked (phone, portrait tablet),
+ * the fOS and Escape Room scenes (until they go), reduced motion. Every bare selector is scoped
+ * under .project-page so the home sections are never touched.
  */
 /* 8px short of the top and bottom edges: iOS Safari 26 would paint a solid band under its toolbar */
 #project-sky { position: fixed; inset: 8px 0; width: 100%; height: calc(100% - 16px); pointer-events: none; }
@@ -15,84 +15,85 @@
   transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash));
   background: radial-gradient(circle closest-side, rgba(255, 250, 236, .95) 0%, rgba(255, 226, 170, .5) 24%, rgba(255, 190, 140, .14) 55%, transparent 100%); }
 
-.project-page { position: relative; min-height: 100vh; }
-.project-page.flown { --wait: 1.25s; } /* opened from the field of galaxies: the title rises as the flight lands */
+.project-page { position: relative; height: 100vh; height: 100svh; overflow: clip; }
+.project-page.flown { --wait: 1.25s; } /* opened from the field of galaxies: the card rises as the flight lands */
 
-/* the back button, fixed where the top bar would be */
-.project-page .back-btn { position: fixed; top: calc(1.5rem + env(safe-area-inset-top)); left: max(1.5rem, calc((100% - 1180px) / 2)); z-index: 2;
+/* the back and next pills, fixed where the top bar would be */
+.project-page :is(.back-btn, .next) { position: fixed; top: calc(1.5rem + env(safe-area-inset-top)); z-index: 3;
   background: rgba(10, 18, 46, .84); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  border-color: rgba(246, 239, 228, .42); color: var(--cream); }
-.project-page .back-btn:hover { background: rgba(24, 36, 78, .92); }
-
-/* first screen: the title in front of the galaxy */
-.project-page .hero { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; padding-bottom: 4.5rem; box-sizing: border-box;
-  background: linear-gradient(180deg, rgba(5, 10, 28, 0) 42%, rgba(5, 10, 28, .62) 78%, rgba(5, 10, 28, 0) 100%); }
-.project-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 2rem; }
-.project-page .hero-copy > * { grid-column: 1; animation: rise 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--wait, 0s) + var(--n, 0) * .11s); }
-.project-page .hero-copy .cue { grid-column: 2; grid-row: 4; align-self: end; color: var(--cream); text-decoration: none; padding-bottom: .9rem; }
-.project-page .hero-copy .cue span { display: inline-block; margin-left: .35rem; animation: nudge 2.4s ease-in-out infinite; }
-@keyframes nudge { 50% { transform: translateY(5px); } }
-.project-page .hero-copy > :nth-child(2) { --n: 1; }
-.project-page .hero-copy > :nth-child(3) { --n: 2; }
-.project-page .hero-copy > :nth-child(4) { --n: 3; }
-.project-page .hero-copy > :nth-child(5) { --n: 5; }
-.project-page .hero-copy .go { justify-self: start; margin-top: 1.9rem; display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.35rem; border-radius: 999px;
-  border: 1px solid rgba(246, 239, 228, .42); background: rgba(5, 10, 28, .4); color: var(--cream); font-size: .92rem; text-decoration: none;
-  transition: background .35s, color .35s, border-color .35s; }
-.project-page .hero-copy .go svg { width: 17px; height: 17px; }
-.project-page .hero-copy .go:is(:hover, :focus-visible) { background: var(--cream); border-color: var(--cream); color: #10204d; }
+  border-color: rgba(246, 239, 228, .42); color: var(--cream); text-decoration: none; }
+.project-page .back-btn { left: max(1.5rem, calc((100% - 1240px) / 2)); }
+.project-page .next { right: max(1.5rem, calc((100% - 1240px) / 2)); }
+.project-page :is(.back-btn, .next):hover { background: rgba(24, 36, 78, .92); }
 .project-page a:focus-visible, .project-page button:focus-visible { outline: 1px solid rgba(246, 239, 228, .7); outline-offset: 5px; border-radius: 4px; }
-.project-page .back-btn:focus-visible { border-radius: 999px; }
+.project-page :is(.back-btn, .next):focus-visible { border-radius: 999px; }
+
+/* the card: text on the left, the galaxy fills the right */
+.project-page .stage { position: relative; z-index: 1; height: 100%; width: min(1240px, 100% - 3rem); margin-inline: auto; display: flex; align-items: center; }
+.project-page .card { width: min(520px, 44vw); padding-top: 3rem; }
+.project-page .card > * { animation: rise 1.1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--wait, 0s) + var(--n, 0) * .09s); }
+.project-page .card > :nth-child(2) { --n: 1; }
+.project-page .card > :nth-child(3) { --n: 2; }
+.project-page .card > :nth-child(4) { --n: 3; }
+.project-page .card > :nth-child(5) { --n: 4; }
+.project-page .card > :nth-child(6) { --n: 5; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-
-.project-page main { position: relative; z-index: 1; padding: 0 0 4rem; }
-.project-page h1 { font: 400 clamp(3.4rem, 11.5vw, 10.5rem)/.9 var(--serif); letter-spacing: -.02em; margin: .7rem 0 0; overflow-wrap: anywhere; text-shadow: 0 2px 40px rgba(5, 10, 28, .7); }
-.project-page .hook { font-size: clamp(1.1rem, 1.7vw, 1.45rem); line-height: 1.4; margin: 1.3rem 0 0; max-width: 34ch; text-shadow: 0 1px 18px rgba(5, 10, 28, .9); }
-.project-page .meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; }
+.project-page .meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; text-transform: uppercase; letter-spacing: .04em; }
+.project-page .meta .status { color: #9be8b0; }
+.project-page .meta .status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; vertical-align: .1em; }
 .project-page .meta .v { color: #f2a35f; }
+.project-page h1 { font: 400 clamp(3.4rem, min(9vw, 11vh), 8rem)/.9 var(--serif); letter-spacing: -.02em; margin: .6rem 0 0; overflow-wrap: anywhere; text-shadow: 0 2px 40px rgba(5, 10, 28, .7); }
+.project-page .hook { font: italic 400 clamp(1.15rem, 1.6vw, 1.45rem)/1.35 var(--serif); margin: .9rem 0 0; max-width: 30ch; text-shadow: 0 1px 18px rgba(5, 10, 28, .9); }
+.project-page .body { color: var(--cream-dim); font-size: .97rem; max-width: 46ch; margin: 1rem 0 0; }
+.project-page .facts { display: flex; gap: 2.2rem; margin: 1.6rem 0 0; }
+.project-page .facts b { display: block; font: 400 2.6rem/1 var(--serif); }
+.project-page .facts span { display: block; font: 400 .72rem/1.3 var(--mono); color: var(--cream-dim); margin-top: .35rem; max-width: 14ch; }
+.project-page .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.8rem; }
+.project-page .go { display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.35rem; border-radius: 999px; border: 1px solid var(--cream);
+  background: var(--cream); color: var(--night); font: 500 .92rem var(--sans); text-decoration: none; transition: background .35s, color .35s; }
+.project-page .go svg { width: 17px; height: 17px; }
+.project-page .go:is(:hover, :focus-visible) { background: transparent; color: var(--cream); }
+.project-page .more { background: none; border: 0; padding: .7rem .4rem; cursor: pointer; color: var(--cream-dim); font: 400 .8rem var(--mono);
+  text-decoration: underline; text-underline-offset: .3em; transition: color .3s; }
+.project-page .more:is(:hover, :focus-visible) { color: var(--cream); }
 
-/* ---------- the chapters: one grid for the whole page, heading on the left, content on the right ---------- */
-.project-page .chapter { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 0 3rem; align-items: start; padding: 5rem 0; border-top: 1px solid var(--cream-faint); }
-.project-page h2 { font: 400 clamp(1.8rem, 2.5vw, 2.3rem)/1.05 var(--serif); letter-spacing: normal; margin: 0; position: sticky; top: 5.5rem; }
-.project-page .chapter { --ind: 13.4rem; }
-.project-page .claim { font: 400 clamp(1.9rem, 3.3vw, 3rem)/1.12 var(--serif); letter-spacing: -.01em; margin: -.3rem 0 0; max-width: 30ch; text-wrap: balance; }
-.project-page .answer { font-size: 1.12rem; color: var(--cream-dim); margin: 1.6rem 0 0; max-width: 58ch; }
-.project-page .scene { position: relative; height: calc(332px * var(--z, 1) + 28px); border-radius: 14px; border: 1px solid var(--cream-faint); background: rgba(5, 10, 28, .5); padding: 14px; box-sizing: border-box; }
-.project-page .scene > * { height: 100%; zoom: var(--z, 1); } /* the scenes are drawn about 620 px wide: the page enlarges them to fill the column */
-.project-page .steps { list-style: none; padding: 0; margin: 1.6rem 0 0; counter-reset: s; }
-.project-page .steps li { display: grid; grid-template-columns: 2.4rem calc(var(--ind) - 4.4rem) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: 1.05rem 0; border-top: 1px solid var(--cream-faint); }
-.project-page .steps li:first-child { border-top: 0; }
-.project-page .steps li::before { counter-increment: s; content: "0" counter(s); font: 400 .72rem var(--mono); color: #f2a35f; }
-.project-page .steps b { font: 400 1.55rem/1.1 var(--serif); }
-.project-page .steps p { color: var(--cream-dim); margin: 0; }
-.project-page .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: -.6rem 0 0; }
-.project-page .facts b { display: block; font: 400 clamp(3rem, 6vw, 4.8rem)/1 var(--serif); letter-spacing: -.01em; }
-.project-page .facts span { display: block; color: var(--cream-dim); font-size: .95rem; margin-top: .5rem; max-width: 22ch; }
-.project-page .sheet { margin: 0; }
-.project-page .sheet > div { display: grid; grid-template-columns: calc(var(--ind) - 1rem) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: 1.3rem 0; border-top: 1px solid var(--cream-faint); }
-.project-page .sheet > div:first-child { border-top: 0; padding-top: 0; }
-.project-page .sheet dd { margin: 0; }
-.project-page .sheet ul { list-style: none; padding: 0; margin: 0; }
-.project-page .choices li + li { margin-top: .55rem; }
-.project-page .stack { display: flex; flex-wrap: wrap; gap: .5rem; }
-.project-page .stack li { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--cream-faint); border-radius: 999px; padding: .45rem .85rem; font-size: .88rem; }
-.project-page .install { display: flex; gap: .8rem; padding: .9rem 1.1rem; border-radius: 10px; background: rgba(5, 10, 28, .7); border: 1px solid var(--cream-faint);
+/* "How it works": a native dialog that slides in from the right, 8px from every edge (iOS toolbar band) */
+.project-page .how { position: fixed; inset: 8px 8px 8px auto; margin: 0; padding: 0; width: min(560px, 100vw - 16px); max-width: none; height: auto; max-height: calc(100svh - 16px);
+  border: 1px solid rgba(246, 239, 228, .18); border-radius: 16px; background: rgba(8, 14, 36, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: var(--cream); box-shadow: -30px 0 80px rgba(0, 0, 0, .5); overflow: hidden;
+  transform: translateX(calc(100% + 16px)); transition: transform .45s cubic-bezier(.2, .8, .2, 1), overlay .45s allow-discrete, display .45s allow-discrete; }
+.project-page .how[open] { transform: none; }
+@starting-style { .project-page .how[open] { transform: translateX(calc(100% + 16px)); } }
+.project-page .how::backdrop { background: rgba(5, 10, 28, .55); }
+.project-page .how-inner { height: 100%; max-height: calc(100svh - 18px); overflow: auto; overscroll-behavior: contain; padding: 5rem 2.4rem 2.4rem; box-sizing: border-box; }
+.project-page .how .x { position: absolute; top: 1.3rem; right: 1.4rem; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(246, 239, 228, .42);
+  background: none; color: var(--cream); font-size: 1rem; cursor: pointer; }
+.project-page .how .x:focus-visible { border-radius: 50%; }
+.project-page .how h2 { font: 400 2.6rem/1 var(--serif); margin: 0 0 1.4rem; }
+.project-page .how h2 em { font-style: italic; }
+.project-page .how h3 { font-weight: 400; text-transform: uppercase; letter-spacing: .06em; margin: 1.8rem 0 .7rem; }
+.project-page .how .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.project-page .how .steps li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); padding: .9rem 0; border-top: 1px solid var(--cream-faint); }
+.project-page .how .steps li::before { counter-increment: s; content: "0" counter(s); font: 400 .72rem var(--mono); color: #f2a35f; padding-top: .45rem; grid-row: span 2; }
+.project-page .how .steps b { font: 400 1.35rem/1.2 var(--serif); }
+.project-page .how .steps p { color: var(--cream-dim); font-size: .93rem; margin: .2rem 0 0; }
+.project-page .how .choices { margin: 0; padding-left: 1.1rem; font-size: .95rem; }
+.project-page .how .choices li + li { margin-top: .4rem; }
+.project-page .how .stack { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.project-page .how .stack li { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--cream-faint); border-radius: 999px; padding: .45rem .85rem; font-size: .88rem; }
+.project-page .how .stack em { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 2px; box-sizing: border-box; font: 400 .55rem var(--mono); font-style: normal; border: 1px solid var(--cream-faint); border-radius: 4px; }
+.project-page .how .install { display: flex; gap: .8rem; padding: .9rem 1.1rem; border-radius: 10px; background: rgba(5, 10, 28, .7); border: 1px solid var(--cream-faint);
   font: 400 .82rem/1.5 var(--mono); overflow-x: auto; white-space: nowrap; }
-.project-page .install span { color: #f2a35f; }
-.project-page .source { color: var(--cream); font: 400 .86rem var(--mono); text-decoration: underline; text-decoration-color: rgba(246, 239, 228, .35); text-underline-offset: .3em; overflow-wrap: anywhere; }
-.project-page .source:hover { text-decoration-color: #f2a35f; }
-/* the page ends on one thing: the next project */
-.project-page .next { display: grid; gap: .7rem; padding: 4.5rem 0 1rem; border-top: 1px solid var(--cream-faint); color: var(--cream); text-decoration: none; }
-.project-page .next b { font: 400 clamp(2.8rem, 8vw, 6.5rem)/.95 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; transition: color .35s; }
-.project-page .next b i { display: inline-block; font-style: normal; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
-.project-page .next > span:last-child { color: var(--cream-dim); max-width: 44ch; }
-.project-page .next:is(:hover, :focus-visible) b { color: #f2a35f; }
-.project-page .next:is(:hover, :focus-visible) b i { transform: translateX(.18em); }
+.project-page .how .install span { color: #f2a35f; }
+.project-page .how .source { color: var(--cream); font: 400 .86rem var(--mono); text-decoration: underline; text-decoration-color: rgba(246, 239, 228, .35); text-underline-offset: .3em; overflow-wrap: anywhere; }
+.project-page .how .source:hover { text-decoration-color: #f2a35f; }
 
 /* not found */
-.project-page.missing { display: grid; align-content: center; justify-items: start; gap: 1.2rem; min-height: 100svh; position: relative; z-index: 1; }
+.project-page.missing { display: grid; align-content: center; justify-items: start; gap: 1.2rem; height: auto; min-height: 100svh; overflow: visible; position: relative; z-index: 1; }
 .project-page.missing h1 { font-size: clamp(2.6rem, 8vw, 6rem); }
 .project-page.missing p { margin: 0; color: var(--cream-dim); max-width: 44ch; }
+
+
 
 /* ---------- new scenes (fOS, Escape Room) ---------- */
 .fx-scene { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: #0a122e; border: 1px solid #303e69; font: 400 12px/1.4 var(--sans); color: var(--cream); }
@@ -153,27 +154,22 @@
 @keyframes esc-key { 0%, 58% { border-color: #303e69; color: rgba(246, 239, 228, .35); } 64%, 88% { border: 1px solid #e2763a; color: #f2a35f; } 94%, 100% { border-color: #303e69; } }
 @media (prefers-reduced-motion: reduce) {
   .playing * { animation: none !important; }
-  .project-page .hero-copy .cue span, .project-page .hero-copy > * { animation: none; }
+  .project-page .card > * { animation: none; }
 }
 
-@media (max-width: 860px) {
-  /* one column: the text scrolls under the fixed back button, so a fade like the top bar's hides it */
-  .project-page::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(5.5rem + env(safe-area-inset-top)); z-index: 2; pointer-events: none;
-    background: linear-gradient(180deg, rgba(5, 10, 28, .97) 0%, rgba(5, 10, 28, .86) 55%, rgba(5, 10, 28, 0) 100%); }
-  .project-page .back-btn { z-index: 3; }
-  .project-page .chapter { grid-template-columns: minmax(0, 1fr); padding: 3.4rem 0; --ind: 3.4rem; }
-  .project-page h2 { position: static; margin-bottom: 1.7rem; }
-  .project-page .claim { margin-top: 0; }
-  .project-page .steps li { grid-template-columns: 2.4rem minmax(0, 1fr); }
-  .project-page .steps p { grid-column: 2; margin-top: .35rem; }
-  .project-page .facts { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
-  .project-page .facts div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: .9rem 0; border-top: 1px solid var(--cream-faint); }
-  .project-page .facts div:first-child { border-top: 0; padding-top: 0; }
-  .project-page .facts b { font-size: 2.7rem; }
-  .project-page .facts span { margin: 0; }
-  .project-page .sheet > div { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  .project-page .hero { padding-bottom: 3rem; }
-  .project-page .hero-copy { grid-template-columns: 1fr; }
-  .project-page .hero-copy .cue { grid-column: 1; grid-row: auto; margin-top: 2rem; padding-bottom: 0; }
+/* stacked: the galaxy on top (lib/galaxy.ts galaxyStage uses the same rule), the card under it */
+@media (max-width: 900px), (orientation: portrait) {
+  .project-page .stage { width: calc(100% - 2.5rem); align-items: flex-end; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .project-page .card { width: auto; padding-top: 0; }
+  .project-page h1 { font-size: clamp(3rem, 13vw, 5.4rem); }
+  .project-page .facts { gap: 1.4rem; margin-top: 1.1rem; }
+  .project-page .facts b { font-size: 2rem; }
+  .project-page .actions { margin-top: 1.2rem; }
 }
-.project-page .stack em { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 2px; box-sizing: border-box; font: 400 .55rem var(--mono); font-style: normal; border: 1px solid var(--cream-faint); border-radius: 4px; }
+@media (max-width: 900px) and (max-height: 920px), (orientation: portrait) and (max-height: 920px) {
+  .project-page .body { display: none; }
+}
+@media (max-width: 480px) {
+  .project-page :is(.back-btn, .next) { top: calc(1rem + env(safe-area-inset-top)); padding: .55rem .95rem; font-size: .82rem; }
+  .project-page .back-btn { left: 1rem; } .project-page .next { right: 1rem; }
+}
