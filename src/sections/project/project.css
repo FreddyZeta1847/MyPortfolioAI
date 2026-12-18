@@ -21,6 +21,7 @@
 .gal .moon { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   background: rgba(8, 14, 36, .78); border: 1px solid rgba(246, 239, 228, .32); box-shadow: 0 0 18px rgba(120, 150, 255, .18); transition: opacity .6s; }
 .gal .moon.far { z-index: 0; opacity: .55; }
+.gal.moonless .moon { display: none; } /* no room between the screen's top and the card */
 .gal .moon .name { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap;
   font: 400 .66rem var(--mono); letter-spacing: .02em; color: var(--cream-dim); text-shadow: 0 1px 8px rgba(5, 10, 28, .95); }
 .gal .moon .brand-initials { font: 400 .62rem var(--mono); font-style: normal; color: var(--cream); }

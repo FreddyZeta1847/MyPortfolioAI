@@ -297,6 +297,28 @@ test('with reduced motion the moons follow a resize and stay inside the screen',
   expect(far).toBeGreaterThan(110); // the orbit of the new size (about 143px), not the old one of the landscape phone (65px)
 });
 
+const textOverlap = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const text = Array.from(document.querySelectorAll('.card :is(.meta, h1, .hook, .facts, .actions)')).map((e) => e.getBoundingClientRect());
+  const moons = Array.from(document.querySelectorAll<HTMLElement>('#project-gal .moon')).filter((m) => m.offsetParent !== null)
+    .flatMap((m) => [m.getBoundingClientRect(), m.querySelector('.name')!.getBoundingClientRect()]);
+  return moons.some((m) => text.some((t) => hit(m, t)));
+});
+
+test('the moons never cross the card text, here and on a landscape phone', async ({ page }) => {
+  for (const size of [null, { width: 844, height: 390 }]) {
+    if (size) await page.setViewportSize(size);
+    for (const p of projects) {
+      await page.goto(`/projects/${p.slug}`);
+      await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+      for (let i = 0; i < 3; i++) {
+        expect(await textOverlap(page), `${p.slug} ${size ? '844x390' : 'own size'}`).toBe(false);
+        await page.waitForTimeout(400);
+      }
+    }
+  }
+});
+
 test('at 1024 wide the moons never pass under the card', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   for (const p of projects) {

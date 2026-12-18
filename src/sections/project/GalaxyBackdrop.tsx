@@ -4,18 +4,18 @@
  * The fixed backdrop of a project page: field stars and the project's own galaxy, painted once
  * on a canvas and placed where the flight from the field ends. The disc turns slowly (CSS), leans a
  * little towards the mouse, and the project's technologies orbit it as moons (one rAF loop; far
- * moons smaller and dimmer, never under the card). Reduced motion: everything still. On leaving,
- * the disc's angle goes to the flight home. A resize moves it at once and
+ * moons smaller and dimmer, never over the card; hidden when there is no room). Reduced motion
+ * (followed live): everything still. On leaving, the disc's angle and lean go to the flight home. A resize moves it at once and
  * repaints sharper if the bitmap has to grow. Fires `galaxy:ready` when painted.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { GALAXIES, STACKED_QUERY, bulgeSize, paintGalaxy, stageNow } from '../../lib/galaxy';
 import { BrandIcon } from '../../lib/BrandIcon';
-import { reduceMotion } from '../../lib/motion';
+import { useReducedMotion } from '../../lib/motion';
 import type { Project } from '../../types';
 import { bitmapSize, galaxyBox, starCount } from './backdrop';
-import { rememberSpin } from '../work/flight';
+import { rememberPage } from '../work/flight';
 import { MOON_EDGE, MOON_SPEED, moonPoint, orbitRadius } from './moons';
 import Stars from './Stars';
 
@@ -30,12 +30,17 @@ function place(box: HTMLElement): Stage {
   return st;
 }
 
-/** How wide the moons may orbit: inside the screen and, when the card sits beside the galaxy, right of it. */
+/** How wide the moons may orbit: inside the screen, right of the card beside the galaxy or above the card under it. */
 function radiusFor(st: Stage): number {
-  const card = matchMedia(STACKED_QUERY).matches ? null : document.querySelector('.project-page .card');
-  const left = card ? card.getBoundingClientRect().right + MOON_EDGE : MOON_EDGE;
-  return orbitRadius(st.size, st, document.documentElement.clientWidth, innerHeight, left);
+  const card = document.querySelector('.project-page .card')?.getBoundingClientRect();
+  const bounds = !card ? {} : matchMedia(STACKED_QUERY).matches
+    ? { bottom: card.top + scrollY - MOON_EDGE } // the galaxy is fixed: measure the card as it sits at the top of the page
+    : { left: card.right + MOON_EDGE };
+  return orbitRadius(st.size, st, document.documentElement.clientWidth, innerHeight, bounds);
 }
+
+/** Below this the moons would crowd the centre (a landscape phone): they are hidden. */
+const MIN_ORBIT = 40;
 
 /** Puts every moon at its place on the orbit at time t (seconds): spaced evenly, far ones behind the disc. */
 function drawMoons(moons: HTMLElement[], g: Gal, r: number, t: number): void {
@@ -55,16 +60,21 @@ function orbit(moons: HTMLElement[], g: Gal, radius: () => number): () => void {
   return () => cancelAnimationFrame(frame);
 }
 
-/** The disc leans up to 18px towards a mouse pointer (not a finger). */
+/** The disc leans up to 18px towards a mouse pointer (not a finger); the lean goes when it stops. */
 function followMouse(plane: HTMLElement): () => void {
-  if (reduceMotion()) return () => {};
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     plane.style.translate = `${((e.clientX / innerWidth - .5) * 36).toFixed(1)}px ${((e.clientY / innerHeight - .5) * 36).toFixed(1)}px`;
   };
   window.addEventListener('pointermove', onMove, { passive: true });
-  return () => window.removeEventListener('pointermove', onMove);
+  return () => { window.removeEventListener('pointermove', onMove); plane.style.translate = ''; };
 }
+
+/** The lean set by followMouse, in px. */
+const leanOf = (plane: HTMLElement): number[] => {
+  const [x = 0, y = 0] = plane.style.translate.split(' ').map((v) => parseFloat(v) || 0);
+  return [x, y];
+};
 
 /** How far the disc has turned (CSS gal-spin), in degrees; 0 with reduced motion. */
 const spinOf = (canvas: HTMLCanvasElement): number => (canvas.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0) * 360;
@@ -81,6 +91,13 @@ export default function Backdrop({ project }: { project: Project }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const g = GALAXIES.find((x) => x.slug === project.slug);
+  const still = useReducedMotion();
+
+  // a layout cleanup runs before React takes the page out: a detached canvas has lost its CSS spin
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current, plane = boxRef.current?.querySelector<HTMLElement>('.plane');
+    return () => { if (canvas && plane) rememberPage(spinOf(canvas), ...(leanOf(plane) as [number, number])); };
+  }, [g]);
 
   useEffect(() => {
     const box = boxRef.current, canvas = canvasRef.current;
@@ -89,25 +106,23 @@ export default function Backdrop({ project }: { project: Project }) {
     paint(canvas, g, painted);
     window.dispatchEvent(new Event('galaxy:ready'));
     const moons = Array.from(box.querySelectorAll<HTMLElement>('.moon'));
-    let r = radiusFor(st); // measured on resize only, never in the frame loop
-    const still = reduceMotion();
+    let r = 0;
+    const measure = () => { r = radiusFor(st); box.classList.toggle('moonless', r < MIN_ORBIT); }; // on resize only, never per frame
+    measure();
     const stopOrbit = still ? () => {} : orbit(moons, g, () => r);
     if (still) drawMoons(moons, g, r, 0);
-    const stopMouse = followMouse(box.querySelector<HTMLElement>('.plane')!);
+    const stopMouse = still ? () => {} : followMouse(box.querySelector<HTMLElement>('.plane')!);
     let timer = 0;
     const onResize = () => {
       st = place(box);
-      r = radiusFor(st);
+      measure();
       if (still) drawMoons(moons, g, r, 0);
       window.clearTimeout(timer);
       if (bitmapSize(st.size) > bitmapSize(painted)) timer = window.setTimeout(() => { painted = st.size; paint(canvas, g, painted); }, 200);
     };
     window.addEventListener('resize', onResize);
-    return () => {
-      rememberSpin(spinOf(canvas)); // the flight home starts from the angle the disc reached
-      window.removeEventListener('resize', onResize); window.clearTimeout(timer); stopOrbit(); stopMouse();
-    };
-  }, [g]);
+    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); stopOrbit(); stopMouse(); };
+  }, [g, still]);
 
   const style = g && {
     '--pa': `${g.pa}deg`, '--tilt': g.tilt, '--squash': (1 + g.tilt) / 2, '--bw': `${bulgeSize(g.shape)}%`,

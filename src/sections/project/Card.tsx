@@ -17,7 +17,7 @@ const GITHUB_ICON = (
   </svg>
 );
 
-export function Card({ project: p, onHow }: { project: Project; onHow?: () => void }) {
+export function Card({ project: p, onHow }: { project: Project; onHow: () => void }) {
   const version = useVersion(p);
   return (
     <section className="card" aria-labelledby="card-title">

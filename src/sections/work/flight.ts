@@ -5,7 +5,7 @@
  * navigate(), so the galaxy cannot fly inside it: a clone of the button travels in a fixed layer on
  * <body>, survives the page change and is removed once the page's own galaxy is painted
  * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, turning the disc once
- * on the way (spin), flyBack() returns, turning the disc back from the angle the page left it at.
+ * on the way (spin), flyBack() returns from the angle and lean the page left the disc at.
  */
 import { STACKED_QUERY, galaxyStage, stageNow } from '../../lib/galaxy';
 import { navigate } from '../../lib/router';
@@ -139,14 +139,14 @@ export function flyInto(button: HTMLElement, slug: string): void {
 
 }
 
-/** How far the project page's disc had turned when the visitor left it (deg, -180..180): the way home starts there. */
-let pageSpin = 0;
-export const rememberSpin = (deg: number): void => { pageSpin = ((((deg + 180) % 360) + 360) % 360) - 180; };
+/** How the project page left its disc: turned (deg, -180..180) and leaning (px). The way home starts there. */
+let leftAt = { spin: 0, x: 0, y: 0 };
+export const rememberPage = (deg: number, x: number, y: number): void => {
+  leftAt = { spin: ((((deg + 180) % 360) + 360) % 360) - 180, x, y };
+};
 
 /** Turns the overlay's disc from the page's angle back to rest while it flies. */
-function unspin(overlay: HTMLElement): void {
-  const from = pageSpin;
-  pageSpin = 0;
+function unspin(overlay: HTMLElement, from: number): void {
   if (!from) return;
   overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) =>
     layer.animate([{ transform: `rotate(${from}deg)` }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE }));
@@ -160,10 +160,13 @@ export function flyBack(slug: string): void {
   if (reduceMotion()) return focus();
   const rect = button.getBoundingClientRect();
   const overlay = makeOverlay(button, rect);
-  unspin(overlay);
+  const { spin: from, x, y } = leftAt;
+  leftAt = { spin: 0, x: 0, y: 0 };
+  unspin(overlay, from);
   liftPage(button);
   const { work, field } = sections();
-  const flight = overlay.animate([{ transform: toStage(rect) }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE });
+  const start = `translate(${x}px, ${y}px) ${toStage(rect)}`; // the page's lean towards the mouse, then the stage
+  const flight = overlay.animate([{ transform: start }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE });
   window.setTimeout(() => field.classList.remove('diving'), 380); // the others come back as we pull away
   const land = () => {
     button.style.visibility = '';

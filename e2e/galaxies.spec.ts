@@ -103,6 +103,34 @@ test.describe('galaxies', () => {
     }
   });
 
+  test('the flight home starts where the page left the disc: its angle and its lean', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the lean follows a mouse');
+    await enterSpace(page, 'work');
+    await open(page, 'gameclaude', false);
+    await expect(page).toHaveURL(/\/projects\/gameclaude$/);
+    await expect(page.locator('#project-gal canvas')).toHaveCount(1);
+    // a quarter turn of the 300 s spin, and the disc leaning towards the top-left corner
+    await page.evaluate(() => { document.querySelector('#project-gal canvas')!.getAnimations()[0].currentTime = 75_000; });
+    await page.mouse.move(0, 0);
+    await expect.poll(() => page.locator('#project-gal .plane').evaluate((el) => (el as HTMLElement).style.translate)).toBe('-18px -18px');
+    await page.evaluate(() => {
+      new MutationObserver((_, obs) => {
+        const layer = document.querySelector('.fly-layer');
+        if (!layer) return;
+        obs.disconnect();
+        const first = (el: Element | null) => String((el?.getAnimations()[0]?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.transform ?? '');
+        (window as unknown as { __fly: unknown }).__fly = { layer: first(layer), disc: first(layer.querySelector('.lw')) };
+      }).observe(document.body, { childList: true });
+    });
+    await page.goBack();
+    const fly = await expect.poll(() => page.evaluate(() => (window as unknown as { __fly?: { layer: string; disc: string } }).__fly ?? null)).not.toBeNull()
+      .then(() => page.evaluate(() => (window as unknown as { __fly: { layer: string; disc: string } }).__fly));
+    expect(fly.layer).toMatch(/^translate\(-18px, -18px\)/);
+    const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(fly.disc)?.[1]);
+    expect(deg).toBeGreaterThan(85);
+    expect(deg).toBeLessThan(95);
+  });
+
   test('back returns to the galaxy', async ({ page, isMobile }) => {
     await enterSpace(page, 'work');
     await open(page, 'gameclaude', isMobile);
