@@ -11,20 +11,21 @@ export const H = 640;
 export const SUN: [number, number] = [40, 320];
 export const CENTRE: [number, number] = [650, 290];
 
-const RIGHT = 120; // room right of the outermost planet, as in the 1180-wide drawing
+const RIGHT = 80; // room right of the outermost planet
+export const PUSH = 50; // every orbit starts this much further out, so the inner planet clears the sun's glow
 
 export interface Spot { x: number; y: number; orbit: number }
 export interface Layout { span: number; centre: [number, number]; spots: Spot[] }
 
 /**
- * The drawing `span` units wide (at least W): every orbit grows by the same factor so the outermost
- * planet keeps RIGHT units from the edge; each planet keeps its height and moves right along its
+ * The drawing `span` units wide (at least W): every orbit starts PUSH units further out and grows by
+ * the same factor so the outermost planet keeps RIGHT units from the edge; each planet keeps its height and moves right along its
  * own, larger circle. The stage centre stays 60 units right of the middle.
  */
 export function spread(span: number, groups: { orbit: number; angle: number }[]): Layout {
-  const grow = Math.max(1, (span - SUN[0] - RIGHT) / (W - SUN[0] - RIGHT));
+  const grow = Math.max(1, (span - SUN[0] - RIGHT - PUSH) / (W - SUN[0] - RIGHT - PUSH));
   const spots = groups.map(({ orbit, angle }) => {
-    const dy = Math.sin(angle * Math.PI / 180) * orbit, r = orbit * grow;
+    const dy = Math.sin(angle * Math.PI / 180) * orbit, r = orbit * grow + PUSH;
     return { x: SUN[0] + Math.sqrt(r * r - dy * dy), y: SUN[1] + dy, orbit: r };
   });
   return { span, centre: [span / 2 + CENTRE[0] - W / 2, CENTRE[1]], spots };

@@ -3,6 +3,9 @@
 ├── .github/
 │   └── workflows/
 │       └── azure-static-web-apps-salmon-smoke-012fe4403.yml
+├── build/
+│   ├── seo.test.ts
+│   └── seo.ts
 ├── docs/
 │   └── screenshots/
 │       ├── education.png

@@ -72,6 +72,13 @@ html.viewing .topbar { opacity: 0; pointer-events: none; }
   .galaxy .note::before { display: none; }
 }
 
+/* big monitors: the field leaves the column and runs edge to edge, shorter, so all ten galaxies fit one screen
+   (positions from galaxyStyle's --wl/--wt/--ww; the title stays in the column) */
+@media (min-width: 1600px) {
+  .field { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 1920 / 780; }
+  .galaxy { left: var(--wl) !important; top: var(--wt) !important; width: var(--ww) !important; }
+}
+
 @media (max-width: 760px) {
   /* galaxies: one column, alternating sides; the message opens under the name on tap */
   .field { aspect-ratio: auto; display: grid; gap: 6.5rem; padding: 1rem 0 5rem; }

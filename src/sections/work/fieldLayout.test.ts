@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GALAXIES, bulgeSize } from '../../lib/galaxy';
-import { FIELD, galaxySide, galaxyStyle } from './fieldLayout';
+import { FIELD, WIDE_H, WIDE_W, galaxySide, galaxyStyle, wideCentre } from './fieldLayout';
 
 const pct = (v: number) => (v * 100).toFixed(2) + '%';
 
@@ -41,6 +41,24 @@ describe('galaxyStyle', () => {
       expect(g.x + g.size / 2, g.slug).toBeLessThanOrEqual(FIELD);
       expect(g.y - g.size / 2, g.slug).toBeGreaterThanOrEqual(0);
       expect(g.y + g.size / 2, g.slug).toBeLessThanOrEqual(FIELD);
+    }
+  });
+
+  it('places each galaxy in the wide field by stretching its position, not its size', () => {
+    const g = GALAXIES[0];
+    const s = galaxyStyle(g) as Record<string, string>;
+    expect(s['--wl']).toBe(pct((g.x * WIDE_W / FIELD - g.size / 2) / WIDE_W));
+    expect(s['--wt']).toBe(pct((g.y * WIDE_H / FIELD - g.size / 2) / WIDE_H));
+    expect(s['--ww']).toBe(pct(g.size / WIDE_W));
+  });
+
+  it('keeps every galaxy inside the wide field', () => {
+    for (const g of GALAXIES) {
+      const { x, y } = wideCentre(g);
+      expect(x - g.size / 2, g.slug).toBeGreaterThanOrEqual(0);
+      expect(x + g.size / 2, g.slug).toBeLessThanOrEqual(WIDE_W);
+      expect(y - g.size / 2, g.slug).toBeGreaterThanOrEqual(-g.size * 0.2); // the square's empty top may stick out a little
+      expect(y + g.size / 2, g.slug).toBeLessThanOrEqual(WIDE_H);
     }
   });
 });

@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { skills } from '../../data/skills';
-import { moonSpot, spread } from './geometry';
+import { moonSpot, PUSH, spread } from './geometry';
 import { DRAW } from './planets';
 
 describe('skills data', () => {
@@ -15,7 +15,7 @@ describe('skills data', () => {
     skills.forEach((g, i) => { if (i) expect(g.orbit).toBeGreaterThan(skills[i - 1].orbit); });
   });
   it('has 7, 6, 6, 6, 6 tools, each with a name and a place, unique per group', () => {
-    expect(skills.map((g) => g.tools.length)).toEqual([7, 6, 6, 6, 6]);
+    expect(skills.map((g) => g.tools.length)).toEqual([7, 10, 9, 10, 9]);
     for (const g of skills) {
       expect(new Set(g.tools.map((t) => t.name)).size).toBe(g.tools.length);
       for (const t of g.tools) { expect(t.name).not.toBe(''); expect(t.where).not.toBe(''); }
@@ -35,12 +35,13 @@ describe('geometry', () => {
   });
   it('at the drawing\'s own width, puts each planet on its orbit at its angle', () => {
     const { spots, centre } = spread(1180, skills);
-    expect(spots[0].x).toBeCloseTo(40 + 250 * Math.cos(-Math.PI / 6), 2);
+    const r = 250 + PUSH, dy = 250 * Math.sin(-Math.PI / 6);
+    expect(spots[0].x).toBeCloseTo(40 + Math.sqrt(r * r - dy * dy), 2);
     expect(spots[0].y).toBeCloseTo(320 + 250 * Math.sin(-Math.PI / 6), 2);
-    expect(spots[0].orbit).toBe(250);
+    expect(spots[0].orbit).toBe(250 + PUSH);
     expect(centre).toEqual([650, 290]);
   });
-  it('on a wider screen, opens the orbits: same heights, on circles around the sun, the last planet 120 units from the right', () => {
+  it('on a wider screen, opens the orbits: same heights, on circles around the sun, the last planet about 80 units from the right', () => {
     const narrow = spread(1180, skills), wide = spread(1920, skills);
     wide.spots.forEach((s, i) => {
       expect(s.y).toBeCloseTo(narrow.spots[i].y, 6);
@@ -48,9 +49,14 @@ describe('geometry', () => {
       expect(Math.hypot(s.x - 40, s.y - 320)).toBeCloseTo(s.orbit, 6);
     });
     const last = wide.spots[4], half = skills[4].size / 2;
-    expect(1920 - (last.x + half)).toBeGreaterThan(100);
-    expect(1920 - (last.x + half)).toBeLessThan(140);
+    expect(1920 - (last.x + half)).toBeGreaterThan(60);
+    expect(1920 - (last.x + half)).toBeLessThan(110);
     expect(wide.centre).toEqual([1020, 290]);
+  });
+  it('on a laptop, the first planet clears the sun\'s glow and the last one still fits', () => {
+    const span = 1366, { spots } = spread(span, skills);
+    expect(spots[0].orbit - skills[0].size / 2).toBeGreaterThanOrEqual(285); // the glow reaches 280 units
+    expect(span - (spots[4].x + skills[4].size / 2)).toBeGreaterThan(60);
   });
 });
 
