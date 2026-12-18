@@ -6,8 +6,8 @@
  * moon stays inside the screen. Used by GalaxyBackdrop; no DOM here.
  */
 
-/** Half a moon plus a small margin: the closest a moon's centre may come to a screen edge. */
-export const MOON_EDGE = 28;
+/** Half the widest moon name ("Google Calendar") plus a margin: the closest a moon's centre may come to a screen edge. */
+export const MOON_EDGE = 52;
 
 /** How fast the moons go round, in radians per second. */
 export const MOON_SPEED = 0.06;

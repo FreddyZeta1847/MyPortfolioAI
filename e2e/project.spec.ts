@@ -4,7 +4,7 @@
  * Tests of the project pages (/projects/<slug>), each one card on one screen: every address opens
  * by URL, unknown names say so, the card fits the screen at every size, "Next" cycles through the
  * ten, the back button and Esc, the version fallback, the galaxy staying on stage after a resize,
- * reduced motion and the GitHub links.
+ * the technology moons, reduced motion and the GitHub links.
  */
 import { test, expect as baseExpect } from './fixtures';
 import { projects } from '../src/data/projects';
@@ -146,6 +146,43 @@ test('reduced motion', async ({ page }) => {
     expect(await loc.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   }
   expect(await page.locator('.card > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
+});
+
+const moonBoxes = (page: import('@playwright/test').Page) =>
+  page.locator('#project-gal .moon').evaluateAll((els) => els.map((e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }));
+
+test('every technology orbits as a moon, inside the screen', async ({ page }) => {
+  for (const p of projects) {
+    await page.goto(`/projects/${p.slug}`);
+    await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+    await page.waitForTimeout(300);
+    const vw = await page.evaluate(() => innerWidth), vh = await page.evaluate(() => innerHeight);
+    for (const m of await moonBoxes(page)) {
+      expect(m.x, p.slug).toBeGreaterThanOrEqual(0);
+      expect(m.x, p.slug).toBeLessThanOrEqual(vw);
+      expect(m.y, p.slug).toBeGreaterThanOrEqual(0);
+      expect(m.y, p.slug).toBeLessThanOrEqual(vh);
+    }
+  }
+});
+
+test('the moons go round, and stand still with reduced motion', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  const before = await moonBoxes(page);
+  await page.waitForTimeout(1200);
+  expect(await moonBoxes(page)).not.toEqual(before);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  const still = await moonBoxes(page);
+  await page.waitForTimeout(1000);
+  expect(await moonBoxes(page)).toEqual(still);
+  expect(await page.locator('#project-gal canvas').evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
 test('links go to the right repository', async ({ page }) => {

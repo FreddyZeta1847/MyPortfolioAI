@@ -9,7 +9,21 @@
 /* 8px short of the top and bottom edges: iOS Safari 26 would paint a solid band under its toolbar */
 #project-sky { position: fixed; inset: 8px 0; width: 100%; height: calc(100% - 16px); pointer-events: none; }
 .gal { position: fixed; pointer-events: none; }
-.gal canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(var(--pa)) scaleY(var(--tilt)); }
+/* the disc: turns once in 300 s inside its own tilted plane, and leans towards the mouse (translate, set in JS) */
+.gal .plane { position: absolute; inset: 0; z-index: 1; transition: translate 1.2s cubic-bezier(.2, .8, .2, 1); }
+.gal canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(var(--pa)) scaleY(var(--tilt));
+  animation: gal-spin 300s linear infinite; }
+@keyframes gal-spin {
+  from { transform: rotate(var(--pa)) scaleY(var(--tilt)) rotate(0deg); }
+  to { transform: rotate(var(--pa)) scaleY(var(--tilt)) rotate(360deg); }
+}
+/* the moons: the project's technologies; the far half of the orbit goes behind the disc */
+.gal .moon { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(8, 14, 36, .78); border: 1px solid rgba(246, 239, 228, .32); box-shadow: 0 0 18px rgba(120, 150, 255, .18); transition: opacity .6s; }
+.gal .moon.far { z-index: 0; opacity: .55; }
+.gal .moon .name { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap;
+  font: 400 .66rem var(--mono); letter-spacing: .02em; color: var(--cream-dim); text-shadow: 0 1px 8px rgba(5, 10, 28, .95); }
+.gal .moon .brand-initials { font: 400 .62rem var(--mono); font-style: normal; color: var(--cream); }
 .gal .bulge { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bw); border-radius: 50%;
   transform: translate(-50%, -50%) rotate(var(--pa)) scaleY(var(--squash));
   background: radial-gradient(circle closest-side, rgba(255, 250, 236, .95) 0%, rgba(255, 226, 170, .5) 24%, rgba(255, 190, 140, .14) 55%, transparent 100%); }
@@ -153,6 +167,7 @@
 @keyframes esc-key { 0%, 58% { border-color: #303e69; color: rgba(246, 239, 228, .35); } 64%, 88% { border: 1px solid #e2763a; color: #f2a35f; } 94%, 100% { border-color: #303e69; } }
 @media (prefers-reduced-motion: reduce) {
   .playing * { animation: none !important; }
+  .gal canvas { animation: none; }
   .project-page .card > * { animation: none; }
 }
 

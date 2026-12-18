@@ -36,7 +36,7 @@ function Page({ project }: { project: Project }) {
   const flown = (window.history.state as { fly?: boolean } | null)?.fly === true;
   return (
     <div className={'project-page' + (flown ? ' flown' : '')}>
-      <Backdrop slug={project.slug} />
+      <Backdrop project={project} />
       <button type="button" className="pill ghost back-btn" onClick={back}>← Back to the galaxies</button>
       <NextLink project={project} />
       {/* id="page": base.css's dawn rule hides every other main's sections at the hero */}
