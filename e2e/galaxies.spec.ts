@@ -156,3 +156,26 @@ test.describe('galaxies with reduced motion', () => {
     await expect(page.locator('.galaxy')).toHaveCount(10);
   });
 });
+
+test('on a big monitor the field runs edge to edge and all ten galaxies fit one screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'only the 1920px screen is wide enough');
+  await enterSpace(page, 'work');
+  const box = await page.locator('#field').boundingBox();
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  // 100vw counts the scrollbar, the page does not: up to its width of slack on either side
+  expect(box!.x).toBeLessThanOrEqual(0);
+  expect(box!.x + box!.width).toBeGreaterThanOrEqual(width - 20);
+  const rects = await page.locator('.galaxy').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(rects).toHaveLength(10);
+  const top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom));
+  expect(bottom - top).toBeLessThan(1080);
+  for (const r of rects) { expect(r.left).toBeGreaterThanOrEqual(0); expect(r.right).toBeLessThanOrEqual(width); }
+});
+
+test('a laptop keeps the field in the column', async ({ page }, info) => {
+  test.skip(info.project.name !== 'laptop', 'the column layout is what laptops get');
+  await enterSpace(page, 'work');
+  const box = await page.locator('#field').boundingBox();
+  expect(box!.x).toBeGreaterThan(0);
+  expect(Math.round(box!.width)).toBe(Math.round(box!.height));
+});

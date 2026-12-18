@@ -1,7 +1,7 @@
 /**
  * NotFound.tsx
  *
- * Page shown at /projects/<unknown>: the same night sky, a clear message and a way home.
+ * Page shown at /projects/<unknown>: the same night sky, a clear message and a way home, marked noindex.
  */
 import { useEffect } from 'react';
 import { setMode } from '../../lib/mode';
@@ -13,7 +13,10 @@ export default function NotFound() {
     const before = document.title;
     document.title = 'Project not found — Federico Santini';
     setMode('space'); // the page scrolls: the hero's overflow lock must go
-    return () => { document.title = before; };
+    // the host answers 200 for any path: this keeps search engines from indexing a page that does not exist
+    const noindex = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
+    document.head.append(noindex);
+    return () => { document.title = before; noindex.remove(); };
   }, []);
   return (
     <div className="project-page missing wrap">

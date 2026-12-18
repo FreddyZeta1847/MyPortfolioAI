@@ -8,7 +8,7 @@
 import { test, expect, enterSpace } from './fixtures';
 import type { Page } from '@playwright/test';
 
-const COUNTS = [7, 6, 6, 6, 6];
+const COUNTS = [7, 10, 9, 10, 9];
 
 async function openSkills(page: Page) {
   await enterSpace(page, 'skills');

@@ -9,20 +9,23 @@ import { test, expect, enterSpace } from './fixtures';
 
 test('home loads on the hero', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Federico Santini');
+  await expect(page).toHaveTitle(/^Federico Santini/);
   await expect(page.locator('html')).toHaveClass(/at-hero/);
   for (const id of ['top', 'work', 'skills', 'experience', 'education', 'contact']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
 });
 
-test('link previews get the social image by its full address, and every route keeps its own URL', async ({ page, request }) => {
+test('search engines and link previews get full addresses and the home page\'s own URL', async ({ page, request }) => {
   await page.goto('/');
   const image = 'https://federicosantini.dev/og.png';
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', image);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image);
-  // one HTML serves every route: a fixed og:url or canonical would send shared project links home
-  await expect(page.locator('meta[property="og:url"], link[rel="canonical"]')).toHaveCount(0);
+  // project pages get their own copy of the head at build time (build/seo.ts, unit-tested there)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://federicosantini.dev/');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://federicosantini.dev/');
+  const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(person).toMatchObject({ '@type': 'Person', name: 'Federico Santini' });
   expect((await request.get('/og.png')).headers()['content-type']).toBe('image/png');
 });
 

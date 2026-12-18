@@ -14,14 +14,17 @@
     <meta property="og:title" content="Federico Santini" />
     <meta property="og:description" content="AI agents, cloud on Azure and tools for developers. Ten projects to explore." />
     <meta property="og:type" content="website" />
-    <!-- absolute: link previews (LinkedIn, X, Slack) do not resolve relative URLs. No og:url or
-         canonical: this one HTML serves every route, and either would turn a shared project link
-         into the home page. -->
+    <!-- absolute: link previews (LinkedIn, X, Slack) and search engines do not resolve relative URLs.
+         Project pages get their own copy of this file at build time (build/seo.ts), with their own
+         title, description, og:url, canonical and structured data. -->
+    <meta property="og:url" content="https://federicosantini.dev/" />
+    <link rel="canonical" href="https://federicosantini.dev/" />
     <meta property="og:image" content="https://federicosantini.dev/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://federicosantini.dev/og.png" />
 
-    <title>Federico Santini</title>
+    <title>Federico Santini — Software engineer, AI agents and cloud on Azure</title>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Federico Santini","url":"https://federicosantini.dev/","jobTitle":"Software engineer","description":"Software engineer in Milan: AI agents, cloud on Azure and tools for developers.","alumniOf":{"@type":"CollegeOrUniversity","name":"Politecnico di Milano"},"address":{"@type":"PostalAddress","addressLocality":"Milan","addressCountry":"IT"},"knowsAbout":["AI agents","Claude Code","Azure","React","TypeScript","Python"],"sameAs":["https://github.com/FreddyZeta1847","https://www.linkedin.com/in/federico-santini"]}</script>
 
     <!-- The dawn intro: on the first visit of the session to the home page the night turns into the
          hero's dawn before the hero's words come in (html.loading); every home page load lets the
