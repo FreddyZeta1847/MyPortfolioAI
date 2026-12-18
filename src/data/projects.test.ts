@@ -2,7 +2,7 @@
  * projects.test.ts
  *
  * The ten projects: field order, unique slugs (they are public URLs), the two new ones present,
- * and every project complete enough for its four-chapter page.
+ * and every project complete enough for its card and its "How it works" panel.
  */
 import { describe, expect, it } from 'vitest';
 import { projects } from './projects';

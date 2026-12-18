@@ -38,7 +38,7 @@ export function NextLink({ project: p }: { project: Project }) {
   const next = projects[(projects.findIndex((x) => x.slug === p.slug) + 1) % projects.length];
   return (
     <a className="pill ghost next" href={`/projects/${next.slug}`} onClick={(e) => followLink(e, `/projects/${next.slug}`)}>
-      Next: {next.title} <span aria-hidden="true">→</span>
+      <span className="t">Next: {next.title}</span><span aria-hidden="true">→</span>
     </a>
   );
 }

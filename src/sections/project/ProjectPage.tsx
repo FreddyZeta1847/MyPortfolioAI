@@ -22,7 +22,7 @@ function usePageBehaviour(project: Project, back: () => void) {
   useEffect(() => {
     const before = document.title;
     document.title = `${project.title} — Federico Santini`;
-    setMode('space'); // the page scrolls: the hero's overflow lock must go
+    setMode('space'); // the hero's overflow lock must go: a short window scrolls the card
     window.scrollTo({ top: 0, behavior: 'instant' }); // html has smooth scrolling: jump, don't glide
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -41,7 +41,7 @@ function Page({ project }: { project: Project }) {
   return (
     <div className={'project-page' + (flown ? ' flown' : '')}>
       <Backdrop project={project} />
-      <button type="button" className="pill ghost back-btn" onClick={back}>← Back to the galaxies</button>
+      <button type="button" className="pill ghost back-btn" onClick={back}><span>← Back<span className="long"> to the galaxies</span></span></button>
       <NextLink project={project} />
       {/* id="page": base.css's dawn rule hides every other main's sections at the hero */}
       <main className="stage" id="page"><Card project={project} onHow={() => howRef.current?.showModal()} /></main>

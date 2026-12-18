@@ -32,6 +32,9 @@ describe('orbitRadius', () => {
   it('is 40% of the galaxy box when there is room', () => {
     expect(orbitRadius(500, { x: 1000, y: 500 }, 2000, 1000)).toBe(200);
   });
+  it('keeps the moons right of the card when the card sits beside the galaxy', () => {
+    expect(orbitRadius(500, { x: 1000, y: 500 }, 2000, 1000, 900)).toBe(100);
+  });
   it('keeps every moon of every galaxy inside the screen', () => {
     for (const [vw, vh] of [[390, 844], [1366, 768], [820, 1180], [1920, 1080]]) {
       const st = galaxyStage(vw, vh), r = orbitRadius(st.size, st, vw, vh);

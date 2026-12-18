@@ -19,7 +19,10 @@ export function moonPoint(angle: number, r: number, tilt: number, paDeg: number)
   return { x: x * Math.cos(pa) - y * Math.sin(pa), y: x * Math.sin(pa) + y * Math.cos(pa), near: Math.sin(angle) > 0 };
 }
 
-/** 40% of the galaxy box, but never so wide that a moon leaves the screen (the orbit fits in a circle of this radius). */
-export function orbitRadius(side: number, stage: { x: number; y: number }, vw: number, vh: number): number {
-  return Math.max(0, Math.min(side * .4, stage.x - MOON_EDGE, vw - stage.x - MOON_EDGE, stage.y - MOON_EDGE, vh - stage.y - MOON_EDGE));
+/**
+ * 40% of the galaxy box, but never so wide that a moon leaves the screen (the orbit fits in a circle
+ * of this radius) or comes left of `left` (the card's edge, when the card sits beside the galaxy).
+ */
+export function orbitRadius(side: number, stage: { x: number; y: number }, vw: number, vh: number, left = MOON_EDGE): number {
+  return Math.max(0, Math.min(side * .4, stage.x - left, vw - stage.x - MOON_EDGE, stage.y - MOON_EDGE, vh - stage.y - MOON_EDGE));
 }

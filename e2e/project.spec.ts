@@ -145,6 +145,25 @@ test('from the keyboard the focus goes into the panel and back to the button', a
   expect(await page.locator('.card .more').evaluate((b) => b === document.activeElement)).toBe(true);
 });
 
+test('a drag that starts inside the panel and ends outside keeps it open', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await how(page).locator('h2').boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(3, 3, { steps: 5 });
+  await page.mouse.up();
+  await expect(how(page)).toBeVisible();
+});
+
+test('with reduced motion the panel opens without sliding', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  expect(await how(page).evaluate((d) => getComputedStyle(d).transitionDuration.split(',').every((t) => parseFloat(t) === 0))).toBe(true);
+});
+
 test('the panel scrolls on its own: the page under it never moves', async ({ page }) => {
   await page.goto('/projects/fos');
   await page.locator('.card .more').click();
@@ -194,17 +213,39 @@ test('resize keeps the galaxy on stage', async ({ page }) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, top: r.top, width: r.width };
   });
-  const check = async (vw: number, vh: number) => {
+  const check = async (w: number, h: number) => {
+    await page.setViewportSize({ width: w, height: h });
+    // the flight from the field measures the page without its scrollbar gutter: the page must too
+    const [vw, vh] = await page.evaluate(() => [document.documentElement.clientWidth, innerHeight]);
     const st = galaxyStage(vw, vh);
     await expect.poll(async () => Math.abs((await box()).width - st.size)).toBeLessThanOrEqual(1);
     const b = await box();
     expect(Math.abs(b.left - (st.x - st.size / 2))).toBeLessThanOrEqual(1);
   };
   await check(1440, 900);
-  await page.setViewportSize({ width: 900, height: 700 });
   await check(900, 700);
   await expect(page.locator('#project-gal canvas')).toHaveCount(1);
   await expect(page.locator('#project-sky')).toHaveCount(1);
+});
+
+test('a square window stacks the galaxy above the card, like the styles do', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  await page.goto('/projects/fos');
+  const gal = await page.locator('#project-gal').boundingBox();
+  const card = await page.locator('.card').boundingBox();
+  expect(Math.abs(gal!.x + gal!.width / 2 - 500)).toBeLessThanOrEqual(20); // centred, not on the right
+  expect(card!.y).toBeGreaterThan(gal!.y + gal!.height / 2); // the card sits under the galaxy, not beside it
+});
+
+test('on a short window the card scrolls into reach', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 450 });
+  for (const slug of ['fos', 'jarvis']) {
+    await page.goto(`/projects/${slug}`);
+    const h1 = await page.locator('.card h1').boundingBox();
+    expect(h1!.y, slug).toBeGreaterThanOrEqual(0);
+    await page.locator('.card .go').scrollIntoViewIfNeeded();
+    await expect(page.locator('.card .go')).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('reduced motion', async ({ page }) => {
@@ -238,6 +279,52 @@ test('every technology orbits as a moon, inside the screen', async ({ page }) =>
   }
 });
 
+test('with reduced motion the moons follow a resize and stay inside the screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  for (const m of await moonBoxes(page)) {
+    expect(m.x).toBeGreaterThanOrEqual(0);
+    expect(m.x).toBeLessThanOrEqual(390);
+    expect(m.y).toBeGreaterThanOrEqual(0);
+    expect(m.y).toBeLessThanOrEqual(844);
+  }
+  const gal = (await page.locator('#project-gal').boundingBox())!;
+  const far = Math.max(...(await moonBoxes(page)).map((m) => Math.hypot(m.x - gal.x - gal.width / 2, m.y - gal.y - gal.height / 2)));
+  expect(far).toBeGreaterThan(110); // the orbit of the new size (about 143px), not the old one of the landscape phone (65px)
+});
+
+test('at 1024 wide the moons never pass under the card', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const p of projects) {
+    await page.goto(`/projects/${p.slug}`);
+    await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+    const card = (await page.locator('.card').boundingBox())!;
+    for (let i = 0; i < 3; i++) {
+      const lefts = await page.locator('#project-gal .moon').evaluateAll((els) => els.map((e) => Math.min(
+        e.getBoundingClientRect().left, e.querySelector('.name')!.getBoundingClientRect().left)));
+      for (const l of lefts) expect(l, p.slug).toBeGreaterThan(card.x + card.width);
+      await page.waitForTimeout(300);
+    }
+  }
+});
+
+test('the galaxy leans towards a mouse pointer, never past 18px', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse only');
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .plane')).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => page.locator('#project-gal .plane').evaluate((el) => (el as HTMLElement).style.translate)).toBe('-18px -18px');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  await page.mouse.move(0, 0);
+  await page.mouse.move(5, 5);
+  expect(await page.locator('#project-gal .plane').evaluate((el) => (el as HTMLElement).style.translate)).toBe('');
+});
+
 test('the moons go round, and stand still with reduced motion', async ({ page }) => {
   await page.goto('/projects/fos');
   await expect(page.locator('#project-gal .moon')).toHaveCount(6);
@@ -260,6 +347,15 @@ test('links go to the right repository', async ({ page }) => {
     const link = page.locator('.card .go');
     await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
     await expect(link, p.slug).toHaveAttribute('target', '_blank');
+  }
+});
+
+test('the back and next buttons never overlap each other', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    const back = (await page.locator('.back-btn').boundingBox())!;
+    const next = (await page.locator('.next').boundingBox())!;
+    expect(back.x + back.width + 8, slug).toBeLessThanOrEqual(next.x);
   }
 });
 

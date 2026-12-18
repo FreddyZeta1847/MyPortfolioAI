@@ -5,9 +5,9 @@
  * navigate(), so the galaxy cannot fly inside it: a clone of the button travels in a fixed layer on
  * <body>, survives the page change and is removed once the page's own galaxy is painted
  * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, turning the disc once
- * on the way (spin), flyBack() returns.
+ * on the way (spin), flyBack() returns, turning the disc back from the angle the page left it at.
  */
-import { galaxyStage } from '../../lib/galaxy';
+import { STACKED_QUERY, galaxyStage, stageNow } from '../../lib/galaxy';
 import { navigate } from '../../lib/router';
 import { reduceMotion } from '../../lib/motion';
 
@@ -22,13 +22,13 @@ type Box = { left: number; top: number; width: number; height: number };
 const root = () => document.documentElement;
 
 /** The move that takes a galaxy from its place in the field to where the project page draws it. */
-export function stageTransform(rect: Box, vw: number, vh: number): string {
-  const st = galaxyStage(vw, vh);
+export function stageTransform(rect: Box, vw: number, vh: number, stacked?: boolean): string {
+  const st = galaxyStage(vw, vh, stacked);
   return `translate(${st.x - (rect.left + rect.width / 2)}px, ${st.y - (rect.top + rect.height / 2)}px) scale(${st.size / rect.width})`;
 }
 
 // the page's frame is as wide as the window without its scrollbar
-const toStage = (rect: Box) => stageTransform(rect, root().clientWidth, innerHeight);
+const toStage = (rect: Box) => stageTransform(rect, root().clientWidth, innerHeight, matchMedia(STACKED_QUERY).matches);
 
 /** Ends the flight that is waiting for "galaxy:ready", if any. */
 let endFlight: (() => void) | null = null;
@@ -77,7 +77,7 @@ function liftPage(button: HTMLElement): void {
 
 /** Puts the overlay at the page's stage directly (no transform), so it follows a resized window. */
 function placeAtStage(overlay: HTMLElement): void {
-  const st = galaxyStage(root().clientWidth, innerHeight);
+  const st = stageNow();
   overlay.getAnimations().forEach((a) => a.cancel());
   Object.assign(overlay.style, {
     transform: 'none', left: st.x - st.size / 2 + 'px', top: st.y - st.size / 2 + 'px', width: st.size + 'px', height: st.size + 'px',
@@ -139,6 +139,19 @@ export function flyInto(button: HTMLElement, slug: string): void {
 
 }
 
+/** How far the project page's disc had turned when the visitor left it (deg, -180..180): the way home starts there. */
+let pageSpin = 0;
+export const rememberSpin = (deg: number): void => { pageSpin = ((((deg + 180) % 360) + 360) % 360) - 180; };
+
+/** Turns the overlay's disc from the page's angle back to rest while it flies. */
+function unspin(overlay: HTMLElement): void {
+  const from = pageSpin;
+  pageSpin = 0;
+  if (!from) return;
+  overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) =>
+    layer.animate([{ transform: `rotate(${from}deg)` }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE }));
+}
+
 /** Coming back: the galaxy flies from the stage to its place in the field. */
 export function flyBack(slug: string): void {
   const button = document.querySelector<HTMLElement>(`.galaxy[data-slug="${slug}"]`);
@@ -147,6 +160,7 @@ export function flyBack(slug: string): void {
   if (reduceMotion()) return focus();
   const rect = button.getBoundingClientRect();
   const overlay = makeOverlay(button, rect);
+  unspin(overlay);
   liftPage(button);
   const { work, field } = sections();
   const flight = overlay.animate([{ transform: toStage(rect) }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE });

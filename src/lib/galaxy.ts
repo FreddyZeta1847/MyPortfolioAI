@@ -173,18 +173,26 @@ export function paintGalaxy(layers: CanvasRenderingContext2D[], g: Galaxy, { sta
 }
 
 
+/** The project page's stacked layout (phone, portrait tablet): the same query as project.css. */
+export const STACKED_QUERY = '(max-width: 900px), (orientation: portrait)';
+
 /**
  * Where a galaxy sits on a project page: its centre and the side of its box. Right of the card on
- * wide screens; above it when stacked (phone, portrait tablet: the same rule as project.css).
+ * wide screens; above it when stacked. Without `stacked`, the rule of STACKED_QUERY on these sizes
+ * (in a browser pass matchMedia's answer: the query sees the scrollbar, vw does not).
  */
-export function galaxyStage(vw: number, vh: number): { x: number; y: number; size: number } {
-  if (vw <= 900 || vh > vw) {
+export function galaxyStage(vw: number, vh: number, stacked = vw <= 900 || vh >= vw): { x: number; y: number; size: number } {
+  if (stacked) {
     const size = Math.min(vw * 1.18, vh * .62);
     return { x: vw * .5, y: vh * .3, size };
   }
   const size = Math.min(vh * .96, vw * .62);
   return { x: vw * .99 - size / 2, y: vh * .5, size };
 }
+
+/** The stage in this window, as both the flight and the page draw it: no scrollbar gutter, the styles' stacked rule. */
+export const stageNow = () =>
+  galaxyStage(document.documentElement.clientWidth, innerHeight, matchMedia(STACKED_QUERY).matches);
 
 /** Size of the bright centre, in % of the galaxy box. */
 export const bulgeSize = (shape: GalaxyShape): number => SHAPES[shape].bulge;

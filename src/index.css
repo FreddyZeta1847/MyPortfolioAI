@@ -5,5 +5,3 @@
  * (styles/base.css) after this file, so the mockup's rules win over Tailwind's reset.
  */
 @tailwind base;
-@tailwind components;
-@tailwind utilities;
