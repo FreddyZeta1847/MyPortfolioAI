@@ -90,7 +90,8 @@
 .project-page .how .steps li::before { counter-increment: s; content: "0" counter(s); font: 400 .72rem var(--mono); color: #f2a35f; padding-top: .45rem; grid-row: span 2; }
 .project-page .how .steps b { font: 400 1.35rem/1.2 var(--serif); }
 .project-page .how .steps p { color: var(--cream-dim); font-size: .93rem; margin: .2rem 0 0; }
-.project-page .how .choices { margin: 0; padding-left: 1.1rem; font-size: .95rem; }
+.project-page .how .choices { margin: 0; padding-left: 1.1rem; font-size: .95rem; list-style: disc; } /* Tailwind's reset drops the bullets */
+.project-page .how .choices li::marker { color: #f2a35f; }
 .project-page .how .choices li + li { margin-top: .4rem; }
 .project-page .how .stack { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .project-page .how .stack li { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid var(--cream-faint); border-radius: 999px; padding: .45rem .85rem; font-size: .88rem; }
@@ -179,6 +180,8 @@
   .project-page .facts { gap: 1.4rem; margin-top: 1.1rem; }
   .project-page .facts b { font-size: 2rem; }
   .project-page .actions { margin-top: 1.2rem; }
+  .project-page .how { inset: 8px; width: auto; }
+  .project-page .how-inner { padding: 4.5rem 1.4rem 2rem; }
 }
 @media (max-width: 900px) and (max-height: 920px), (orientation: portrait) and (max-height: 920px) {
   .project-page .body { display: none; }

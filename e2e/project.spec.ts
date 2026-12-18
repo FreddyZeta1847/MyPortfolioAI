@@ -3,7 +3,7 @@
  *
  * Tests of the project pages (/projects/<slug>), each one card on one screen: every address opens
  * by URL, unknown names say so, the card fits the screen at every size, "Next" cycles through the
- * ten, the back button and Esc, the version fallback, the galaxy staying on stage after a resize,
+ * ten, the back button and Esc, the "How it works" panel, the version fallback, the galaxy staying on stage after a resize,
  * the technology moons, reduced motion and the GitHub links.
  */
 import { test, expect as baseExpect } from './fixtures';
@@ -101,6 +101,75 @@ test('Esc goes back', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveClass(/in-space/);
+});
+
+const how = (page: import('@playwright/test').Page) => page.locator('dialog.how');
+
+test('"How it works" opens the panel; Esc closes only the panel, a second Esc goes back', async ({ page }) => {
+  const p = projects.find((x) => x.slug === 'fos')!;
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await expect(how(page).locator('h2')).toHaveText('How it works');
+  await expect(how(page).locator('.steps li')).toHaveCount(p.steps.length);
+  await expect(how(page).locator('.stack li')).toHaveCount(p.technologies.length);
+  await expect(how(page).locator('.source')).toHaveAttribute('href', p.githubUrl);
+  await page.keyboard.press('Escape');
+  await expect(how(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/fos$/);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('the panel closes with the X and with a click outside it', async ({ page }) => {
+  await page.goto('/projects/jarvis');
+  await page.locator('.card .more').click();
+  await how(page).locator('.x').click();
+  await expect(how(page)).toBeHidden();
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await page.waitForTimeout(500); // let it slide in
+  await page.mouse.click(3, 3); // the backdrop: the panel keeps 8px from every edge
+  await expect(how(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/jarvis$/);
+});
+
+test('from the keyboard the focus goes into the panel and back to the button', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.locator('.card .more').focus();
+  await page.keyboard.press('Enter');
+  await expect(how(page)).toBeVisible();
+  expect(await how(page).evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(how(page)).toBeHidden();
+  expect(await page.locator('.card .more').evaluate((b) => b === document.activeElement)).toBe(true);
+});
+
+test('the panel scrolls on its own: the page under it never moves', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await how(page).locator('.how-inner').hover();
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  const box = await how(page).boundingBox();
+  const vh = await page.evaluate(() => innerHeight);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(vh);
+});
+
+test('three-letter initials fit inside their small box in the stack', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.locator('.card .more').click();
+  const stack = how(page).locator('.stack');
+  await expect(stack).toBeVisible();
+  const fits = await stack.evaluate((el) => {
+    const em = document.createElement('em');
+    em.textContent = 'SQL'; // a tool with no logo and a three-letter name
+    el.appendChild(em);
+    return em.scrollWidth <= em.clientWidth && em.clientWidth > 16;
+  });
+  expect(fits).toBe(true);
 });
 
 test('version fallback', async ({ page }) => {

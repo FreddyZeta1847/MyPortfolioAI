@@ -2,15 +2,17 @@
  * ProjectPage.tsx
  *
  * One project's page at /projects/<slug>, on one screen: the galaxy backdrop, the card and the
- * "Next" pill. Fixed back button (also Esc). An unknown slug shows the not-found page. Keyed by
- * slug, so "Next" repaints everything from scratch.
+ * "Next" pill, and the "How it works" panel the card opens. Fixed back button (also Esc, unless the
+ * panel is open: then Esc only closes the panel). An unknown slug shows the not-found page. Keyed
+ * by slug, so "Next" repaints everything from scratch.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { projects } from '../../data/projects';
 import { setMode } from '../../lib/mode';
 import type { Project } from '../../types';
 import Backdrop from './GalaxyBackdrop';
 import { Card, NextLink } from './Card';
+import { HowDialog } from './HowDialog';
 import NotFound from './NotFound';
 import { useBack } from './useBack';
 import './project.css';
@@ -23,7 +25,8 @@ function usePageBehaviour(project: Project, back: () => void) {
     setMode('space'); // the page scrolls: the hero's overflow lock must go
     window.scrollTo({ top: 0, behavior: 'instant' }); // html has smooth scrolling: jump, don't glide
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) back();
+      if (e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (!document.querySelector('dialog[open]')) back(); // an open panel takes this Esc for itself
     };
     window.addEventListener('keydown', onKey);
     return () => { document.title = before; window.removeEventListener('keydown', onKey); };
@@ -32,6 +35,7 @@ function usePageBehaviour(project: Project, back: () => void) {
 
 function Page({ project }: { project: Project }) {
   const back = useBack();
+  const howRef = useRef<HTMLDialogElement>(null);
   usePageBehaviour(project, back);
   const flown = (window.history.state as { fly?: boolean } | null)?.fly === true;
   return (
@@ -40,7 +44,8 @@ function Page({ project }: { project: Project }) {
       <button type="button" className="pill ghost back-btn" onClick={back}>← Back to the galaxies</button>
       <NextLink project={project} />
       {/* id="page": base.css's dawn rule hides every other main's sections at the hero */}
-      <main className="stage" id="page"><Card project={project} /></main>
+      <main className="stage" id="page"><Card project={project} onHow={() => howRef.current?.showModal()} /></main>
+      <HowDialog project={project} dialogRef={howRef} />
     </div>
   );
 }
