@@ -2,13 +2,13 @@
  * GalaxyBackdrop.tsx
  *
  * The fixed backdrop of a project page: field stars and the project's own galaxy, painted once
- * on a canvas and placed where the flight from the field ends. Scrolling dims it (--p); a resize
- * moves it at once and repaints sharper if the bitmap has to grow. Fires `galaxy:ready` when painted.
+ * on a canvas and placed where the flight from the field ends. A resize moves it at once and
+ * repaints sharper if the bitmap has to grow. Fires `galaxy:ready` when painted.
  */
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { GALAXIES, bulgeSize, galaxyStage, paintGalaxy } from '../../lib/galaxy';
-import { bitmapSize, galaxyBox, scrollProgress, starCount } from './backdrop';
+import { bitmapSize, galaxyBox, starCount } from './backdrop';
 import Stars from './Stars';
 
 type Gal = (typeof GALAXIES)[number];
@@ -25,17 +25,6 @@ function paint(canvas: HTMLCanvasElement, g: Gal, side: number): void {
   canvas.width = canvas.height = bitmapSize(side);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   paintGalaxy([ctx, ctx, ctx], g, { stars: starCount(side) / (360 + g.size * g.size * .028), dot: 360 / side });
-}
-
-function followScroll(box: HTMLElement): () => void {
-  let waiting = false;
-  const onScroll = () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => { waiting = false; box.style.setProperty('--p', String(scrollProgress(scrollY, innerHeight))); });
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  return () => window.removeEventListener('scroll', onScroll);
 }
 
 export default function Backdrop({ slug }: { slug: string }) {
@@ -56,8 +45,7 @@ export default function Backdrop({ slug }: { slug: string }) {
       if (bitmapSize(side) > bitmapSize(painted)) timer = window.setTimeout(() => { painted = side; paint(canvas, g, side); }, 200);
     };
     window.addEventListener('resize', onResize);
-    const stopScroll = followScroll(box);
-    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); stopScroll(); };
+    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); };
   }, [g]);
 
   const style = g && {

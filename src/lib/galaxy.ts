@@ -173,11 +173,17 @@ export function paintGalaxy(layers: CanvasRenderingContext2D[], g: Galaxy, { sta
 }
 
 
-/** Where a galaxy sits as the background of a project page: its centre and the side of its box. */
+/**
+ * Where a galaxy sits on a project page: its centre and the side of its box. Right of the card on
+ * wide screens; above it when stacked (phone, portrait tablet: the same rule as project.css).
+ */
 export function galaxyStage(vw: number, vh: number): { x: number; y: number; size: number } {
-  return vw <= 760
-    ? { x: vw * .5, y: vh * .34, size: vw * 1.7 }
-    : { x: vw * .6, y: vh * .44, size: Math.min(vh * 1.3, vw * 1.05) };
+  if (vw <= 900 || vh > vw) {
+    const size = Math.min(vw * 1.18, vh * .62);
+    return { x: vw * .5, y: vh * .3, size };
+  }
+  const size = Math.min(vh * .96, vw * .62);
+  return { x: vw * .99 - size / 2, y: vh * .5, size };
 }
 
 /** Size of the bright centre, in % of the galaxy box. */
