@@ -2,9 +2,9 @@
  * project.css
  *
  * Styles of the project page, one card on one screen: the fixed backdrop (stars and the project's
- * galaxy), the back and next pills, the card in two columns or stacked (phone, portrait tablet),
- * the fOS and Escape Room scenes (until they go), reduced motion. Every bare selector is scoped
- * under .project-page so the home sections are never touched.
+ * galaxy with its technology moons), the back and next pills, the card in two columns or stacked
+ * (phone, portrait tablet), the "How it works" panel, reduced motion. Every bare selector is
+ * scoped under .project-page so the home sections are never touched.
  */
 /* 8px short of the top and bottom edges: iOS Safari 26 would paint a solid band under its toolbar */
 #project-sky { position: fixed; inset: 8px 0; width: 100%; height: calc(100% - 16px); pointer-events: none; }
@@ -107,67 +107,7 @@
 .project-page.missing h1 { font-size: clamp(2.6rem, 8vw, 6rem); }
 .project-page.missing p { margin: 0; color: var(--cream-dim); max-width: 44ch; }
 
-
-
-/* ---------- new scenes (fOS, Escape Room) ---------- */
-.fx-scene { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: #0a122e; border: 1px solid #303e69; font: 400 12px/1.4 var(--sans); color: var(--cream); }
-.fos { display: grid; grid-template-columns: 92px 1fr; }
-.fos-side { border-right: 1px solid #303e69; padding: 12px 8px; display: grid; align-content: start; gap: 2px; }
-.fos-side span { padding: 4px 8px; border-radius: 6px; color: rgba(246, 239, 228, .55); font-size: 11px; }
-.fos-side span.on { background: rgba(226, 118, 58, .16); color: #f2a35f; }
-.fos-main { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.fos-top { display: flex; justify-content: space-between; align-items: baseline; }
-.fos-top b { font: 400 22px var(--serif); }
-.fos-clock { font: 400 13px var(--mono); color: var(--cream-dim); }
-.fos-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
-.fos-card { border: 1px solid #303e69; border-radius: 8px; padding: 9px 10px; }
-.fos-h { margin: 0 0 6px; font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: rgba(246, 239, 228, .55); }
-.fos-task { margin: 0; padding: 4px 0; display: flex; gap: 8px; align-items: center; }
-.fos-task i { width: 11px; height: 11px; border: 1px solid rgba(246, 239, 228, .5); border-radius: 3px; flex: none; }
-.playing .fos-task { animation: fos-done 9s infinite; animation-delay: calc(var(--i) * 1.1s + .6s); }
-.playing .fos-task i { animation: fos-tick 9s infinite; animation-delay: calc(var(--i) * 1.1s + .6s); }
-@keyframes fos-done { 0%, 8% { opacity: 1; } 12%, 78% { opacity: .45; text-decoration: line-through; } 84%, 100% { opacity: 1; } }
-@keyframes fos-tick { 0%, 8% { background: transparent; } 12%, 78% { background: #e2763a; border-color: #e2763a; } 84%, 100% { background: transparent; } }
-.fos-habits { display: flex; gap: 6px; flex-wrap: wrap; }
-.fos-habits span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--cream-dim); }
-.fos-habits i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(159, 179, 230, .8); }
-.playing .fos-habits i { animation: fos-habit 9s infinite; animation-delay: calc(var(--i) * .5s + 1s); }
-@keyframes fos-habit { 0%, 6% { background: transparent; } 10%, 78% { background: #9fb3e6; } 84%, 100% { background: transparent; } }
-.fos-bar { height: 6px; border-radius: 3px; background: #1a2a5a; overflow: hidden; }
-.fos-bar i { display: block; height: 100%; width: 69%; background: linear-gradient(90deg, #6f84bd, #e2763a); transform-origin: left; }
-.playing .fos-bar i { animation: fos-fill 9s infinite; }
-@keyframes fos-fill { 0%, 5% { transform: scaleX(0); } 25%, 80% { transform: scaleX(1); } 86%, 100% { transform: scaleX(0); } }
-.fos-small { margin: 4px 0 0; font-size: 10px; color: rgba(246, 239, 228, .55); }
-.fos-claude { margin-top: auto; display: flex; gap: 10px; align-items: center; border: 1px solid rgba(242, 163, 95, .4); border-radius: 8px; padding: 8px 10px; background: rgba(226, 118, 58, .08); }
-.fos-claude p { margin: 0; flex: 1; }
-.fos-who { font: 400 10px var(--mono); color: #f2a35f; }
-.fos-ok { border-radius: 999px; background: var(--cream); color: #10204d; padding: 4px 10px; font-size: 11px; font-weight: 500; }
-.playing .fos-claude { animation: fos-claude 9s infinite; }
-@keyframes fos-claude { 0%, 38% { opacity: 0; transform: translateY(8px); } 44%, 80% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: translateY(8px); } }
-
-.esc { display: flex; flex-direction: column; background: linear-gradient(180deg, #0a122e, #050a1c); }
-.esc-room { position: relative; flex: 1; min-height: 0; padding: 10px 14px 0; }
-.esc-room svg { width: 100%; height: 100%; }
-.esc-knob { fill: rgba(246, 239, 228, .45); }
-.playing .esc-knob { animation: esc-knob 9s infinite; }
-@keyframes esc-knob { 0%, 70% { fill: rgba(246, 239, 228, .45); } 75%, 88% { fill: #f2a35f; } 94%, 100% { fill: rgba(246, 239, 228, .45); } }
-.esc-room-name { position: absolute; top: 10px; left: 14px; font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: rgba(246, 239, 228, .55); }
-.esc-talk { padding: 8px 14px; display: grid; gap: 6px; border-top: 1px solid #303e69; }
-.esc-talk p { margin: 0; display: grid; gap: 1px; }
-.esc-talk span { font: 400 10px var(--mono); color: rgba(246, 239, 228, .55); }
-.esc-npc span { color: #9fb3e6; }
-.esc-talk em { font-style: normal; }
-.esc-npc em { font: italic 400 15px/1.25 var(--serif); }
-.playing .esc-you { animation: esc-line 9s infinite; }
-.playing .esc-npc { animation: esc-line 9s infinite 1.4s; }
-@keyframes esc-line { 0%, 4% { opacity: 0; transform: translateY(6px); } 10%, 82% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
-.esc-inv { display: flex; align-items: center; gap: 6px; padding: 8px 14px 10px; border-top: 1px solid #303e69; }
-.esc-inv span { border: 1px solid #303e69; border-radius: 6px; padding: 3px 9px; font-size: 11px; color: var(--cream-dim); }
-.esc-inv span.key { border-style: dashed; color: rgba(246, 239, 228, .35); }
-.playing .esc-inv span.key { animation: esc-key 9s infinite; }
-@keyframes esc-key { 0%, 58% { border-color: #303e69; color: rgba(246, 239, 228, .35); } 64%, 88% { border: 1px solid #e2763a; color: #f2a35f; } 94%, 100% { border-color: #303e69; } }
 @media (prefers-reduced-motion: reduce) {
-  .playing * { animation: none !important; }
   .gal canvas { animation: none; }
   .project-page .card > * { animation: none; }
 }

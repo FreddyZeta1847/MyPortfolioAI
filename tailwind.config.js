@@ -1,8 +1,8 @@
 /** @type {import('tailwindcss').Config} */
-// tailwind.config.js — Tailwind for the project scenes, recoloured to the mockup (navy and ember), dark only.
+// tailwind.config.js — Tailwind, kept for its reset (preflight) under the site's own styles; colours match the mockup.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
-  // Dark only: <html class="dark"> keeps the scenes' dark: variants on.
+  // Dark only: <html class="dark"> keeps any dark: variant on.
   darkMode: 'selector',
   theme: {
     extend: {

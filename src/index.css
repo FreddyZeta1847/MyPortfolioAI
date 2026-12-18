@@ -1,7 +1,7 @@
 /*
  * index.css
  *
- * Tailwind only (still used inside the project scenes). main.tsx imports the shared look
+ * Tailwind only: its reset (preflight) is what the whole site builds on. main.tsx imports the shared look
  * (styles/base.css) after this file, so the mockup's rules win over Tailwind's reset.
  */
 @tailwind base;
