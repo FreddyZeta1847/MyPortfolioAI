@@ -62,7 +62,6 @@
 │   │   ├── projects.ts
 │   │   └── skills.ts
 │   ├── hooks/
-│   │   ├── useLoopStep.ts
 │   │   └── useVersion.ts
 │   ├── lib/
 │   │   ├── brandIcon.test.ts
@@ -109,16 +108,14 @@
 │   │   ├── project/
 │   │   │   ├── backdrop.test.ts
 │   │   │   ├── backdrop.ts
-│   │   │   ├── Chapters.tsx
-│   │   │   ├── ExampleNote.tsx
-│   │   │   ├── fxScenes.tsx
+│   │   │   ├── Card.tsx
 │   │   │   ├── GalaxyBackdrop.tsx
+│   │   │   ├── HowDialog.tsx
+│   │   │   ├── moons.test.ts
+│   │   │   ├── moons.ts
 │   │   │   ├── NotFound.tsx
 │   │   │   ├── project.css
 │   │   │   ├── ProjectPage.tsx
-│   │   │   ├── scenes.tsx
-│   │   │   ├── sceneZoom.test.ts
-│   │   │   ├── sceneZoom.ts
 │   │   │   ├── Stars.tsx
 │   │   │   └── useBack.ts
 │   │   ├── skills/
@@ -143,8 +140,7 @@
 │   │       ├── Work.css
 │   │       └── Work.tsx
 │   ├── styles/
-│   │   ├── base.css
-│   │   └── scenes.css
+│   │   └── base.css
 │   ├── types/
 │   │   └── index.ts
 │   ├── App.tsx

@@ -1,10 +1,10 @@
 /**
  * e2e/project.spec.ts
  *
- * Tests of the project pages (/projects/<slug>): every address opens by URL, unknown names say so,
- * "Next project" cycles through the ten, nothing sticks out at 390 px, the back button and Esc,
- * the version fallback, the galaxy staying on stage after a resize, reduced motion, moving scenes
- * and the GitHub links.
+ * Tests of the project pages (/projects/<slug>), each one card on one screen: every address opens
+ * by URL, unknown names say so, the card fits the screen at every size, "Next" cycles through the
+ * ten, the back button and Esc, the "How it works" panel, the version fallback, the galaxy staying on stage after a resize,
+ * the technology moons, reduced motion and the GitHub links.
  */
 import { test, expect as baseExpect } from './fixtures';
 import { projects } from '../src/data/projects';
@@ -26,10 +26,9 @@ test('opens by URL', async ({ page }) => {
     await page.goto(`/projects/${p.slug}`);
     await expect(page.locator('h1')).toHaveText(p.title);
     await page.waitForFunction(() => (window as unknown as { __ready: boolean }).__ready);
-    for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
-      await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
-    }
+    for (const loc of [page.locator('.card .hook'), page.locator('.card .go')]) await expect(loc).toBeVisible();
+    await expect(page.locator('.card .facts b')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'Why it exists' })).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveClass(/at-hero/);
   }
 });
@@ -55,7 +54,6 @@ test('next project cycles through all ten', async ({ page }) => {
   await page.evaluate(() => { (window as unknown as { __mark: number }).__mark = 1; });
   const titles: string[] = [];
   for (let i = 0; i < projects.length; i++) {
-    await page.locator('.next').scrollIntoViewIfNeeded();
     await page.locator('.next').click();
     await expect(page).toHaveURL(new RegExp(`/projects/${slugs[(i + 1) % slugs.length]}$`));
     titles.push((await page.locator('h1').textContent()) ?? '');
@@ -64,13 +62,18 @@ test('next project cycles through all ten', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
 });
 
-test('no text outside the edges at 390', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the card fits one screen at this size', async ({ page }) => {
   for (const slug of slugs) {
     await page.goto(`/projects/${slug}`);
     await expect(page.locator('h1')).toBeVisible();
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(over, slug).toBeLessThanOrEqual(0);
+    const fit = await page.evaluate(() => ({
+      down: document.documentElement.scrollHeight - innerHeight,
+      across: document.documentElement.scrollWidth - innerWidth,
+      actions: document.querySelector('.card .actions')!.getBoundingClientRect().bottom - innerHeight,
+    }));
+    expect(fit.down, slug).toBeLessThanOrEqual(0);
+    expect(fit.across, slug).toBeLessThanOrEqual(0);
+    expect(fit.actions, slug).toBeLessThanOrEqual(0);
   }
 });
 
@@ -100,6 +103,94 @@ test('Esc goes back', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/in-space/);
 });
 
+const how = (page: import('@playwright/test').Page) => page.locator('dialog.how');
+
+test('"How it works" opens the panel; Esc closes only the panel, a second Esc goes back', async ({ page }) => {
+  const p = projects.find((x) => x.slug === 'fos')!;
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await expect(how(page).locator('h2')).toHaveText('How it works');
+  await expect(how(page).locator('.steps li')).toHaveCount(p.steps.length);
+  await expect(how(page).locator('.stack li')).toHaveCount(p.technologies.length);
+  await expect(how(page).locator('.source')).toHaveAttribute('href', p.githubUrl);
+  await page.keyboard.press('Escape');
+  await expect(how(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/fos$/);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('the panel closes with the X and with a click outside it', async ({ page }) => {
+  await page.goto('/projects/jarvis');
+  await page.locator('.card .more').click();
+  await how(page).locator('.x').click();
+  await expect(how(page)).toBeHidden();
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await page.waitForTimeout(500); // let it slide in
+  await page.mouse.click(3, 3); // the backdrop: the panel keeps 8px from every edge
+  await expect(how(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/jarvis$/);
+});
+
+test('from the keyboard the focus goes into the panel and back to the button', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.locator('.card .more').focus();
+  await page.keyboard.press('Enter');
+  await expect(how(page)).toBeVisible();
+  expect(await how(page).evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(how(page)).toBeHidden();
+  expect(await page.locator('.card .more').evaluate((b) => b === document.activeElement)).toBe(true);
+});
+
+test('a drag that starts inside the panel and ends outside keeps it open', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await how(page).locator('h2').boundingBox())!;
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(3, 3, { steps: 5 });
+  await page.mouse.up();
+  await expect(how(page)).toBeVisible();
+});
+
+test('with reduced motion the panel opens without sliding', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  expect(await how(page).evaluate((d) => getComputedStyle(d).transitionDuration.split(',').every((t) => parseFloat(t) === 0))).toBe(true);
+});
+
+test('the panel scrolls on its own: the page under it never moves', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await page.locator('.card .more').click();
+  await expect(how(page)).toBeVisible();
+  await how(page).locator('.how-inner').hover();
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  const box = await how(page).boundingBox();
+  const vh = await page.evaluate(() => innerHeight);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(vh);
+});
+
+test('three-letter initials fit inside their small box in the stack', async ({ page }) => {
+  await page.goto('/projects/sift');
+  await page.locator('.card .more').click();
+  const stack = how(page).locator('.stack');
+  await expect(stack).toBeVisible();
+  const fits = await stack.evaluate((el) => {
+    const em = document.createElement('em');
+    em.textContent = 'SQL'; // a tool with no logo and a three-letter name
+    el.appendChild(em);
+    return em.scrollWidth <= em.clientWidth && em.clientWidth > 16;
+  });
+  expect(fits).toBe(true);
+});
+
 test('version fallback', async ({ page }) => {
   await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } }));
   await page.goto('/projects/blueprint');
@@ -122,75 +213,185 @@ test('resize keeps the galaxy on stage', async ({ page }) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, top: r.top, width: r.width };
   });
-  const check = async (vw: number, vh: number) => {
+  const check = async (w: number, h: number) => {
+    await page.setViewportSize({ width: w, height: h });
+    // the flight from the field measures the page without its scrollbar gutter: the page must too
+    const [vw, vh] = await page.evaluate(() => [document.documentElement.clientWidth, innerHeight]);
     const st = galaxyStage(vw, vh);
     await expect.poll(async () => Math.abs((await box()).width - st.size)).toBeLessThanOrEqual(1);
     const b = await box();
     expect(Math.abs(b.left - (st.x - st.size / 2))).toBeLessThanOrEqual(1);
   };
   await check(1440, 900);
-  await page.setViewportSize({ width: 900, height: 700 });
   await check(900, 700);
   await expect(page.locator('#project-gal canvas')).toHaveCount(1);
   await expect(page.locator('#project-sky')).toHaveCount(1);
 });
 
+test('a square window stacks the galaxy above the card, like the styles do', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  await page.goto('/projects/fos');
+  const gal = await page.locator('#project-gal').boundingBox();
+  const card = await page.locator('.card').boundingBox();
+  expect(Math.abs(gal!.x + gal!.width / 2 - 500)).toBeLessThanOrEqual(20); // centred, not on the right
+  expect(card!.y).toBeGreaterThan(gal!.y + gal!.height / 2); // the card sits under the galaxy, not beside it
+});
+
+test('on a short window the card scrolls into reach', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 450 });
+  for (const slug of ['fos', 'jarvis']) {
+    await page.goto(`/projects/${slug}`);
+    const h1 = await page.locator('.card h1').boundingBox();
+    expect(h1!.y, slug).toBeGreaterThanOrEqual(0);
+    await page.locator('.card .go').scrollIntoViewIfNeeded();
+    await expect(page.locator('.card .go')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/projects/fos');
-  for (const loc of [page.locator('h1'), page.locator('.hook'), page.locator('.go'), page.locator('.cue')]) {
+  for (const loc of [page.locator('h1'), page.locator('.hook'), page.locator('.go')]) {
     await expect(loc).toBeVisible();
     expect(await loc.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   }
-  for (const h2 of ['Why it exists', 'How it works', 'In numbers', 'Under the hood']) {
-    await page.getByRole('heading', { name: h2 }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('heading', { name: h2 })).toBeVisible();
-  }
-  await page.locator('.scene').scrollIntoViewIfNeeded();
-  await expect(page.locator('.fx-scene')).not.toHaveClass(/playing/);
-  expect(await page.locator('.hero-copy > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
+  expect(await page.locator('.card > *').evaluateAll((els) => els.flatMap((e) => e.getAnimations()).length)).toBe(0);
 });
 
-test('scenes move', async ({ page }) => {
-  test.setTimeout(180000);
-  for (const slug of slugs) {
-    await page.goto(`/projects/${slug}`);
-    await page.locator('.scene').scrollIntoViewIfNeeded();
-    const snap = () => page.locator('.scene').evaluate((el) =>
-      el.innerHTML + Array.from(el.querySelectorAll('*')).slice(0, 150).map((e) => { const c = getComputedStyle(e); return c.opacity + c.backgroundColor + c.color; }).join('|'));
-    const seen = new Set<string>();
-    for (let i = 0; i < 8 && seen.size < 2; i++) {
-      seen.add(await snap());
-      await page.waitForTimeout(900);
+const moonBoxes = (page: import('@playwright/test').Page) =>
+  page.locator('#project-gal .moon').evaluateAll((els) => els.map((e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }));
+
+test('every technology orbits as a moon, inside the screen', async ({ page }) => {
+  for (const p of projects) {
+    await page.goto(`/projects/${p.slug}`);
+    await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+    await page.waitForTimeout(300);
+    const vw = await page.evaluate(() => innerWidth), vh = await page.evaluate(() => innerHeight);
+    for (const m of await moonBoxes(page)) {
+      expect(m.x, p.slug).toBeGreaterThanOrEqual(0);
+      expect(m.x, p.slug).toBeLessThanOrEqual(vw);
+      expect(m.y, p.slug).toBeGreaterThanOrEqual(0);
+      expect(m.y, p.slug).toBeLessThanOrEqual(vh);
     }
-    expect(seen.size, slug).toBeGreaterThan(1);
   }
+});
+
+test('with reduced motion the moons follow a resize and stay inside the screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  for (const m of await moonBoxes(page)) {
+    expect(m.x).toBeGreaterThanOrEqual(0);
+    expect(m.x).toBeLessThanOrEqual(390);
+    expect(m.y).toBeGreaterThanOrEqual(0);
+    expect(m.y).toBeLessThanOrEqual(844);
+  }
+  const gal = (await page.locator('#project-gal').boundingBox())!;
+  const far = Math.max(...(await moonBoxes(page)).map((m) => Math.hypot(m.x - gal.x - gal.width / 2, m.y - gal.y - gal.height / 2)));
+  expect(far).toBeGreaterThan(110); // the orbit of the new size (about 143px), not the old one of the landscape phone (65px)
+});
+
+const textOverlap = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const hit = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const text = Array.from(document.querySelectorAll('.card :is(.meta, h1, .hook, .facts, .actions)')).map((e) => e.getBoundingClientRect());
+  const moons = Array.from(document.querySelectorAll<HTMLElement>('#project-gal .moon')).filter((m) => m.offsetParent !== null)
+    .flatMap((m) => [m.getBoundingClientRect(), m.querySelector('.name')!.getBoundingClientRect()]);
+  return moons.some((m) => text.some((t) => hit(m, t)));
+});
+
+test('the moons never cross the card text, here and on a landscape phone', async ({ page }) => {
+  for (const size of [null, { width: 844, height: 390 }]) {
+    if (size) await page.setViewportSize(size);
+    for (const p of projects) {
+      await page.goto(`/projects/${p.slug}`);
+      await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+      for (let i = 0; i < 3; i++) {
+        expect(await textOverlap(page), `${p.slug} ${size ? '844x390' : 'own size'}`).toBe(false);
+        await page.waitForTimeout(400);
+      }
+    }
+  }
+});
+
+test('at 1024 wide the moons never pass under the card', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const p of projects) {
+    await page.goto(`/projects/${p.slug}`);
+    await expect(page.locator('#project-gal .moon')).toHaveCount(p.technologies.length);
+    const card = (await page.locator('.card').boundingBox())!;
+    for (let i = 0; i < 3; i++) {
+      const lefts = await page.locator('#project-gal .moon').evaluateAll((els) => els.map((e) => Math.min(
+        e.getBoundingClientRect().left, e.querySelector('.name')!.getBoundingClientRect().left)));
+      for (const l of lefts) expect(l, p.slug).toBeGreaterThan(card.x + card.width);
+      await page.waitForTimeout(300);
+    }
+  }
+});
+
+test('the galaxy leans towards a mouse pointer, never past 18px', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse only');
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .plane')).toHaveCount(1);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => page.locator('#project-gal .plane').evaluate((el) => (el as HTMLElement).style.translate)).toBe('-18px -18px');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  await page.mouse.move(0, 0);
+  await page.mouse.move(5, 5);
+  expect(await page.locator('#project-gal .plane').evaluate((el) => (el as HTMLElement).style.translate)).toBe('');
+});
+
+test('the moons go round, and stand still with reduced motion', async ({ page }) => {
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  const before = await moonBoxes(page);
+  await page.waitForTimeout(1200);
+  expect(await moonBoxes(page)).not.toEqual(before);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/fos');
+  await expect(page.locator('#project-gal .moon')).toHaveCount(6);
+  const still = await moonBoxes(page);
+  await page.waitForTimeout(1000);
+  expect(await moonBoxes(page)).toEqual(still);
+  expect(await page.locator('#project-gal canvas').evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
 test('links go to the right repository', async ({ page }) => {
   for (const p of projects) {
     await page.goto(`/projects/${p.slug}`);
-    for (const sel of ['.go', '.source']) {
-      const link = page.locator(sel);
-      await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
-      await expect(link, p.slug).toHaveAttribute('target', '_blank');
-    }
+    const link = page.locator('.card .go');
+    await expect(link, p.slug).toHaveAttribute('href', p.githubUrl);
+    await expect(link, p.slug).toHaveAttribute('target', '_blank');
   }
 });
 
-test('text never shows under the back button on narrow screens', async ({ page }) => {
-  const width = page.viewportSize()!.width;
-  test.skip(width > 860, 'two columns: the button sits above the empty title column');
-  await page.goto('/projects/blueprint');
-  await page.getByRole('heading', { name: 'How it works' }).scrollIntoViewIfNeeded();
-  // a fixed fade behind the button covers whatever scrolls under it
-  const fade = await page.locator('.project-page').evaluate((el) => {
-    const s = getComputedStyle(el, '::before');
-    return { position: s.position, height: parseFloat(s.height), z: Number(s.zIndex) };
-  });
-  expect(fade.position).toBe('fixed');
-  expect(fade.height).toBeGreaterThanOrEqual(80);
-  expect(fade.z).toBeGreaterThanOrEqual(2);
+test('the back and next buttons never overlap each other', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    const back = (await page.locator('.back-btn').boundingBox())!;
+    const next = (await page.locator('.next').boundingBox())!;
+    expect(back.x + back.width + 8, slug).toBeLessThanOrEqual(next.x);
+  }
+});
+
+test('the back and next buttons never cover the text', async ({ page }) => {
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}`);
+    await expect(page.locator('h1')).toBeVisible();
+    const hits = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return ['.back-btn', '.next'].flatMap((btn) => ['.card .meta', '.card h1', '.card .hook'].filter((t) => meet(box(btn), box(t))).map((t) => `${btn} on ${t}`));
+    });
+    expect(hits, slug).toEqual([]);
+  }
 });
 
 test('not-found page can scroll (not locked like the hero)', async ({ page }) => {
@@ -200,35 +401,12 @@ test('not-found page can scroll (not locked like the hero)', async ({ page }) =>
   await expect(page.locator('html')).not.toHaveClass(/at-hero/);
 });
 
-test('next project starts at the top at once, not with a smooth scroll', async ({ page }) => {
-  await page.goto('/projects/blueprint');
-  await page.locator('.next').scrollIntoViewIfNeeded();
-  await page.locator('.next').click();
-  await expect(page).toHaveURL(/\/projects\/jarvis$/);
-  await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Jarvis');
-  // a smooth scroll would still be far from the top right after the page change
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-});
-
-test('the dawn rule never hides a project chapter, even before the page settles', async ({ page }) => {
+test('the dawn rule never hides the card, even before the page settles', async ({ page }) => {
   await page.goto('/projects/jarvis');
-  await page.locator('.chapter').first().waitFor({ state: 'attached' });
+  await page.locator('.card').waitFor({ state: 'attached' });
   // the first frame of a direct visit still carries at-hero: force it and look
   await page.evaluate(() => document.documentElement.classList.add('at-hero'));
-  expect(await page.locator('.chapter').first().evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
-});
-
-test('three-letter initials fit inside their small box in the stack', async ({ page }) => {
-  await page.goto('/projects/sift');
-  const stack = page.locator('.stack').first();
-  await stack.waitFor();
-  const fits = await stack.evaluate((el) => {
-    const em = document.createElement('em');
-    em.textContent = 'SQL'; // a tool with no logo and a three-letter name
-    el.appendChild(em);
-    return em.scrollWidth <= em.clientWidth && em.clientWidth > 16;
-  });
-  expect(fits).toBe(true);
+  expect(await page.locator('.card').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
 });
 
 test('back home from a project, the dawn still has its stars', async ({ page }) => {

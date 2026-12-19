@@ -12,11 +12,17 @@ describe('galaxies', () => {
   it('pairs every project with one galaxy', () => {
     expect(GALAXIES.map((g) => g.slug).sort()).toEqual(projects.map((p) => p.slug).sort());
   });
-  it('lands on the mockup stage', () => {
-    expect(galaxyStage(1440, 900)).toEqual({ x: 864, y: 396, size: 1170 });
+  it("lands beside the card: right of it on wide screens, above it on phones and portrait tablets", () => {
+    const wide = galaxyStage(1440, 900);
+    expect(wide.size).toBeCloseTo(864, 6);
+    expect(wide.x).toBeCloseTo(993.6, 6);
+    expect(wide.y).toBeCloseTo(450, 6);
     const phone = galaxyStage(390, 844);
-    expect(phone.x).toBe(195);
-    expect(phone.y).toBeCloseTo(286.96, 2);
-    expect(phone.size).toBeCloseTo(663, 2);
+    expect(phone.x).toBeCloseTo(195, 6);
+    expect(phone.y).toBeCloseTo(253.2, 6);
+    expect(phone.size).toBeCloseTo(460.2, 6);
+    const tablet = galaxyStage(820, 1180);
+    expect(tablet.x).toBeCloseTo(410, 6);
+    expect(tablet.size).toBeCloseTo(731.6, 6);
   });
 });

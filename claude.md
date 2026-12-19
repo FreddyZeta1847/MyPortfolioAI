@@ -12,7 +12,7 @@ Help improve and transform this personal portfolio website to make it:
 ## Tech Stack
 - **Frontend**: React 18 + TypeScript + Vite
 - **Styling**: Tailwind CSS 3.4
-- **Icons**: Lucide React
+- **Icons**: simple-icons (brand logos, via src/lib/BrandIcon.tsx)
 - **Navigation**: React Scroll
 
 ## Project Structure

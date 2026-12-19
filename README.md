@@ -32,7 +32,7 @@ This is the site at [federicosantini.dev](https://federicosantini.dev). I built 
 It is a single page, in the order a visitor meets it:
 
 - **Hero**: the dawn, with stars that follow the pointer; the title, the text and the buttons come in one after the other. A short dawn intro plays on the first visit.
-- **Work**: ten projects, each one a galaxy. Click one to fly in to its own page at `/projects/<name>`, with a short story and a looping animated scene.
+- **Work**: ten projects, each one a galaxy. Click one to fly in to its own page at `/projects/<name>`: one screen with the project's card, its galaxy turning slowly with the tools it uses as moons, and a "How it works" panel.
 - **Skills**: five groups of tools (languages, web, cloud and data, AI, tools) as planets, with each tool as a moon and a note on where I used it.
 - **Experience**: my jobs, each one a constellation.
 - **Education**: my two schools on a horizon.
@@ -46,7 +46,7 @@ I built it together with Claude Code. I decide what it should look and feel like
 
 | | |
 |---|---|
-| <img src="docs/screenshots/work.png" alt="The Work section: the ten projects drawn as galaxies in a field of stars." /> | <img src="docs/screenshots/project.png" alt="A project page, here for sift, with its story and an animated scene." /> |
+| <img src="docs/screenshots/work.png" alt="The Work section: the ten projects drawn as galaxies in a field of stars." /> | <img src="docs/screenshots/project.png" alt="A project page, here for sift: its card beside its galaxy, with the tools it uses orbiting as moons." /> |
 | <img src="docs/screenshots/skills.png" alt="The Skills section: five groups of tools drawn as planets around a sun." /> | <img src="docs/screenshots/experience.png" alt="The Experience section: each job drawn as a constellation." /> |
 
 | | |

@@ -2,9 +2,9 @@
  * projects.ts
  *
  * The ten featured projects, in the order of the field of galaxies (one galaxy each, see
- * lib/galaxy.ts). Each one has its own page at /projects/<slug> (sections/project), with its
- * animated scene of the same slug in sections/project/scenes.tsx. Copy is drafted from each repo's
- * README: keep it short, and every number true.
+ * lib/galaxy.ts). Each one has its own page at /projects/<slug> (sections/project): one card, and
+ * a "How it works" panel with the steps, choices and stack. Copy is drafted from each repo's README:
+ * keep it short, and every number true.
  *
  * `slug` is part of a public URL: once a project page link is shared, never rename it.
  */
