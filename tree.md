@@ -68,6 +68,7 @@
 │   │   ├── BrandIcon.tsx
 │   │   ├── galaxy.test.ts
 │   │   ├── galaxy.ts
+│   │   ├── hop.ts
 │   │   ├── mode.ts
 │   │   ├── motion.ts
 │   │   ├── router.test.ts

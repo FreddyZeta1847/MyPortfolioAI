@@ -62,6 +62,31 @@ test('next project cycles through all ten', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
 });
 
+const hopState = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const turn = document.querySelector('#project-gal canvas')?.getAnimations().find((a) => !(a instanceof CSSAnimation));
+  return { hop: document.documentElement.dataset.hop ?? null, from: (turn?.effect as KeyframeEffect | undefined)?.getKeyframes()[0].transform ?? null };
+});
+
+test('from project to project the disc turns in, and the other way round going back', async ({ page }) => {
+  await page.goto('/projects/blueprint');
+  await expect(page.locator('#project-gal canvas')).toHaveCount(1);
+  await page.locator('.next').click();
+  await expect.poll(() => hopState(page)).toEqual({ hop: 'next', from: 'rotate(-360deg)' });
+  await expect.poll(() => hopState(page)).toEqual({ hop: null, from: null });
+  await page.goBack();
+  await expect.poll(() => hopState(page)).toEqual({ hop: 'back', from: 'rotate(360deg)' });
+  await expect.poll(() => hopState(page)).toEqual({ hop: null, from: null });
+  await expect(page.locator('h1')).toHaveText('blueprint');
+});
+
+test('with reduced motion the next project is simply there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/blueprint');
+  await page.locator('.next').click();
+  await expect(page.locator('h1')).toHaveText(projects[1].title);
+  expect(await hopState(page)).toEqual({ hop: null, from: null });
+});
+
 test('the card fits one screen at this size', async ({ page }) => {
   for (const slug of slugs) {
     await page.goto(`/projects/${slug}`);

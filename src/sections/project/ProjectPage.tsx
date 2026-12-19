@@ -4,10 +4,11 @@
  * One project's page at /projects/<slug>, on one screen: the galaxy backdrop, the card and the
  * "Next" pill, and the "How it works" panel the card opens. Fixed back button (also Esc, unless the
  * panel is open: then Esc only closes the panel). An unknown slug shows the not-found page. Keyed
- * by slug, so "Next" repaints everything from scratch.
+ * by slug, so "Next" repaints everything from scratch while the hop (lib/hop.ts) carries the visitor over.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { projects } from '../../data/projects';
+import { hopping } from '../../lib/hop';
 import { setMode } from '../../lib/mode';
 import type { Project } from '../../types';
 import Backdrop from './GalaxyBackdrop';
@@ -34,12 +35,15 @@ function usePageBehaviour(project: Project, back: () => void) {
 }
 
 function Page({ project }: { project: Project }) {
-  const back = useBack();
+  const back = useBack(project.slug);
   const howRef = useRef<HTMLDialogElement>(null);
   usePageBehaviour(project, back);
-  const flown = (window.history.state as { fly?: boolean } | null)?.fly === true;
+  const [entry] = useState(() => {
+    if (hopping()) return ' hopped';
+    return (window.history.state as { fly?: boolean } | null)?.fly ? ' flown' : '';
+  });
   return (
-    <div className={'project-page' + (flown ? ' flown' : '')}>
+    <div className={'project-page' + entry}>
       <Backdrop project={project} />
       <button type="button" className="pill ghost back-btn" onClick={back}><span>← Back<span className="long"> to the galaxies</span></span></button>
       <NextLink project={project} />

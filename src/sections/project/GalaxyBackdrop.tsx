@@ -6,12 +6,14 @@
  * little towards the mouse, and the project's technologies orbit it as moons (one rAF loop; far
  * moons smaller and dimmer, never over the card; hidden when there is no room). Reduced motion
  * (followed live): everything still. On leaving, the disc's angle and lean go to the flight home. A resize moves it at once and
- * repaints sharper if the bitmap has to grow. Fires `galaxy:ready` when painted.
+ * repaints sharper if the bitmap has to grow. Fires `galaxy:ready` when painted. Arriving from
+ * another project (lib/hop.ts) the disc turns once, the other way round when going back.
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { GALAXIES, STACKED_QUERY, bulgeSize, paintGalaxy, stageNow } from '../../lib/galaxy';
 import { BrandIcon } from '../../lib/BrandIcon';
+import { HOP_MS, hopping } from '../../lib/hop';
 import { useReducedMotion } from '../../lib/motion';
 import type { Project } from '../../types';
 import { bitmapSize, galaxyBox, starCount } from './backdrop';
@@ -79,6 +81,15 @@ const leanOf = (plane: HTMLElement): number[] => {
 /** How far the disc has turned (CSS gal-spin), in degrees; 0 with reduced motion. */
 const spinOf = (canvas: HTMLCanvasElement): number => (canvas.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0) * 360;
 
+/** One turn on top of the slow CSS spin while the page hops in from another project. */
+function turnIn(canvas: HTMLCanvasElement): () => void {
+  const dir = hopping();
+  if (!dir) return () => {};
+  const turn = canvas.animate([{ transform: `rotate(${dir * -360}deg)` }, { transform: 'rotate(0deg)' }],
+    { duration: HOP_MS, easing: 'cubic-bezier(.2, .6, .2, 1)', composite: 'add' });
+  return () => turn.cancel();
+}
+
 function paint(canvas: HTMLCanvasElement, g: Gal, side: number): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -105,6 +116,7 @@ export default function Backdrop({ project }: { project: Project }) {
     let st = place(box), painted = st.size;
     paint(canvas, g, painted);
     window.dispatchEvent(new Event('galaxy:ready'));
+    const stopTurn = turnIn(canvas);
     const moons = Array.from(box.querySelectorAll<HTMLElement>('.moon'));
     let r = 0;
     const measure = () => { r = radiusFor(st); box.classList.toggle('moonless', r < MIN_ORBIT); }; // on resize only, never per frame
@@ -121,7 +133,7 @@ export default function Backdrop({ project }: { project: Project }) {
       if (bitmapSize(st.size) > bitmapSize(painted)) timer = window.setTimeout(() => { painted = st.size; paint(canvas, g, painted); }, 200);
     };
     window.addEventListener('resize', onResize);
-    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); stopOrbit(); stopMouse(); };
+    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); stopOrbit(); stopMouse(); stopTurn(); };
   }, [g, still]);
 
   const style = g && {
