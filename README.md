@@ -36,9 +36,11 @@ It is a single page, in the order a visitor meets it:
 - **Skills**: five groups of tools (languages, web, cloud and data, AI, tools) as planets, with each tool as a moon and a note on where I used it.
 - **Experience**: my jobs, each one a constellation.
 - **Education**: my two schools on a horizon.
-- **Contact**: a "Copy email" button and links to LinkedIn, GitHub and phone. There is no form and no backend.
+- **Contact**: a "Copy email" button and links to LinkedIn, GitHub and phone. There is no form.
 
-The site is static: the copy lives in `src/data/`, and everything you see is drawn in the browser.
+**Pod**, a small robot, jumps around the sections and answers questions about my work. He is an AI assistant: he searches this site's data, my CV and the projects' READMEs, and an Azure OpenAI model writes the answer. The site does not save the conversations ([privacy](https://federicosantini.dev/privacy)).
+
+Everything else is static: the copy lives in `src/data/`, and what you see is drawn in the browser.
 
 I built it together with Claude Code. I decide what it should look and feel like and check every result in the browser; the coding agent writes most of the code.
 
@@ -60,6 +62,7 @@ It is built for desktop, laptop, tablet and phone.
 | Part | Where | With what |
 |---|---|---|
 | Sections | `src/sections/` (hero, work, project, skills, experience, education, contact) | React, TypeScript, plain CSS per section |
+| Pod | `src/pod/`, `api/`, `build/pod*.ts` | SVG and the Web Animations API; an Azure Function with a hard monthly limit; hybrid search (vectors and words) over an archive kept in the repository |
 | Content | `src/data/` | Typed files: projects, skills, experience, education |
 | Styling | `src/`, `index.html` | Tailwind CSS, Geist and Instrument Serif fonts |
 | Skill logos | `src/data/skills.ts` | simple-icons |
@@ -77,7 +80,13 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173.
+Open http://127.0.0.1:5173. Pod jumps around, but without his Azure settings he answers only the three ready-made questions.
+
+To try the real Pod you need the [Azure CLI](https://learn.microsoft.com/cli/azure/), logged in, and a resource group with an Azure OpenAI account (deployments `pod-chat` and `pod-embed`) and a storage account:
+
+```sh
+POD_GROUP=<your-group> node scripts/pod-env.mjs npm run dev
+```
 
 ## Development
 
@@ -88,6 +97,7 @@ Open http://127.0.0.1:5173.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Production build |
+| `npm run pod:index` | Rebuilds Pod's archive after a change to the site's data, the CV or a README (needs the Azure settings) |
 
 The e2e tests start their own dev server on port 5180; change it with `E2E_PORT`. Run them with `--workers=1`:
 
@@ -105,7 +115,8 @@ The site is hosted on Azure Static Web Apps and deployed by a GitHub Actions wor
 - A push to `main` deploys the live site.
 - Every pull request gets its own preview, deleted when the PR closes.
 - The domain's DNS is on Cloudflare.
-- `public/staticwebapp.config.json` sends every unknown route to `index.html`, so `/projects/<name>` opens directly.
+- The functions in `api/` are deployed with the site; their keys are app settings on Azure, never in the repository.
+- `public/staticwebapp.config.json` sets the security headers and sends every unknown route to `index.html`, so `/projects/<name>` opens directly.
 
 </details>
 

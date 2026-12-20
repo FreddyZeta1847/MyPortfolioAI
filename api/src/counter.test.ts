@@ -52,6 +52,9 @@ it('the first message of a new month empties the codes left in the last one, eve
   await take(store, 'new', new Date('2027-02-01T10:00:00Z'));
   expect(store.rows.get('2026-12')?.row).toMatchObject({ count: 1, visitors: {} });
   expect(Object.keys(store.rows.get('2027-02')!.row.visitors)).toEqual(['new']);
+  const { etag } = store.rows.get('2026-12')!;
+  await take(store, 'new', new Date('2027-02-02T10:00:00Z'));
+  expect(store.rows.get('2026-12')!.etag).toBe(etag); // already empty: not written again
 });
 
 it('takes the address Azure adds, never the one a visitor can write', () => {

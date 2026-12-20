@@ -65,13 +65,11 @@ async function change(store: Store, now: Date, edit: (row: Row) => Row | Refusal
 /** Empties the codes left in the last month that had messages: its own row is not written again. */
 async function forgetLastMonth(store: Store, month: string): Promise<void> {
   const [year, number] = month.split('-').map(Number);
-  for (let back = 1; back <= 12; back++) {
-    const key = new Date(Date.UTC(year, number - 1 - back, 1)).toISOString().slice(0, 7);
-    const found = await store.read(key);
-    if (!found) continue;
-    if (Object.keys(found.row.visitors).length) await store.write(key, { ...found.row, visitors: {} }, found.etag);
-    return;
-  }
+  const keys = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(year, number - 2 - i, 1)).toISOString().slice(0, 7));
+  const rows = await Promise.all(keys.map((key) => store.read(key)));
+  const last = rows.findIndex(Boolean);
+  const found = rows[last];
+  if (found && Object.keys(found.row.visitors).length) await store.write(keys[last], { ...found.row, visitors: {} }, found.etag);
 }
 
 /** Books a message. null = go ahead. */
