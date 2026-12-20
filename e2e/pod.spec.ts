@@ -27,7 +27,7 @@ const look = (page: Page) => page.evaluate(() => {
     range.selectNodeContents(walker.currentNode);
     for (const r of Array.from(range.getClientRects())) covered = Math.max(covered, shared(r));
   }
-  for (const el of Array.from(root.querySelectorAll('.pill, .topbar a, .reach a, .go, .more'))) covered = Math.max(covered, shared(el.getBoundingClientRect()));
+  for (const el of Array.from(root.querySelectorAll('.pill, .topbar a, .reach a, .go, .more'))) if (el.checkVisibility({ opacityProperty: true })) covered = Math.max(covered, shared(el.getBoundingClientRect()));
   const inside = q.left >= -1 && q.top >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1;
   return { x: Math.round(q.left + scrollX), y: Math.round(q.top + scrollY), covered: Math.round(covered), inside };
 });
@@ -78,6 +78,62 @@ test('he comes back when the page scrolls him away', async ({ page }) => {
     await page.evaluate((s) => document.getElementById(s)!.scrollIntoView({ behavior: 'instant' }), id);
     await landed(page);
   }
+});
+
+/** Scrolls without a pause, like a steady finger, and returns the longest time he was out of the window (ms). */
+const longestAbsence = (page: Page, pxPerSecond: number) => page.evaluate((speed) => new Promise<number>((done) => {
+  const start = performance.now(), from = scrollY;
+  let seen = start, worst = 0;
+  const step = (now: number) => {
+    const r = document.querySelector('.pod-stand')!.getBoundingClientRect(), middle = (r.top + r.bottom) / 2;
+    if (middle > 0 && middle < innerHeight && r.right > 0 && r.left < innerWidth) seen = now;
+    worst = Math.max(worst, now - seen);
+    scrollTo({ top: from + ((now - start) / 1000) * speed, behavior: 'instant' });
+    if (now - start > 5000 || scrollY + innerHeight >= document.documentElement.scrollHeight - 2) done(Math.round(worst));
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}), pxPerSecond);
+
+test('he flies along while the page scrolls, then lands', async ({ page }) => {
+  await enterSpace(page, 'work');
+  await page.locator('#contact').waitFor();
+  await landed(page);
+  expect(await longestAbsence(page, 900)).toBeLessThan(700);
+  await landed(page);
+  await expect(page.locator('.pod.riding, .pod-layer.in-window')).toHaveCount(0); // back on the page
+});
+
+test('his line is never cut by the window, even when he is carried along', async ({ page }) => {
+  await enterSpace(page, 'work');
+  await page.locator('#contact').waitFor();
+  await page.locator('.pod-speech').waitFor({ timeout: 8000 });
+  const cut = await page.evaluate(() => new Promise<number>((done) => {
+    const start = performance.now();
+    let worst = 0;
+    const step = (now: number) => {
+      const words = document.querySelector('.pod-speech');
+      if (!words || now - start > 7000) return done(Math.round(worst));
+      const r = words.getBoundingClientRect();
+      if (words.checkVisibility({ visibilityProperty: true })) worst = Math.max(worst, -r.left, r.right - innerWidth);
+      if (now - start < 2500) scrollBy({ top: 12, behavior: 'instant' });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }));
+  expect(cut).toBeLessThanOrEqual(0);
+});
+
+test('after a chat he follows the visitor again', async ({ page }) => {
+  await enterSpace(page, 'work');
+  await page.locator('#contact').waitFor();
+  await landed(page);
+  await button(page).click();
+  await page.locator('.pod-x').click();
+  await expect(button(page)).toBeFocused();
+  await landed(page);
+  await page.evaluate(() => document.getElementById('education')!.scrollIntoView({ behavior: 'instant' }));
+  await landed(page);
 });
 
 test('with reduced motion he stays where he is and nothing on him moves', async ({ page }) => {

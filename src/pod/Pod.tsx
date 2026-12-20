@@ -7,6 +7,7 @@
  * back. Loaded by App as a separate chunk; if it fails, the site goes on without it.
  */
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { useMode } from '../lib/mode';
 import { askPod, READY, type Line } from './ask';
 import Chat from './Chat';
@@ -82,10 +83,13 @@ function Character({ engine, talk, onHide }: CharacterProps) {
     engine.current = startPod({ layer: layer.current, pod: pod.current, squash: squash.current, turn: turn.current }, {
       firstJumpMs: FIRST_JUMP_MS, speechWidth: SPEECH_WIDTH,
       onLanded: () => {
-        if (remembered(SPOKE)) return;
+        const r = button.current!.getBoundingClientRect(), side = r.left + r.right > innerWidth ? 'left' : 'right';
+        const fits = side === 'left' ? r.left > SPEECH_WIDTH : r.right + SPEECH_WIDTH < innerWidth;
+        // in this very frame: he has just become visible in his new place
+        if (remembered(SPOKE)) return flushSync(() => setSpeech((now) => now && fits ? side : ''));
+        if (!fits) return; // he will say it from the next place
         remember(SPOKE);
-        const x = pod.current!.getBoundingClientRect().left;
-        setSpeech(x > innerWidth / 2 ? 'left' : 'right');
+        setSpeech(side);
         quiet = window.setTimeout(() => setSpeech(''), SPEECH_MS);
       },
     });
