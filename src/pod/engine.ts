@@ -5,16 +5,16 @@
  * feet) around the page. He stands still in one of his few places (spots.ts), waves or hops a little,
  * and only now and then jumps to another; he leaves at once when the page brings something under him,
  * waits while the pointer or the keyboard is on him, and dozes when nobody has touched the page for a
- * while. He never leaves the window: before the scrolling page takes him out he lets go of it, drifts
- * to the side and travels with the visitor (the ride), then lands with one jump once the visitor stops to read.
+ * while. When the page scrolls him away he goes with it; a second later, once the page stands still, one
+ * jump takes him from where he went out to the nearest of his places, or he stays out until there is one.
  * With the chat open he stands on its top edge.
- * He lives in the page's own coordinates, so he scrolls with it; on a ride or a chat, in the window's.
+ * He lives in the page's own coordinates, so he scrolls with it; on the chat, in the window's.
  * Reduced motion: no jumps and no gestures; he fades from one place to another, only when he must.
  */
 import { reduceMotion } from '../lib/motion';
 import { arcAt, arcFrames, CROUCH, jumpTime, squashFrames, turnFrames, type Point } from './jump';
 import { busy, ledges, view } from './page';
-import { another, boxAt, covered, freeSpots, isFree, nearest, sideSpots, type Box, type Spot } from './spots';
+import { another, covered, freeSpots, isFree, nearest, type Box } from './spots';
 
 export interface Parts { pod: HTMLElement; squash: HTMLElement; turn: HTMLElement; layer: HTMLElement }
 export interface Pod {
@@ -33,18 +33,16 @@ const NEAR = 90;
 const FLIP_CHANCE = 0.3;
 const FADE_MS = 260;
 const STILL_MS = 280; // without a scroll for this long, the page has stopped
-const SETTLED_MS = 1200; // and for this long, the visitor is reading: he may land
-const HURRY_MS = 600; // sooner, when he is over something
-const PULL = 0.0045; // of the spring that takes him to the side, per ms: he arrives in about a second
-const FASTEST = 1.2; // px per ms he keeps from the scroll when he lets go
-const EDGE = 12; // he lets go of the page this far from the window's top or bottom; less than view()'s margin, or he would leave good places
+const SETTLED_MS = 500; // and for this long, the visitor is reading: he may come back
+const AWAY_MS = 1000; // how long he stays away once the window has lost him
 
 const between = ([a, b]: number[]) => a + Math.random() * (b - a);
 
 export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpMs: number; speechWidth(): number; onLanded(): void }): Pod {
   let at: Point = { x: innerWidth + 120, y: innerHeight * 0.6 + scrollY }; // off stage, to the right
   let panel: HTMLElement | null = null;
-  let inWindow = false, riding = 0; // the frame request of the ride, 0 when there is none
+  let inWindow = false;
+  let away = true, awaySince = 0; // the window has lost him: more than half of him is out
   let flights: Animation[] = [];
   let restUntil = performance.now() + opts.firstJumpMs;
   let lastTouch = performance.now();
@@ -64,6 +62,7 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
   function liveIn(next: boolean) {
     const p = here();
     flights.forEach((f) => f.cancel());
+    pod.classList.remove('flying');
     layer.querySelectorAll('.pod-spark').forEach((s) => s.remove()); // their places belong to the old coordinates
     inWindow = next;
     layer.classList.toggle('in-window', next);
@@ -73,9 +72,10 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
 
   function landed() {
     pod.classList.remove('flying');
+    watch();
+    if (away) return; // the page scrolled during the jump
     rest();
     landedOnce = true;
-    if (!inWindow && !reduceMotion() && leaving()) return ride(0); // the page scrolled during the jump
     opts.onLanded();
   }
 
@@ -92,9 +92,9 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     }
   }
 
-  /** From where he is now to `to` (window coordinates), by a jump or, with reduced motion, by a fade. */
+  /** To `to` (window coordinates), by a jump or, with reduced motion, by a fade. */
   function go(to: Point, flip = false) {
-    const from = here(), o = offset();
+    const from = takeOff(), o = offset();
     flights.forEach((f) => f.cancel());
     const a = { x: from.x + o.x, y: from.y + o.y }, b = { x: to.x + o.x, y: to.y + o.y };
     pod.classList.add('flying');
@@ -111,60 +111,31 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     mine[0].finished.then(() => { if (flights === mine && !stopped) landed(); }, () => {}); // cancelled: a newer jump took over
   }
 
-  /** He comes in from the nearest side of the window when the page has scrolled him out of it. */
-  function enterFromSide(p: Point) {
-    const o = offset(), v = view(), { w, h } = size();
-    const gone = p.y < v.top || p.y - h > v.bottom || p.x + w < 0 || p.x - w > innerWidth;
-    if (gone) show({ x: (p.x < innerWidth / 2 ? -w : innerWidth + w) + o.x, y: Math.min(Math.max(p.y, v.top + h), v.bottom) + o.y });
+  /** Where a jump starts: from where he is, or, when the page has scrolled him out, from just outside the edge he left by. */
+  function takeOff(): Point {
+    const p = here(), { w, h } = size();
+    if (p.y > 0 && p.y - h < innerHeight) return p;
+    return { x: Math.min(Math.max(p.x, w / 2), innerWidth - w / 2), y: p.y <= 0 ? 0 : innerHeight + h };
   }
 
   /** While he has something to say he needs room for his line too. */
-  const roomToSpeak = (s: Spot, v: Box, things: Box[]) => {
+  const roomToSpeak = (s: Point, v: Box, things: Box[]) => {
     const side = s.x > innerWidth / 2 ? -1 : 1, { w, h } = size(), reach = w / 2 + 12 + opts.speechWidth();
     const words = { left: side < 0 ? s.x - reach : s.x, right: side < 0 ? s.x : s.x + reach, top: s.y - h, bottom: s.y - h / 3 };
     return words.left > v.left && words.right < v.right && isFree({ x: (words.left + words.right) / 2, y: words.bottom }, { w: words.right - words.left, h: words.bottom - words.top }, v, things);
   };
 
-  /** To the nearest of his places, or (`wander`) to another one. */
+  /** To the nearest of his places, or (`wander`) to another one; with none in view he stays where he is, or leaves if he covers something. */
   function jump(wander = false) {
-    const v = view(), things = busy(), p = here();
+    const v = view(), things = busy(), p = takeOff();
     let spots = freeSpots(v, ledges(), things, size());
     if (!landedOnce || pod.querySelector('.pod-speech')) { const roomy = spots.filter((s) => roomToSpeak(s, v, things)); if (roomy.length) spots = roomy; }
     const next = wander ? another(spots, p, Math.random) : nearest(spots, p);
-    if (!next) return rest();
-    if (Math.hypot(next.x - p.x, next.y - p.y) < 24) return landed(); // he is already there
-    enterFromSide(p);
+    if (!next && wander) return rest();
+    if (!next) { if (!away && covering()) go({ x: p.x, y: -8 }); return; }
+    if (!away && Math.hypot(next.x - p.x, next.y - p.y) < 24) return landed(); // he is already there
     go(next, wander && Math.random() < FLIP_CHANCE);
   }
-
-  /** The page is about to scroll him out: he lets go of it, slows down and drifts to the nearest side of the window. */
-  function ride(scrollSpeed: number) {
-    const v = view(), { h } = size(), inView = (y: number) => Math.min(Math.max(y, v.top + h), v.bottom);
-    liveIn(true);
-    pod.classList.add('riding', 'flying');
-    show({ x: at.x, y: inView(at.y) });
-    const to = nearest(sideSpots(v, size()), at)!;
-    let vx = 0, vy = Math.min(Math.max(-scrollSpeed, -FASTEST), FASTEST), last = performance.now();
-    const step = (now: number) => {
-      const ms = Math.min(Math.max(now - last, 0), 32);
-      last = now;
-      vx += ((to.x - at.x) * PULL * PULL - 2 * PULL * vx) * ms;
-      vy += ((to.y - at.y) * PULL * PULL - 2 * PULL * vy) * ms;
-      show({ x: at.x + vx * ms, y: inView(at.y + vy * ms) });
-      turn.style.transform = `rotate(${(vx * 12).toFixed(1)}deg)`; // he leans where he goes
-      riding = requestAnimationFrame(step);
-    };
-    riding = requestAnimationFrame(step);
-  }
-
-  function endRide() {
-    cancelAnimationFrame(riding);
-    riding = 0;
-    turn.style.transform = '';
-    pod.classList.remove('riding', 'flying');
-  }
-
-  const leaving = () => { const { y } = here(); return y - size().h < EDGE || y > innerHeight - EDGE; };
 
   function onPanel(): Point {
     const { w } = size();
@@ -173,11 +144,16 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
 
   const focused = () => keyboard && pod.matches(':focus-within');
 
-  /** Must he leave? Out of the window, or over something that was not there before. */
-  function unwelcome(): boolean {
-    const p = here(), box = boxAt(p, size());
-    const out = box.left < -2 || box.right > innerWidth + 2 || box.top < -2 || box.bottom > innerHeight + 2;
-    return out || !focused() && covered(p, size(), busy(), -5) > 0;
+  /** Is he over something that was not there before? */
+  const covering = () => !focused() && covered(here(), size(), busy(), -5) > 0;
+
+  /** Notes when the window loses him, and lets him rest when the page brings him back by itself. */
+  function watch() {
+    const { x, y } = here(), middle = y - size().h / 2;
+    const now = middle < 0 || middle > innerHeight || x < 0 || x > innerWidth;
+    if (now === away) return;
+    away = now;
+    if (away) awaySince = performance.now(); else if (landedOnce) rest();
   }
 
   const gesture = () => {
@@ -203,19 +179,14 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     }
     if (!landedOnce && performance.now() < restUntil) return;
     if (travelling()) return;
-    if (riding) {
-      const quiet = performance.now() - scrolledAt;
-      if (quiet < HURRY_MS || quiet < SETTLED_MS && !unwelcome()) return;
-      endRide();
-      liveIn(false);
-      return jump();
-    }
+    watch();
+    if (away && (performance.now() - awaySince < AWAY_MS || performance.now() - scrolledAt < SETTLED_MS)) return;
     const dozing = performance.now() - lastTouch > DOZE_MS;
     pod.classList.toggle('dozing', dozing);
     const look = moved || ++ticks % LOOK_EVERY === 0;
     moved = false;
-    if (!landedOnce || (look && unwelcome())) return jump();
-    if (dozing || held()) return;
+    if (look && (!landedOnce || away || covering())) return jump();
+    if (!landedOnce || away || dozing || held()) return;
     if (reduceMotion()) return;
     if (performance.now() > restUntil) jump(true);
     else if (!gestured && Math.random() < 0.02) gesture();
@@ -223,14 +194,11 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
 
   const touch = () => { lastTouch = performance.now(); pod.classList.remove('dozing'); };
   const onKey = () => { touch(); keyboard = true; };
-  let lastY = scrollY;
   const onScroll = () => {
     touch();
-    const now = performance.now(), speed = (scrollY - lastY) / Math.max(now - scrolledAt, 8);
-    lastY = scrollY;
-    scrolledAt = now;
+    scrolledAt = performance.now();
     moved = true;
-    if (landedOnce && !inWindow && !reduceMotion() && leaving() && !travelling()) ride(speed);
+    watch();
   };
   let looking = 0;
   const onPointer = (e: PointerEvent) => {
@@ -258,17 +226,16 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     cheer,
     perchOn(next) {
       if (next === panel) return;
-      endRide();
       follow.disconnect();
       panel = next;
       if (panel) follow.observe(panel);
       liveIn(!!next);
       landedOnce = true;
-      if (panel) go(onPanel(), false); else jump();
+      watch();
+      if (panel) go(onPanel()); else jump();
     },
     stop() {
       stopped = true;
-      endRide();
       follow.disconnect();
       window.clearInterval(timer);
       cancelAnimationFrame(looking);

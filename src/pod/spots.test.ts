@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { arcAt, arcFrames } from './jump';
-import { another, boxAt, covered, freeSpots, isFree, nearest, overlap, sideSpots } from './spots';
+import { another, boxAt, freeSpots, nearest, overlap } from './spots';
 
 const view = { left: 10, top: 80, right: 1270, bottom: 710 }, size = { w: 60, h: 80 };
 const title = { left: 100, top: 300, right: 700, bottom: 360 };
@@ -14,40 +14,25 @@ const title = { left: 100, top: 300, right: 700, bottom: 360 };
 describe('freeSpots', () => {
   it('has one place on a ledge, without covering it', () => {
     const spots = freeSpots(view, [title], [title], size);
-    expect(spots).toEqual([{ x: 400, y: 299, ledge: true }]);
+    expect(spots).toEqual([{ x: 400, y: 299 }]);
     expect(overlap(boxAt(spots[0], size), title)).toBe(0);
   });
-  it('with something right above the title goes to the sides of the window', () => {
+  it('has none when something is right above the title, or no ledge is in view', () => {
     const above = { left: 80, top: 240, right: 1200, bottom: 290 };
-    expect(freeSpots(view, [title], [title, above], size)).toEqual(sideSpots(view, size));
-  });
-  it('with the sides taken too, looks for open sky', () => {
-    const sides = [{ left: 0, top: 80, right: 120, bottom: 710 }, { left: 1160, top: 80, right: 1280, bottom: 710 }];
-    const spots = freeSpots(view, [], sides, size);
-    expect(spots.length).toBeGreaterThan(0);
-    for (const s of spots) expect(isFree(s, size, view, sides)).toBe(true);
-  });
-  it('with no room anywhere takes the place that covers least', () => {
-    const wall = { left: 0, top: 0, right: 1280, bottom: 720 }, half = { left: 0, top: 0, right: 640, bottom: 720 };
-    const [spot, ...rest] = freeSpots(view, [], [wall, half], size);
-    expect(rest).toEqual([]);
-    expect(spot.x).toBeGreaterThan(640);
-    expect(covered(spot, size, [wall])).toBeGreaterThan(0);
-  });
-  it('finds nothing in a window smaller than Pod', () => {
-    expect(freeSpots({ left: 0, top: 0, right: 40, bottom: 40 }, [], [], size)).toEqual([]);
+    expect(freeSpots(view, [title], [title, above], size)).toEqual([]);
+    expect(freeSpots(view, [{ ...title, top: 900, bottom: 960 }], [], size)).toEqual([]);
   });
 });
 
 describe('the next place', () => {
-  const spots = [{ x: 100, y: 300, ledge: true }, { x: 500, y: 300, ledge: true }, { x: 900, y: 600, ledge: false }];
+  const spots = [{ x: 100, y: 300 }, { x: 500, y: 300 }];
   it('is the nearest one when he must leave', () => {
     expect(nearest(spots, { x: 420, y: 300 })).toBe(spots[1]);
     expect(nearest([], spots[0])).toBeNull();
   });
-  it('is another of his own places when he feels like it, or none', () => {
+  it('is another one when he feels like it, or none', () => {
     for (let r = 0; r < 1; r += 0.1) expect(another(spots, spots[0], () => r)).toBe(spots[1]);
-    expect(another([spots[0], spots[2]], spots[0], () => 0)).toBeNull();
+    expect(another([spots[0]], spots[0], () => 0)).toBeNull();
   });
 });
 

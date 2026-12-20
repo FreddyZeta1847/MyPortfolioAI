@@ -2,8 +2,8 @@
  * e2e/pod.spec.ts
  *
  * Pod on the pages: he comes only after the hero, mostly stands still in one of a few places, never
- * covers what one reads or clicks, never leaves the window while the page scrolls, keeps still with
- * reduced motion, can be hidden, and if he breaks the site goes on.
+ * covers what one reads or clicks, comes back with one jump when the page scrolls him away, keeps
+ * still with reduced motion, can be hidden, and if he breaks the site goes on.
  */
 import type { Page } from '@playwright/test';
 import { test, expect, enterSpace } from './fixtures';
@@ -90,39 +90,81 @@ test('he comes back when the page scrolls him away', async ({ page }) => {
   }
 });
 
-/** Scrolls without a pause, like a steady finger: the longest time some of him was out of the window (ms), and his take-offs. */
-const scrollAlong = (page: Page, pxPerSecond: number) => page.evaluate((speed) => new Promise<{ cut: number; takeOffs: number }>((done) => {
-  const start = performance.now(), from = scrollY, pod = document.querySelector('.pod')!;
-  let whole = start, cut = 0, takeOffs = 0, wasFlying = false;
+/** Scrolls to a section in 0.7 s and watches him for 5 s more: how far he strayed from his place on the page before taking off,
+ * how long he had been out of the window by then, how far sideways he started from, and his take-offs. */
+const scrollAway = (page: Page, id: string) => page.evaluate((target) => new Promise<{ strayed: number; away: number; sideways: number; takeOffs: number }>((done) => {
+  const pod = document.querySelector('.pod')!, box = () => document.querySelector('.pod-stand')!.getBoundingClientRect();
+  const start = performance.now(), from = scrollY, to = document.getElementById(target)!.getBoundingClientRect().top + scrollY, home = box(), homeY = home.top + scrollY;
+  let strayed = 0, away = -1, sideways = 0, takeOffs = 0, goneAt = 0, wasFlying = false;
   const step = (now: number) => {
-    const r = document.querySelector('.pod-stand')!.getBoundingClientRect(), flying = pod.classList.contains('flying');
-    if (r.top > -2 && r.bottom < innerHeight + 2 && r.left > -2 && r.right < innerWidth + 2) whole = now;
-    cut = Math.max(cut, now - whole);
-    if (flying && !wasFlying) takeOffs++;
+    const r = box(), flying = pod.classList.contains('flying');
+    if (!takeOffs && !flying) {
+      strayed = Math.max(strayed, Math.hypot(r.left - home.left, r.top + scrollY - homeY));
+      goneAt = r.bottom < 0 || r.top > innerHeight ? goneAt || now : 0;
+    }
+    if (flying && !wasFlying && !takeOffs++) { away = goneAt ? now - goneAt : 0; sideways = Math.abs(r.left - home.left); }
     wasFlying = flying;
-    scrollTo({ top: from + ((now - start) / 1000) * speed, behavior: 'instant' });
-    const end = speed > 0 ? scrollY + innerHeight >= document.documentElement.scrollHeight - 2 : scrollY <= document.getElementById('work')!.offsetTop;
-    if (now - start > 5000 || end) done({ cut: Math.round(cut), takeOffs });
+    if (now - start < 750) scrollTo({ top: from + (to - from) * Math.min(1, (now - start) / 700), behavior: 'instant' });
+    if (now - start > 5700) done({ strayed: Math.round(strayed), away: Math.round(away), sideways: Math.round(sideways), takeOffs });
     else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-}), pxPerSecond);
+}), id);
 
-test('he stays in the window while the page scrolls, then lands with one jump', async ({ page }) => {
-  test.setTimeout(70_000);
+test('scrolled away he goes with the page, and a second later comes back with one jump from where he was', async ({ page }) => {
+  test.setTimeout(60_000);
   await enterSpace(page, 'work');
   await page.locator('#contact').waitFor();
   await landed(page);
-  for (const speed of [900, -2500, 3000, -900]) {
-    const { cut, takeOffs } = await scrollAlong(page, speed);
-    expect(cut, `at ${speed} px/s`).toBeLessThan(120);
-    expect(takeOffs, `at ${speed} px/s`).toBeLessThanOrEqual(1);
+  for (const id of ['education', 'work', 'contact']) {
+    const seen = await scrollAway(page, id);
+    expect(seen.strayed, id).toBeLessThan(3);
+    expect(seen.away, id).toBeGreaterThan(900);
+    expect(seen.away, id).toBeLessThan(2200);
+    expect(seen.sideways, id).toBeLessThan(12);
+    expect(seen.takeOffs, id).toBe(1);
     await landed(page);
-    await expect(page.locator('.pod.riding, .pod-layer.in-window')).toHaveCount(0); // back on the page
   }
 });
 
-test('his line is never cut by the window, even when he is carried along', async ({ page }) => {
+test('while one still sees him he does not jump, even when the edge cuts him a little', async ({ page }) => {
+  await enterSpace(page, 'work');
+  await page.locator('#contact').waitFor();
+  await page.evaluate(() => document.getElementById('contact')!.scrollIntoView({ behavior: 'instant' }));
+  await landed(page);
+  const before = await look(page);
+  await page.evaluate(() => { // until the bottom of the window cuts his feet
+    const r = document.querySelector('.pod-stand')!.getBoundingClientRect();
+    scrollBy({ top: r.bottom - innerHeight - 12, behavior: 'instant' });
+  });
+  await page.waitForTimeout(3500);
+  const after = await look(page);
+  expect(after).toMatchObject({ x: before!.x, y: before!.y, inside: false });
+});
+
+test('on the privacy page he never stays over the text', async ({ page }) => {
+  await enterSpace(page, 'contact');
+  await landed(page);
+  await page.locator('footer a[href="/privacy"]').click();
+  await page.locator('.privacy h1').waitFor();
+  await page.waitForTimeout(6000);
+  const now = await look(page);
+  expect(now!.inside ? now!.covered : 0).toBeLessThan(80);
+});
+
+test('with none of his places in view he stays out, and comes back when there is one', async ({ page }) => {
+  await enterSpace(page, 'work');
+  await page.locator('#contact').waitFor();
+  await landed(page);
+  const hidden = await page.addStyleTag({ content: 'h1, h2, .galaxy, .planet { visibility: hidden !important; }' });
+  const seen = await scrollAway(page, 'education');
+  expect(seen.takeOffs).toBe(0);
+  expect((await look(page))!.inside).toBe(false);
+  await hidden.evaluate((el) => (el as Element).remove());
+  await landed(page);
+});
+
+test('his line is never cut by the window, even when the page scrolls', async ({ page }) => {
   await enterSpace(page, 'work');
   await page.locator('#contact').waitFor();
   await page.locator('.pod-speech').waitFor({ timeout: 8000 });

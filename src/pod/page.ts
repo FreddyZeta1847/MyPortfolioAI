@@ -10,7 +10,7 @@ import type { Box } from './spots';
 
 const ROUND: [string, number][] = [['.galaxy', 0.28], ['.planet', 0.1], ['.sun', 0.2]]; // share trimmed from each side
 const SOLID = 'a[href], button, input, textarea, summary, dialog[open], img';
-const TITLES = 'h1, h2';
+const TITLES = 'h1, h2, .card .meta'; // .meta is the small line right above a project's title
 /** His places: the titles, four galaxies spread down the field, two planets. */
 const LEDGES = [TITLES, ...['blueprint', 'sift', 'az-mod', 'gameclaude'].map((slug) => `.galaxy[data-slug="${slug}"]`),
   '.planet:nth-of-type(1) .globe', '.planet:nth-of-type(4) .globe'].join();
@@ -32,7 +32,7 @@ function lines(node: Node): DOMRect[] {
 }
 
 const regions = (): Element[] =>
-  [...document.querySelectorAll('main > section, .topbar, .project-page')].filter((el) => onScreen(el.getBoundingClientRect()));
+  [...document.querySelectorAll('main > section, .topbar, .project-page, .privacy')].filter((el) => onScreen(el.getBoundingClientRect()));
 
 export function view(): Box {
   return { left: 10, right: document.documentElement.clientWidth - 10, top: 24, bottom: innerHeight - 24 };
@@ -61,6 +61,6 @@ export function ledges(): Box[] {
     const box = el.getBoundingClientRect();
     if (!el.matches(TITLES)) return trimmed(el, box);
     const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode(), line = words ? lines(words)[0] : box;
-    return { left: line.right - 60, top: line.top, right: line.right, bottom: line.bottom }; // the end of the title's first words
+    return { ...trimmed(el, line), left: line.right }; // over the end of the title's first words: further left is the site's name
   });
 }
