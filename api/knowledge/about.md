@@ -1,0 +1,13 @@
+<!-- The short sheet about Federico: only what the site's data does not say. EVERY LINE IS PUBLIC FOREVER:
+     Federico approves each one before it is pushed. Never here: salary figures, judgements on companies or
+     people, names of private clients, address, birth date, phone, email.
+     Still to be answered by Federico: how the work is split between him and AI agents and how he checks it;
+     what he looks for first; from when and how many hours a week; where, remote or relocation; what happens
+     with Payglobe after December 2026. Until then Pod says it does not know and points to the contacts. -->
+# About Federico
+
+## What he is open to
+Federico is open to internships, junior roles and freelance web work. He usually answers within a day. The best way to reach him is the Contact section of this site: copy email, LinkedIn, GitHub or phone.
+
+## This site
+Federico built this portfolio with React, TypeScript and Vite. It runs on Azure Static Web Apps. Pod, the assistant, answers with an Azure OpenAI model and a search over the site's data, the CV and the READMEs of the projects. The code is public on GitHub in the repository MyPortfolioAI.

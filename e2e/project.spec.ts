@@ -216,19 +216,12 @@ test('three-letter initials fit inside their small box in the stack', async ({ p
   expect(fits).toBe(true);
 });
 
-test('version fallback', async ({ page }) => {
-  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } }));
+test('the card shows the version of released projects only', async ({ page }) => {
   await page.goto('/projects/blueprint');
   await expect(page.locator('.meta .v')).toHaveText(`v${projects.find((p) => p.slug === 'blueprint')!.version!.known}`);
   await page.goto('/projects/jarvis');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.meta .v')).toHaveCount(0);
-});
-
-test('live version shows', async ({ page }) => {
-  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: { version: '9.9.9' }, headers: { 'access-control-allow-origin': '*' } }));
-  await page.goto('/projects/blueprint');
-  await expect(page.locator('.meta .v')).toHaveText('v9.9.9');
 });
 
 test('resize keeps the galaxy on stage', async ({ page }) => {

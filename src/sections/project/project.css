@@ -42,6 +42,8 @@ html[data-hop] .gal { view-transition-name: gal; }
 html[data-hop] .project-page .card { view-transition-name: var(--hop-name); view-transition-class: card; }
 html[data-hop] .project-page .back-btn { view-transition-name: back-pill; }
 html[data-hop] .project-page .next { view-transition-name: next-pill; }
+html[data-hop] .pod-layer { view-transition-name: pod; } /* Pod stays where he is while the sky rushes by */
+html[data-hop] .pod-chat[open] { view-transition-name: pod-chat; }
 ::view-transition { pointer-events: none; } /* a second "Next" can be pressed at once */
 html[data-hop]::view-transition-old(root), html[data-hop]::view-transition-old(sky) { display: none; }
 html[data-hop]::view-transition-new(root) { animation: none; }

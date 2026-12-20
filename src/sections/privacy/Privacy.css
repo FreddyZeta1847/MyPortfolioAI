@@ -1,0 +1,10 @@
+/* Privacy.css — the /privacy page: one quiet column of text on the night. */
+.privacy { max-width: 44rem; padding-block: 3rem 8rem; }
+.privacy h1 { margin: 3rem 0 0; font: 400 clamp(3rem, 8vw, 5rem)/1 var(--serif); }
+.privacy .lede { max-width: none; margin-top: 1.2rem; font-size: 1.12rem; color: var(--cream); }
+.privacy h2 { margin-top: 2.6rem; font-size: 1.8rem; }
+.privacy :is(p:not(.lede), dd) { margin-top: .7rem; color: rgba(246, 239, 228, .82); }
+.privacy dt { margin-top: 1.1rem; font-weight: 500; }
+.privacy dd { margin-top: .25rem; }
+.privacy a:not(.pill) { color: var(--cream); overflow-wrap: anywhere; }
+.privacy .measure { margin-top: 3rem; }

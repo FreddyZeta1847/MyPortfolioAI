@@ -167,7 +167,7 @@ function unspin(button: HTMLElement, overlay: HTMLElement, from: number): void {
 export function flyBack(slug: string): void {
   const button = document.querySelector<HTMLElement>(`.galaxy[data-slug="${slug}"]`);
   if (!button) return;
-  const focus = () => button.focus({ preventScroll: true });
+  const focus = () => { if (!document.activeElement?.closest('.pod-chat')) button.focus({ preventScroll: true }); }; // not while one is writing to Pod
   if (reduceMotion()) return focus();
   const rect = button.getBoundingClientRect();
   const overlay = makeOverlay(button, rect);

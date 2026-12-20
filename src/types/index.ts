@@ -22,8 +22,8 @@ export interface Project {
   technologies: string[];
   install?: string;        // one command to try it, when there is one
   flagship?: boolean;       // the main project: full-width banner cover and a "Flagship" badge
-  // Released projects: the JSON manifest in the repo whose `version` is read live
-  // (hooks/useVersion.ts), and the last known version, shown until then or if that fails.
+  // Released projects: the JSON manifest in the repo whose `version` is read when the site is built
+  // (build/versions.ts), and the last known version, shown in development or if that fails.
   version?: { file: string; known: string };
   githubUrl: string;
 }

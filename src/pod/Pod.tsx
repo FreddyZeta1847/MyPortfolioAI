@@ -1,0 +1,140 @@
+/**
+ * Pod.tsx
+ *
+ * Pod, the robot assistant, over every page except the hero: the character that jumps around
+ * (engine.ts moves it), the line he says once per visit, his chat, and "hide" for the rest of the visit.
+ * It stays mounted while pages change, so the conversation follows the visitor. Loaded by App as a
+ * separate chunk; if it fails, the site goes on without it.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMode } from '../lib/mode';
+import { askPod, READY, type Line } from './ask';
+import Chat from './Chat';
+import { startPod, type Pod as Engine } from './engine';
+import PodFigure from './PodFigure';
+import './pod.css';
+
+const HIDDEN = 'pod-hidden';
+const SPOKE = 'pod-spoke';
+const SPEECH_MS = 8000;
+const FIRST_JUMP_MS = 1500;
+const SPEECH_WIDTH = 236;
+
+// sessionStorage can be blocked: then he speaks again, or comes back after a reload
+const remembered = (key: string): boolean => { try { return sessionStorage.getItem(key) === '1'; } catch { return false; } };
+const remember = (key: string) => { try { sessionStorage.setItem(key, '1'); } catch { /* blocked */ } };
+
+/** The conversation: one question at a time, in memory only. */
+function useConversation(onAnswer: () => void) {
+  const [lines, setLines] = useState<Line[]>([]);
+  const [thinking, setThinking] = useState(false);
+  const [asleep, setAsleep] = useState(false);
+  const busy = useRef(false);
+  const said = useRef<Line[]>([]); // what the model should remember: refusals and errors are left out
+
+  const ask = useCallback(async (question: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    const asked: Line = { role: 'user', content: question };
+    const answered = (content: string): Line => ({ role: 'assistant', content });
+    const ready = READY.find((r) => r.question === question);
+    setLines((l) => [...l, asked]);
+    setThinking(!ready);
+    const reply = ready ? { text: ready.answer, ok: true } : await askPod([...said.current, asked]);
+    if (reply.ok) said.current = [...said.current, asked, answered(reply.text)];
+    if (!ready) setAsleep('asleep' in reply && !!reply.asleep);
+    setLines((l) => [...l, answered(reply.text)]);
+    setThinking(false);
+    busy.current = false;
+    if (reply.ok) onAnswer();
+  }, [onAnswer]);
+  return { lines, thinking, asleep, ask };
+}
+
+/** Esc closes the chat and nothing else, from anywhere, unless a modal panel is open above it. */
+function useEscape(open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.isComposing || document.querySelector('dialog:modal')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, close]);
+}
+
+function Character({ onHide }: { onHide: () => void }) {
+  const layer = useRef<HTMLDivElement>(null), pod = useRef<HTMLDivElement>(null);
+  const squash = useRef<HTMLDivElement>(null), turn = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const engine = useRef<Engine | null>(null);
+  const [open, setOpen] = useState(false);
+  const [speech, setSpeech] = useState<'' | 'left' | 'right'>('');
+  const cheer = useCallback(() => engine.current?.cheer(), []);
+  const { lines, thinking, asleep, ask } = useConversation(cheer);
+
+  useEffect(() => {
+    if (!layer.current || !pod.current || !squash.current || !turn.current) return;
+    let quiet = 0;
+    engine.current = startPod({ layer: layer.current, pod: pod.current, squash: squash.current, turn: turn.current }, {
+      firstJumpMs: FIRST_JUMP_MS, speechWidth: SPEECH_WIDTH,
+      onLanded: () => {
+        if (remembered(SPOKE)) return;
+        remember(SPOKE);
+        const x = pod.current!.getBoundingClientRect().left;
+        setSpeech(x > innerWidth / 2 ? 'left' : 'right');
+        quiet = window.setTimeout(() => setSpeech(''), SPEECH_MS);
+      },
+    });
+    return () => { window.clearTimeout(quiet); engine.current?.stop(); };
+  }, []);
+
+  const close = useCallback(() => {
+    dialog.current?.close();
+    setOpen(false);
+    engine.current?.perchOn(null);
+    button.current?.focus({ preventScroll: true });
+  }, []);
+  const show = () => {
+    if (open) return close();
+    remember(SPOKE);
+    setSpeech('');
+    setOpen(true);
+    dialog.current?.show();
+    dialog.current?.querySelector('textarea')?.focus({ preventScroll: true });
+    engine.current?.perchOn(dialog.current);
+  };
+  useEscape(open, close);
+
+  const mood = thinking ? 'thinking' : asleep && open ? 'asleep' : '';
+  return (
+    <>
+      <div className="pod-layer" ref={layer}>
+        {/* engine.ts owns the classes of .pod, React the moods on the stand */}
+        <div className="pod" ref={pod}>
+          <div className={`pod-stand ${mood}`}>
+            <div className="pod-squash" ref={squash}>
+              <div className="pod-turn" ref={turn}>
+                <button type="button" className="pod-button" ref={button} onClick={show} aria-expanded={open}
+                  aria-label={open ? 'Close the chat with Pod' : 'Ask Pod, an AI assistant, about Federico'}><PodFigure /></button>
+              </div>
+            </div>
+            {speech && <p className={`pod-speech ${speech}`} aria-hidden="true">I&apos;m an AI. Ask me about Federico&apos;s work.</p>}
+            {!open && <button type="button" className="pod-hide" onClick={onHide} aria-label="Hide Pod" title="Hide Pod">×</button>}
+          </div>
+        </div>
+      </div>
+      <Chat dialogRef={dialog} lines={lines} thinking={thinking} onAsk={(q) => void ask(q)} onClose={close} onHide={onHide} />
+    </>
+  );
+}
+
+export default function Pod() {
+  const inSpace = useMode() === 'space';
+  const [hidden, setHidden] = useState(() => remembered(HIDDEN));
+  const hide = useCallback(() => { remember(HIDDEN); setHidden(true); }, []);
+  return inSpace && !hidden ? <Character onHide={hide} /> : null;
+}
