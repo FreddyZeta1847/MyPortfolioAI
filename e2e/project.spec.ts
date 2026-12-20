@@ -52,13 +52,11 @@ test('unknown slug', async ({ page }) => {
 test('next project cycles through all ten', async ({ page }) => {
   await page.goto('/projects/blueprint');
   await page.evaluate(() => { (window as unknown as { __mark: number }).__mark = 1; });
-  const titles: string[] = [];
-  for (let i = 0; i < projects.length; i++) {
+  for (const next of [...projects.slice(1), projects[0]]) {
     await page.locator('.next').click();
-    await expect(page).toHaveURL(new RegExp(`/projects/${slugs[(i + 1) % slugs.length]}$`));
-    titles.push((await page.locator('h1').textContent()) ?? '');
+    await expect(page).toHaveURL(new RegExp(`/projects/${next.slug}$`));
+    await expect(page.locator('h1')).toHaveText(next.title);
   }
-  expect(titles).toEqual([...projects.slice(1), projects[0]].map((p) => p.title));
   expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
 });
 

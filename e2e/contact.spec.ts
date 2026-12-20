@@ -75,8 +75,8 @@ test('reach buttons have the right links', async ({ page }, info) => {
   }
 });
 
-test('footer shows only the copyright', async ({ page }) => {
-  await expect(page.locator('.core footer')).toHaveText('© 2026 Federico Santini');
+test('footer shows the copyright and the way to the privacy page', async ({ page }) => {
+  await expect(page.locator('.core footer')).toHaveText('© 2026 Federico SantiniPrivacy');
 });
 
 test('reduced motion: no rays, label swaps at once', async ({ page }) => {
