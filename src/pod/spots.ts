@@ -1,18 +1,17 @@
 /**
  * spots.ts
  *
- * Where Pod may stand, as plain geometry (no DOM here, see page.ts for the measuring): freeSpots()
- * tries the top edge of every ledge (a title, a pill, a planet) and a loose grid of open sky, and keeps
- * the places where Pod's box touches nothing one reads or clicks; pickSpot() chooses the next one,
- * not too near, not too far, not where it has just been. Coordinates are the window's; a spot is the
- * middle of Pod's feet.
+ * Where Pod may stand, as plain geometry (no DOM here, see page.ts for the measuring). He has few
+ * places: one on each ledge (a title, a planet, a galaxy), or else the two sides of the window, or else any open
+ * sky; freeSpots() keeps those where his box touches nothing one reads or clicks. nearest() and
+ * another() choose among them. Coordinates are the window's; a spot is the middle of Pod's feet.
  */
 export interface Box { left: number; top: number; right: number; bottom: number }
 export interface Spot { x: number; y: number; ledge: boolean }
 export interface Size { w: number; h: number }
 
 const AIR = 6; // room kept around Pod
-const LEDGE_CHANCE = 0.6;
+const TOUCH = -4; // on his own places his antenna may brush what is above
 
 export const boxAt = (s: { x: number; y: number }, { w, h }: Size): Box => ({ left: s.x - w / 2, top: s.y - h, right: s.x + w / 2, bottom: s.y });
 
@@ -30,15 +29,17 @@ export function covered(spot: { x: number; y: number }, size: Size, busy: Box[],
   return busy.reduce((sum, o) => sum + overlap(wide, o), 0);
 }
 
-export const isFree = (spot: { x: number; y: number }, size: Size, view: Box, busy: Box[]): boolean =>
-  inside(boxAt(spot, size), view) && covered(spot, size, busy) === 0;
+export const isFree = (spot: { x: number; y: number }, size: Size, view: Box, busy: Box[], air = AIR): boolean =>
+  inside(boxAt(spot, size), view) && covered(spot, size, busy, air) === 0;
 
-function candidates(view: Box, ledges: Box[], size: Size): Spot[] {
+const onLedge = (l: Box): Spot => ({ x: (l.left + l.right) / 2, y: l.top - 1, ledge: true });
+
+/** Half way up the window, at its left and right edge. */
+export const sideSpots = (view: Box, { w, h }: Size): Spot[] =>
+  [view.left + w / 2 + AIR, view.right - w / 2 - AIR].map((x) => ({ x, y: (view.top + h + view.bottom) / 2, ledge: false }));
+
+function openSky(view: Box, size: Size): Spot[] {
   const spots: Spot[] = [];
-  for (const l of ledges) {
-    const span = l.right - l.left;
-    for (const at of span > size.w * 2 ? [0.08, 0.35, 0.65, 0.92] : [0.5]) spots.push({ x: l.left + span * at, y: l.top - 1, ledge: true });
-  }
   const cols = Math.max(4, Math.floor((view.right - view.left) / 110)), rows = Math.max(4, Math.floor((view.bottom - view.top) / 110));
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -51,23 +52,23 @@ function candidates(view: Box, ledges: Box[], size: Size): Spot[] {
   return spots;
 }
 
-/** Every free spot; on a page with no room at all, the one that covers least. */
+/** The free places of the best kind there is; on a page with no room at all, the one that covers least. */
 export function freeSpots(view: Box, ledges: Box[], busy: Box[], size: Size): Spot[] {
-  const all = candidates(view, ledges, size).filter((s) => inside(boxAt(s, size), view));
-  const free = all.filter((s) => covered(s, size, busy) === 0);
-  if (free.length || !all.length) return free;
-  return [all.reduce((best, s) => (covered(s, size, busy) < covered(best, size, busy) ? s : best))];
+  const sky = openSky(view, size).filter((s) => inside(boxAt(s, size), view));
+  for (const kind of [ledges.map(onLedge), sideSpots(view, size), sky]) {
+    const free = kind.filter((s) => isFree(s, size, view, busy, s.ledge ? TOUCH : AIR));
+    if (free.length) return free;
+  }
+  return sky.length ? [sky.reduce((best, s) => (covered(s, size, busy) < covered(best, size, busy) ? s : best))] : [];
 }
 
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** The next spot: more often a ledge than open sky, sooner a near one; `recent` places are left alone if possible. */
-export function pickSpot(spots: Spot[], from: { x: number; y: number }, recent: { x: number; y: number }[], random: () => number): Spot | null {
-  const fresh = spots.filter((s) => distance(s, from) > 120 && recent.every((r) => distance(s, r) > 90));
-  const all = fresh.length ? fresh : spots;
-  const ledges = all.filter((s) => s.ledge);
-  const pool = ledges.length && random() < LEDGE_CHANCE ? ledges : all;
-  const weights = pool.map((s) => (distance(s, from) < 620 ? 2 : 1));
-  let left = random() * weights.reduce((a, b) => a + b, 0);
-  return pool.find((_s, i) => (left -= weights[i]) < 0) ?? pool[pool.length - 1] ?? null;
+export const nearest = (spots: Spot[], from: { x: number; y: number }): Spot | null =>
+  spots.reduce<Spot | null>((best, s) => (!best || distance(s, from) < distance(best, from) ? s : best), null);
+
+/** Another ledge than the one he is on, if there is one. */
+export function another(spots: Spot[], from: { x: number; y: number }, random: () => number): Spot | null {
+  const others = spots.filter((s) => s.ledge && distance(s, from) > 120);
+  return others[Math.floor(random() * others.length)] ?? null;
 }

@@ -19,7 +19,7 @@ const HIDDEN = 'pod-hidden';
 const SPOKE = 'pod-spoke';
 const SPEECH_MS = 8000;
 const FIRST_JUMP_MS = 1500;
-const SPEECH_WIDTH = 236;
+const speechWidth = () => Math.min(236, innerWidth / 2 - 32); // .pod-speech in pod.css, and its distance from him
 
 // sessionStorage can be blocked: then he speaks again, or comes back after a reload
 const remembered = (key: string): boolean => { try { return sessionStorage.getItem(key) === '1'; } catch { return false; } };
@@ -81,10 +81,10 @@ function Character({ engine, talk, onHide }: CharacterProps) {
     if (!layer.current || !pod.current || !squash.current || !turn.current) return;
     let quiet = 0;
     engine.current = startPod({ layer: layer.current, pod: pod.current, squash: squash.current, turn: turn.current }, {
-      firstJumpMs: FIRST_JUMP_MS, speechWidth: SPEECH_WIDTH,
+      firstJumpMs: FIRST_JUMP_MS, speechWidth,
       onLanded: () => {
         const r = button.current!.getBoundingClientRect(), side = r.left + r.right > innerWidth ? 'left' : 'right';
-        const fits = side === 'left' ? r.left > SPEECH_WIDTH : r.right + SPEECH_WIDTH < innerWidth;
+        const fits = side === 'left' ? r.left > speechWidth() : r.right + speechWidth() < innerWidth;
         // in this very frame: he has just become visible in his new place
         if (remembered(SPOKE)) return flushSync(() => setSpeech((now) => now && fits ? side : ''));
         if (!fits) return; // he will say it from the next place

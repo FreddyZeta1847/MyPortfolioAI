@@ -1,9 +1,9 @@
 /**
  * e2e/pod.spec.ts
  *
- * Pod on the pages: he comes only after the hero, jumps by himself, never covers what one reads or
- * clicks, follows the visitor when the page scrolls, keeps still with reduced motion, can be hidden,
- * and if he breaks the site goes on.
+ * Pod on the pages: he comes only after the hero, mostly stands still in one of a few places, never
+ * covers what one reads or clicks, never leaves the window while the page scrolls, keeps still with
+ * reduced motion, can be hidden, and if he breaks the site goes on.
  */
 import type { Page } from '@playwright/test';
 import { test, expect, enterSpace } from './fixtures';
@@ -49,8 +49,7 @@ test('he waits for the visitor to leave the hero, lands and says his line once',
 });
 
 for (const place of ['work', 'skills', 'experience', 'education', 'contact', '/projects/jarvis']) {
-  test(`he jumps around without covering anything: ${place}`, async ({ page }) => {
-    test.setTimeout(60_000);
+  test(`he stands still without covering anything: ${place}`, async ({ page }) => {
     if (place.startsWith('/')) await page.goto(place);
     else {
       await enterSpace(page);
@@ -60,15 +59,26 @@ for (const place of ['work', 'skills', 'experience', 'education', 'contact', '/p
     await landed(page);
     const spots = new Set<string>();
     let covering = 0;
-    await expect.poll(async () => {
+    for (let i = 0; i < 40; i++) { // ten seconds
       const now = await look(page);
       if (now?.inside) spots.add(`${now.x},${now.y}`);
       covering = now && now.covered > 80 ? covering + 1 : 0;
       expect(covering, `covers something for too long at ${now?.x},${now?.y}`).toBeLessThan(8); // a moment is fine: he leaves
-      return spots.size;
-    }, { timeout: 35_000, intervals: [250] }).toBeGreaterThanOrEqual(3);
+      await page.waitForTimeout(250);
+    }
+    expect(spots.size).toBeLessThanOrEqual(2); // two: something appeared where he had landed
   });
 }
+
+test('now and then he jumps to another of his places', async ({ page }) => {
+  test.setTimeout(70_000);
+  await enterSpace(page);
+  await page.locator('#skills').waitFor();
+  await page.evaluate(() => document.getElementById('skills')!.scrollIntoView({ behavior: 'instant' }));
+  await landed(page);
+  const first = await look(page);
+  await expect.poll(async () => { const now = await look(page); return !!now?.inside && Math.hypot(now.x - first!.x, now.y - first!.y) > 100; }, { timeout: 45_000, intervals: [500] }).toBe(true);
+});
 
 test('he comes back when the page scrolls him away', async ({ page }) => {
   await enterSpace(page);
@@ -80,28 +90,36 @@ test('he comes back when the page scrolls him away', async ({ page }) => {
   }
 });
 
-/** Scrolls without a pause, like a steady finger, and returns the longest time he was out of the window (ms). */
-const longestAbsence = (page: Page, pxPerSecond: number) => page.evaluate((speed) => new Promise<number>((done) => {
-  const start = performance.now(), from = scrollY;
-  let seen = start, worst = 0;
+/** Scrolls without a pause, like a steady finger: the longest time some of him was out of the window (ms), and his take-offs. */
+const scrollAlong = (page: Page, pxPerSecond: number) => page.evaluate((speed) => new Promise<{ cut: number; takeOffs: number }>((done) => {
+  const start = performance.now(), from = scrollY, pod = document.querySelector('.pod')!;
+  let whole = start, cut = 0, takeOffs = 0, wasFlying = false;
   const step = (now: number) => {
-    const r = document.querySelector('.pod-stand')!.getBoundingClientRect(), middle = (r.top + r.bottom) / 2;
-    if (middle > 0 && middle < innerHeight && r.right > 0 && r.left < innerWidth) seen = now;
-    worst = Math.max(worst, now - seen);
+    const r = document.querySelector('.pod-stand')!.getBoundingClientRect(), flying = pod.classList.contains('flying');
+    if (r.top > -2 && r.bottom < innerHeight + 2 && r.left > -2 && r.right < innerWidth + 2) whole = now;
+    cut = Math.max(cut, now - whole);
+    if (flying && !wasFlying) takeOffs++;
+    wasFlying = flying;
     scrollTo({ top: from + ((now - start) / 1000) * speed, behavior: 'instant' });
-    if (now - start > 5000 || scrollY + innerHeight >= document.documentElement.scrollHeight - 2) done(Math.round(worst));
+    const end = speed > 0 ? scrollY + innerHeight >= document.documentElement.scrollHeight - 2 : scrollY <= document.getElementById('work')!.offsetTop;
+    if (now - start > 5000 || end) done({ cut: Math.round(cut), takeOffs });
     else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }), pxPerSecond);
 
-test('he flies along while the page scrolls, then lands', async ({ page }) => {
+test('he stays in the window while the page scrolls, then lands with one jump', async ({ page }) => {
+  test.setTimeout(70_000);
   await enterSpace(page, 'work');
   await page.locator('#contact').waitFor();
   await landed(page);
-  expect(await longestAbsence(page, 900)).toBeLessThan(700);
-  await landed(page);
-  await expect(page.locator('.pod.riding, .pod-layer.in-window')).toHaveCount(0); // back on the page
+  for (const speed of [900, -2500, 3000, -900]) {
+    const { cut, takeOffs } = await scrollAlong(page, speed);
+    expect(cut, `at ${speed} px/s`).toBeLessThan(120);
+    expect(takeOffs, `at ${speed} px/s`).toBeLessThanOrEqual(1);
+    await landed(page);
+    await expect(page.locator('.pod.riding, .pod-layer.in-window')).toHaveCount(0); // back on the page
+  }
 });
 
 test('his line is never cut by the window, even when he is carried along', async ({ page }) => {

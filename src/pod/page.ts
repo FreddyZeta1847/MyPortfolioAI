@@ -2,15 +2,18 @@
  * page.ts
  *
  * Reads the page for Pod, in window coordinates: view() is the part of the window he may use, busy()
- * every line of text, control and picture on screen now (Pod never covers them), ledges() the things he
- * likes to stand on. Galaxies and planets are big round buttons, mostly empty at the edges, so only
+ * every line of text, control and picture on screen now (Pod never covers them), ledges() the few things
+ * he stands on. Galaxies and planets are big round buttons, mostly empty at the edges, so only
  * their middle counts as busy.
  */
 import type { Box } from './spots';
 
 const ROUND: [string, number][] = [['.galaxy', 0.28], ['.planet', 0.1], ['.sun', 0.2]]; // share trimmed from each side
 const SOLID = 'a[href], button, input, textarea, summary, dialog[open], img';
-const LEDGES = 'h1, h2, h3, .lede, .hook, .pill, .planet, .galaxy .name, .facts > div, .go, .more, .reach a, .moon';
+const TITLES = 'h1, h2';
+/** His places: the titles, four galaxies spread down the field, two planets. */
+const LEDGES = [TITLES, ...['blueprint', 'sift', 'az-mod', 'gameclaude'].map((slug) => `.galaxy[data-slug="${slug}"]`),
+  '.planet:nth-of-type(1) .globe', '.planet:nth-of-type(4) .globe'].join();
 const OURS = '.pod-layer';
 
 const onScreen = (r: Box) => r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && r.right - r.left > 1 && r.bottom - r.top > 1;
@@ -32,8 +35,7 @@ const regions = (): Element[] =>
   [...document.querySelectorAll('main > section, .topbar, .project-page')].filter((el) => onScreen(el.getBoundingClientRect()));
 
 export function view(): Box {
-  const bar = document.querySelector('.topbar, .project-page .back-btn')?.getBoundingClientRect().bottom ?? 0;
-  return { left: 10, right: document.documentElement.clientWidth - 10, top: Math.max(10, Math.min(bar, 90)), bottom: innerHeight - 10 };
+  return { left: 10, right: document.documentElement.clientWidth - 10, top: 24, bottom: innerHeight - 24 };
 }
 
 export function busy(): Box[] {
@@ -56,8 +58,9 @@ export function busy(): Box[] {
 export function ledges(): Box[] {
   const found = regions().flatMap((region) => [...region.querySelectorAll(LEDGES)]);
   return found.filter((el) => onScreen(el.getBoundingClientRect()) && visible(el)).map((el) => {
-    const first = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
-    const text = el.matches('h1, h2, h3, .lede, .hook') && first ? lines(first)[0] : null;
-    return text ?? el.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    if (!el.matches(TITLES)) return trimmed(el, box);
+    const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode(), line = words ? lines(words)[0] : box;
+    return { left: line.right - 60, top: line.top, right: line.right, bottom: line.bottom }; // the end of the title's first words
   });
 }
