@@ -10,4 +10,4 @@
 Federico is open to internships, junior roles and freelance web work. He usually answers within a day. The best way to reach him is the Contact section of this site: copy email, LinkedIn, GitHub or phone.
 
 ## This site
-Federico built this portfolio with React, TypeScript and Vite. It runs on Azure Static Web Apps. Pod, the assistant, answers with an Azure OpenAI model and a search over the site's data, the CV and the READMEs of the projects. The code is public on GitHub in the repository MyPortfolioAI.
+Federico built this portfolio with React, TypeScript and Vite. It runs on Azure Static Web Apps. Pod, the assistant, uses RAG (retrieval-augmented generation): a hybrid search, by meaning and by words, over the site's data, the CV and the READMEs of the projects, and an Azure OpenAI model that writes the answer. The endpoint is an Azure Function with a hard monthly limit on messages. The code is public on GitHub in the repository MyPortfolioAI.
