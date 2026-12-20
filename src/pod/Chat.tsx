@@ -95,18 +95,20 @@ export default function Chat({ dialogRef, lines, thinking, onAsk, onClose, onHid
         <h2 id="pod-name">Pod <small>AI assistant</small></h2>
         <button type="button" className="pod-x" onClick={onClose} aria-label="Close the chat">×</button>
       </header>
-      <div className="pod-log" role="log" aria-label="Conversation with Pod" tabIndex={0} ref={log}>
-        <p id="pod-hello">Hi, I&apos;m Pod, an AI assistant. Ask me about Federico&apos;s projects, skills or experience.</p>
-        {lines.map((l, i) => (l.role === 'user'
-          ? <p key={i} className="pod-question"><span className="pod-sr">You asked: </span>{l.content}</p>
-          : <Answer key={i} content={l.content} onFollow={() => { if (phone()) onClose(); }} />))}
-        {thinking && <p className="pod-wait">Looking through the atlas…</p>}
+      <div className="pod-scroll" tabIndex={0} role="region" aria-label="Conversation with Pod" ref={log}>
+        <div role="log">
+          <p id="pod-hello">Hi, I&apos;m Pod, an AI assistant. Ask me about Federico&apos;s projects, skills or experience.</p>
+          {lines.map((l, i) => (l.role === 'user'
+            ? <p key={i} className="pod-question"><span className="pod-sr">You asked: </span>{l.content}</p>
+            : <Answer key={i} content={l.content} onFollow={() => { if (phone()) onClose(); }} />))}
+          {thinking && <p className="pod-wait">Looking through the atlas…</p>}
+        </div>
+        {ready.length > 0 && !thinking && (
+          <ul className="pod-ready" aria-label="Questions to start from">
+            {ready.map((r) => <li key={r.question}><button type="button" onClick={() => onAsk(r.question)}>{r.question}</button></li>)}
+          </ul>
+        )}
       </div>
-      {ready.length > 0 && !thinking && (
-        <ul className="pod-ready" aria-label="Questions to start from">
-          {ready.map((r) => <li key={r.question}><button type="button" onClick={() => onAsk(r.question)}>{r.question}</button></li>)}
-        </ul>
-      )}
       <Question thinking={thinking} onAsk={onAsk} />
       <p className="pod-notice">
         Pod is an AI and can be wrong. Please don&apos;t share personal or confidential details. This site doesn&apos;t save your chat.{' '}

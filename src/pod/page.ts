@@ -2,15 +2,15 @@
  * page.ts
  *
  * Reads the page for Pod, in window coordinates: view() is the part of the window he may use, busy()
- * every line of text and every control on screen now (Pod never covers them), ledges() the things he
+ * every line of text, control and picture on screen now (Pod never covers them), ledges() the things he
  * likes to stand on. Galaxies and planets are big round buttons, mostly empty at the edges, so only
  * their middle counts as busy.
  */
 import type { Box } from './spots';
 
 const ROUND: [string, number][] = [['.galaxy', 0.28], ['.planet', 0.1], ['.sun', 0.2]]; // share trimmed from each side
-const CONTROLS = 'a[href], button, input, textarea, summary, dialog[open]';
-const LEDGES = 'h1, h2, .lede, .hook, .pill, .planet, .galaxy .name, .facts > div, .go, .more, .reach a, .moon';
+const SOLID = 'a[href], button, input, textarea, summary, dialog[open], img';
+const LEDGES = 'h1, h2, h3, .lede, .hook, .pill, .planet, .galaxy .name, .facts > div, .go, .more, .reach a, .moon';
 const OURS = '.pod-layer';
 
 const onScreen = (r: Box) => r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && r.right - r.left > 1 && r.bottom - r.top > 1;
@@ -45,7 +45,7 @@ export function busy(): Box[] {
       if (!parent || !walker.currentNode.textContent?.trim() || !onScreen(parent.getBoundingClientRect()) || !visible(parent)) continue;
       boxes.push(...lines(walker.currentNode).filter(onScreen));
     }
-    for (const el of region.querySelectorAll(CONTROLS)) {
+    for (const el of region.querySelectorAll(SOLID)) {
       const r = el.getBoundingClientRect();
       if (onScreen(r) && !el.closest(OURS) && visible(el)) boxes.push(trimmed(el, r));
     }
@@ -57,7 +57,7 @@ export function ledges(): Box[] {
   const found = regions().flatMap((region) => [...region.querySelectorAll(LEDGES)]);
   return found.filter((el) => onScreen(el.getBoundingClientRect()) && visible(el)).map((el) => {
     const first = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
-    const text = el.matches('h1, h2, .lede, .hook') && first ? lines(first)[0] : null;
+    const text = el.matches('h1, h2, h3, .lede, .hook') && first ? lines(first)[0] : null;
     return text ?? el.getBoundingClientRect();
   });
 }

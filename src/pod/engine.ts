@@ -23,8 +23,11 @@ export interface Pod {
   stop(): void;
 }
 
-const CHECK_MS = 900;
-const REST_MS = [4200, 8200];
+const TICK_MS = 300;
+const LOOK_EVERY = 4; // ticks between two looks at what is under him, when nothing scrolled
+const REST_MS = [2600, 5600];
+const AGAIN_MS = 180; // now and then he goes straight on, two jumps in a row
+const AGAIN_CHANCE = 0.3;
 const DOZE_MS = 75_000;
 const NEAR = 90;
 const FLIP_CHANCE = 0.3;
@@ -46,7 +49,13 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
   const offset = (): Point => (panel ? { x: 0, y: 0 } : { x: scrollX, y: scrollY });
   const here = (): Point => { const r = squash.parentElement!.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom }; };
   const show = (p: Point) => { at = p; pod.style.transform = `translate(${p.x}px, ${p.y}px)`; };
-  const rest = () => { restUntil = performance.now() + between(REST_MS); };
+  let inARow = 0, gestured = false;
+  const rest = () => {
+    const again = landedOnce && inARow < 2 && Math.random() < AGAIN_CHANCE;
+    inARow = again ? inARow + 1 : 0;
+    gestured = false;
+    restUntil = performance.now() + (again ? AGAIN_MS : between(REST_MS));
+  };
   const flying = () => flights.some((f) => f.playState === 'running');
 
   function landed() {
@@ -126,9 +135,8 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
   }
 
   const gesture = () => {
-    if (reduceMotion() || Math.random() < 0.55) return;
-    const name = Math.random() < 0.6 ? 'wave' : 'hop';
-    if (name === 'wave') { pod.classList.add('wave'); setTimeout(() => pod.classList.remove('wave'), 1500); } else cheer();
+    gestured = true;
+    if (Math.random() < 0.6) { pod.classList.add('wave'); setTimeout(() => pod.classList.remove('wave'), 1500); } else cheer();
   };
 
   function cheer() {
@@ -139,7 +147,7 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
 
   const held = () => pod.matches(':hover, :focus-within') || Math.hypot(pointer.x - here().x, pointer.y - here().y + size().h / 2) < NEAR;
 
-  let scrolledAt = 0;
+  let scrolledAt = 0, ticks = 0, moved = true;
   function tick() {
     if (document.hidden || flying() || performance.now() - scrolledAt < 160) return;
     if (panel) { // the panel moved (resize, keyboard)
@@ -151,15 +159,17 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     if (document.querySelector('.fly-layer, dialog:modal') || document.documentElement.dataset.hop) return; // the page is travelling
     const dozing = performance.now() - lastTouch > DOZE_MS;
     pod.classList.toggle('dozing', dozing);
-    if (!landedOnce || (!pod.matches(':focus-within') && unwelcome())) return jump();
+    const look = moved || ++ticks % LOOK_EVERY === 0;
+    moved = false;
+    if (!landedOnce || (look && !pod.matches(':focus-within') && unwelcome())) return jump();
     if (dozing || held()) return;
     if (reduceMotion()) return;
     if (performance.now() > restUntil) jump();
-    else if (restUntil - performance.now() > 2200 && Math.random() < 0.3) gesture();
+    else if (!gestured && restUntil - performance.now() > 1600 && Math.random() < 0.2) gesture();
   }
 
   const touch = () => { lastTouch = performance.now(); pod.classList.remove('dozing'); };
-  const onScroll = () => { touch(); scrolledAt = performance.now(); };
+  const onScroll = () => { touch(); scrolledAt = performance.now(); moved = true; };
   let looking = 0;
   const onPointer = (e: PointerEvent) => {
     touch();
@@ -172,8 +182,11 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     });
   };
 
+  /** The panel grows with the conversation: he stays on its edge. */
+  const follow = new ResizeObserver(() => { if (panel && !flying()) show(onPanel()); });
+
   show(at);
-  const timer = window.setInterval(tick, CHECK_MS / 3);
+  const timer = window.setInterval(tick, TICK_MS);
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('pointermove', onPointer, { passive: true });
   addEventListener('keydown', touch);
@@ -184,7 +197,9 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
       if (next === panel) return;
       const p = here(); // where he is in the window, before his coordinates change
       flights.forEach((f) => f.cancel());
+      follow.disconnect();
       panel = next;
+      if (panel) follow.observe(panel);
       layer.classList.toggle('in-window', !!next);
       const o = offset();
       show({ x: p.x + o.x, y: p.y + o.y });
@@ -194,6 +209,7 @@ export function startPod({ pod, squash, turn, layer }: Parts, opts: { firstJumpM
     },
     stop() {
       stopped = true;
+      follow.disconnect();
       window.clearInterval(timer);
       cancelAnimationFrame(looking);
       flights.forEach((f) => f.cancel());

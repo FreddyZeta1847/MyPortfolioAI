@@ -3,11 +3,20 @@
  *
  * Shared Playwright helpers for every spec: `test` fails on any console error or page error,
  * and `enterSpace(page, section?)` opens the home page straight in space (skipping the hero
- * tunnel through the dev-only `window.__setMode`) and optionally scrolls to a section.
+ * tunnel through the dev-only `window.__setMode`) and optionally scrolls to a section. Pod, who
+ * jumps around, is hidden unless a spec asks for him with `test.use({ pod: true })`.
  */
 import { test as base, expect, type Page } from '@playwright/test';
 
-export const test = base.extend<{ consoleErrors: string[] }>({
+export const test = base.extend<{ consoleErrors: string[]; pod: boolean; podHidden: void }>({
+  pod: [false, { option: true }],
+  podHidden: [
+    async ({ page, pod }, use) => {
+      if (!pod) await page.addInitScript(() => { try { sessionStorage.setItem('pod-hidden', '1'); } catch { /* about:blank */ } });
+      await use();
+    },
+    { auto: true },
+  ],
   consoleErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];

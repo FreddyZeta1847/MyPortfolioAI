@@ -12,6 +12,7 @@ export interface Spot { x: number; y: number; ledge: boolean }
 export interface Size { w: number; h: number }
 
 const AIR = 6; // room kept around Pod
+const LEDGE_CHANCE = 0.6;
 
 export const boxAt = (s: { x: number; y: number }, { w, h }: Size): Box => ({ left: s.x - w / 2, top: s.y - h, right: s.x + w / 2, bottom: s.y });
 
@@ -60,11 +61,13 @@ export function freeSpots(view: Box, ledges: Box[], busy: Box[], size: Size): Sp
 
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** The next spot: ledges three times as likely as open sky; `recent` places are left alone if possible. */
+/** The next spot: more often a ledge than open sky, sooner a near one; `recent` places are left alone if possible. */
 export function pickSpot(spots: Spot[], from: { x: number; y: number }, recent: { x: number; y: number }[], random: () => number): Spot | null {
   const fresh = spots.filter((s) => distance(s, from) > 120 && recent.every((r) => distance(s, r) > 90));
-  const pool = fresh.length ? fresh : spots;
-  const weights = pool.map((s) => (s.ledge ? 3 : 1) * (distance(s, from) < 620 ? 2 : 1));
+  const all = fresh.length ? fresh : spots;
+  const ledges = all.filter((s) => s.ledge);
+  const pool = ledges.length && random() < LEDGE_CHANCE ? ledges : all;
+  const weights = pool.map((s) => (distance(s, from) < 620 ? 2 : 1));
   let left = random() * weights.reduce((a, b) => a + b, 0);
   return pool.find((_s, i) => (left -= weights[i]) < 0) ?? pool[pool.length - 1] ?? null;
 }
