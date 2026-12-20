@@ -5,7 +5,8 @@
  * the model is called. Limits: a message cap per month, a tenth of what is left per day, 40 a day and 6 a
  * minute per visitor. Two requests at once are told apart by the row's version (etag): the second one
  * reads again. When the row cannot be read or written nobody gets an answer, so a fault never costs money.
- * Only numbers are kept, plus today's visitor codes, emptied by the first message of the next day.
+ * Only numbers are kept, plus today's visitor codes, emptied by the first message of a following day, also
+ * when that day opens a new month and so a new row.
  */
 export interface Row {
   count: number; day: string; dayCount: number; dayCap: number;
@@ -21,7 +22,7 @@ export interface Store {
 export type Refusal = 'off' | 'asleep_month' | 'asleep_day' | 'visitor_limit' | 'too_fast' | 'counter_down';
 
 export const LIMITS = { month: 2_500, dayShare: 0.1, visitorDay: 40, visitorMinute: 6 };
-const TRIES = 6;
+const TRIES = 12;
 
 /** The day in Italy, "2026-12-20": months and days turn at Federico's midnight. */
 export const dayOf = (now: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(now);
@@ -61,11 +62,27 @@ async function change(store: Store, now: Date, edit: (row: Row) => Row | Refusal
   return 'counter_down';
 }
 
+/** Empties the codes left in the last month that had messages: its own row is not written again. */
+async function forgetLastMonth(store: Store, month: string): Promise<void> {
+  const [year, number] = month.split('-').map(Number);
+  for (let back = 1; back <= 12; back++) {
+    const key = new Date(Date.UTC(year, number - 1 - back, 1)).toISOString().slice(0, 7);
+    const found = await store.read(key);
+    if (!found) continue;
+    if (Object.keys(found.row.visitors).length) await store.write(key, { ...found.row, visitors: {} }, found.etag);
+    return;
+  }
+}
+
 /** Books a message. null = go ahead. */
 export async function take(store: Store, visitor: string | null, now: Date): Promise<Refusal | null> {
   try {
     if (await store.isOff()) return 'off';
-    return await change(store, now, (row) => book(row, visitor, now));
+    let newDay = false;
+    const refusal = await change(store, now, (row) => { newDay = row.day !== dayOf(now); return book(row, visitor, now); });
+    // on every new day, so a failed try is made good the day after
+    if (!refusal && newDay) await forgetLastMonth(store, dayOf(now).slice(0, 7)).catch(() => null);
+    return refusal;
   } catch {
     return 'counter_down';
   }

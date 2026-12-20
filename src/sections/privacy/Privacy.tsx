@@ -38,21 +38,21 @@ export default function Privacy() {
       <p>Pod is an AI assistant: no person writes or reads the answers as you chat. Please don&apos;t type personal or confidential details. Pod doesn&apos;t need them.</p>
       <dl>
         <dt>Your messages</dt>
-        <dd>Your question, with up to three previous exchanges, goes to AI models on Microsoft&apos;s Azure OpenAI service, which find the relevant facts and write the answer. This site does not store the text. It stays in the open page, until you reload or close it. Microsoft does not use it to train its models. Its automatic abuse checks may keep messages they flag, and authorised Microsoft staff may read those. The three ready-made questions are answered in your browser and sent nowhere.</dd>
+        <dd>Your question, with up to three previous exchanges, goes to AI models on Microsoft&apos;s Azure OpenAI service, which find the relevant facts and write the answer. This site does not store the text. It stays in the open page, until you reload or close it. Microsoft does not use it to train its models. Its automatic abuse checks may keep messages they flag, and authorised Microsoft staff may read those. The three ready-made questions are answered in your browser; if you then ask something else, they go along as part of the earlier exchanges.</dd>
         <dt>Your IP address</dt>
         <dd>It becomes a scrambled code that changes every day and is used to limit how many messages one visitor can send. The address itself is not stored. The codes are erased when the first message of a following day arrives. The same code goes to Microsoft with your question, so that abuse can be told apart without knowing who you are.</dd>
         <dt>Counts</dt>
-        <dd>Monthly totals only: how many messages, errors and filtered messages, and how often Pod could not answer on a topic such as “availability”. They contain no text and say nothing about you.</dd>
+        <dd>Monthly totals only: how many messages, errors and filtered messages, and how often Pod could not answer on a topic such as “availability”. They contain no text, say nothing about you, and are kept to follow costs over time.</dd>
       </dl>
 
       <h2>Why, and on what basis</h2>
-      <p>To answer the questions you choose to ask, and to keep the service from being abused: in both cases the legal basis is legitimate interest (Article 6(1)(f) of the GDPR). Using Pod is optional, and everything he knows comes from what is already public on this site, in the CV and in the project READMEs.</p>
+      <p>To answer the questions you choose to ask, and to keep the service from being abused: in both cases the legal basis is legitimate interest (Article 6(1)(f) of the GDPR). Using Pod is optional: nothing on this site requires it. Pod takes no decisions about you. Everything he knows comes from what is already public on this site, in the CV and in the project READMEs.</p>
 
       <h2>Who receives the data, and where</h2>
       <p>Only Microsoft, which provides the hosting, the AI models and the small table with the counts. The AI resource and the table are in Sweden, and the model may process a message in other EU countries. Microsoft is a US company: for any access from outside the EU it relies on the EU–US Data Privacy Framework and on standard contractual clauses (<a href="https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA" {...OUT}>its data protection terms</a>).</p>
 
       <h2>Your rights</h2>
-      <p>You can ask for access to your data, for its correction or deletion, for limits on its use, and you can object to it. Write to the address above. As no conversation is stored and the codes last about a day, there will usually be nothing left to find, and the answer will say so. You can also complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it" {...OUT}>Garante per la protezione dei dati personali</a>.</p>
+      <p>You can ask for access to your data, for its correction or deletion, for limits on its use, and you can object to it. Write to the address above. As no conversation is stored and the codes are erased with the next day's first message, there will usually be nothing left to find, and the answer will say so. You can also complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it" {...OUT}>Garante per la protezione dei dati personali</a>.</p>
       <p className="measure">Last updated: 20 December 2026</p>
     </main>
   );

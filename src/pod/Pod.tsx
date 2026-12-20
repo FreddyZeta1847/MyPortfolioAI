@@ -3,10 +3,10 @@
  *
  * Pod, the robot assistant, over every page except the hero: the character that jumps around
  * (engine.ts moves it), the line he says once per visit, his chat, and "hide" for the rest of the visit.
- * It stays mounted while pages change, so the conversation follows the visitor. Loaded by App as a
- * separate chunk; if it fails, the site goes on without it.
+ * The conversation lives above the character, so it follows the visitor across pages and to the hero and
+ * back. Loaded by App as a separate chunk; if it fails, the site goes on without it.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { useMode } from '../lib/mode';
 import { askPod, READY, type Line } from './ask';
 import Chat from './Chat';
@@ -66,15 +66,15 @@ function useEscape(open: boolean, close: () => void) {
   }, [open, close]);
 }
 
-function Character({ onHide }: { onHide: () => void }) {
+interface CharacterProps { engine: MutableRefObject<Engine | null>; talk: ReturnType<typeof useConversation>; onHide: () => void }
+
+function Character({ engine, talk, onHide }: CharacterProps) {
   const layer = useRef<HTMLDivElement>(null), pod = useRef<HTMLDivElement>(null);
   const squash = useRef<HTMLDivElement>(null), turn = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const engine = useRef<Engine | null>(null);
   const [open, setOpen] = useState(false);
   const [speech, setSpeech] = useState<'' | 'left' | 'right'>('');
-  const cheer = useCallback(() => engine.current?.cheer(), []);
-  const { lines, thinking, asleep, ask } = useConversation(cheer);
+  const { lines, thinking, asleep, ask } = talk;
 
   useEffect(() => {
     if (!layer.current || !pod.current || !squash.current || !turn.current) return;
@@ -89,15 +89,15 @@ function Character({ onHide }: { onHide: () => void }) {
         quiet = window.setTimeout(() => setSpeech(''), SPEECH_MS);
       },
     });
-    return () => { window.clearTimeout(quiet); engine.current?.stop(); };
-  }, []);
+    return () => { window.clearTimeout(quiet); engine.current?.stop(); engine.current = null; };
+  }, [engine]);
 
   const close = useCallback(() => {
     dialog.current?.close();
     setOpen(false);
     engine.current?.perchOn(null);
     button.current?.focus({ preventScroll: true });
-  }, []);
+  }, [engine]);
   const show = () => {
     if (open) return close();
     remember(SPOKE);
@@ -136,5 +136,7 @@ export default function Pod() {
   const inSpace = useMode() === 'space';
   const [hidden, setHidden] = useState(() => remembered(HIDDEN));
   const hide = useCallback(() => { remember(HIDDEN); setHidden(true); }, []);
-  return inSpace && !hidden ? <Character onHide={hide} /> : null;
+  const engine = useRef<Engine | null>(null);
+  const talk = useConversation(useCallback(() => engine.current?.cheer(), []));
+  return inSpace && !hidden ? <Character engine={engine} talk={talk} onHide={hide} /> : null;
 }

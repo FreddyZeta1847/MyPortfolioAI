@@ -5,6 +5,7 @@
  * visitor's code.
  */
 import { describe, expect, it } from 'vitest';
+import { addressOf } from './address';
 import { book, dayOf, LIMITS, take, type Row } from './counter';
 import { networkOf, visitorCode } from './request';
 import { memoryStore } from './store';
@@ -33,11 +34,30 @@ describe('book', () => {
   });
 });
 
-it('never loses a message when many arrive at once', async () => {
+it('never loses a message when many arrive at once, over a slow table', async () => {
   const store = memoryStore();
-  const results = await Promise.all(Array.from({ length: 5 }, (_, i) => take(store, `v${i}`, NOW)));
-  expect(results).toEqual([null, null, null, null, null]);
-  expect(store.rows.get('2026-12')?.row.count).toBe(5);
+  const { read, write } = store;
+  const slow = () => new Promise((r) => setTimeout(r, 10));
+  store.read = async (m) => { await slow(); return read(m); };
+  store.write = async (m, r, e) => { await slow(); return write(m, r, e); };
+  const results = await Promise.all(Array.from({ length: 10 }, (_, i) => take(store, `v${i}`, NOW)));
+  expect(results).toEqual(Array(10).fill(null));
+  expect(store.rows.get('2026-12')?.row.count).toBe(10);
+});
+
+it('the first message of a new month empties the codes left in the last one, even after a silent month', async () => {
+  const store = memoryStore();
+  await take(store, 'old', new Date('2026-12-31T10:00:00Z'));
+  expect(Object.keys(store.rows.get('2026-12')!.row.visitors)).toEqual(['old']);
+  await take(store, 'new', new Date('2027-02-01T10:00:00Z'));
+  expect(store.rows.get('2026-12')?.row).toMatchObject({ count: 1, visitors: {} });
+  expect(Object.keys(store.rows.get('2027-02')!.row.visitors)).toEqual(['new']);
+});
+
+it('takes the address Azure adds, never the one a visitor can write', () => {
+  const header = (value: string | null) => () => value;
+  expect(addressOf(header('1.2.3.4, 203.0.113.9:5555'))).toBe('203.0.113.9:5555');
+  expect(addressOf(header(null))).toBeNull();
 });
 
 it('turns the day at midnight in Italy', () => {

@@ -110,6 +110,21 @@ test('without network he says so', async ({ page, consoleErrors }) => {
   consoleErrors.length = 0;
 });
 
+test('the conversation is still there after a trip back to the hero', async ({ page }) => {
+  await serve(page, 'It runs on Azure.');
+  await enterSpace(page);
+  await open(page);
+  await field(page).fill('Where does it run?');
+  await page.keyboard.press('Enter');
+  await expect(chat(page).locator('.pod-answer')).toHaveCount(1);
+  await page.evaluate(() => (window as unknown as { __setMode: (m: string) => void }).__setMode('hero'));
+  await expect(page.locator('.pod-layer')).toHaveCount(0);
+  await page.evaluate(() => (window as unknown as { __setMode: (m: string) => void }).__setMode('space'));
+  await page.waitForTimeout(2500);
+  await page.locator('.pod-button').dispatchEvent('click');
+  await expect(chat(page).locator('.pod-answer')).toHaveCount(1);
+});
+
 test('an open planet stays open while one talks to Pod', async ({ page }) => {
   await enterSpace(page, 'skills');
   await page.locator('.planet').first().click();
