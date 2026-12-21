@@ -1,8 +1,7 @@
 <!-- The short sheet about Federico: only what the site's data does not say. EVERY LINE IS PUBLIC FOREVER:
      Federico approves each one before it is pushed. Never here: salary figures, judgements on companies or
      people, names of private clients, address, birth date, phone, email.
-     Still to be answered by Federico: how he splits the work with AI agents in his other projects; what he
-     looks for first; from when and how many hours a week; where, remote or relocation; what happens with Payglobe after December 2026. Until then Pod says it does not know and points to the contacts. -->
+     What is not written here, Pod says he does not know and points to the contacts. -->
 # About Federico
 
 ## What he is open to
