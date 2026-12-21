@@ -11,16 +11,19 @@ import { networkOf, visitorCode } from './request';
 import { memoryStore } from './store';
 
 const NOW = new Date('2026-12-20T10:00:00Z');
-const row = (over: Partial<Row> = {}): Row => ({ count: 0, day: '2026-12-20', dayCount: 0, dayCap: 250, visitors: {}, filtered: 0, errors: 0, unknown: {}, ...over });
+const row = (over: Partial<Row> = {}): Row => ({ count: 0, day: '2026-12-20', dayCount: 0, dayCap: 50, visitors: {}, filtered: 0, errors: 0, unknown: {}, ...over });
 
 describe('book', () => {
   it('sleeps at the month\'s and at the day\'s cap', () => {
+    expect(LIMITS.visitorDay).toBeLessThanOrEqual(Math.ceil(LIMITS.month * LIMITS.dayShare) / 3); // one visitor never empties a fresh day
+    expect(LIMITS.month).toBe(500); // 500 × 0.01 € worst case = the 5 € cap with gpt-5.4-mini
     expect(book(row({ count: LIMITS.month }), 'v', NOW)).toBe('asleep_month');
-    expect(book(row({ dayCount: 250 }), 'v', NOW)).toBe('asleep_day');
+    expect(book(row({ count: LIMITS.month - 1 }), 'v', NOW)).not.toBe('asleep_month');
+    expect(book(row({ dayCount: 50 }), 'v', NOW)).toBe('asleep_day');
   });
   it('starts a new day with a tenth of what is left and no visitor codes', () => {
-    const next = book(row({ day: '2026-12-19', count: 1500, dayCount: 99, visitors: { old: { n: 40, minute: 0, inMinute: 1 } } }), 'v', NOW) as Row;
-    expect(next).toMatchObject({ day: '2026-12-20', count: 1501, dayCount: 1, dayCap: 100 });
+    const next = book(row({ day: '2026-12-19', count: 300, dayCount: 99, visitors: { old: { n: 40, minute: 0, inMinute: 1 } } }), 'v', NOW) as Row;
+    expect(next).toMatchObject({ day: '2026-12-20', count: 301, dayCount: 1, dayCap: 20 });
     expect(Object.keys(next.visitors)).toEqual(['v']);
   });
   it('lets six a minute through, then asks to slow down until the next minute', () => {

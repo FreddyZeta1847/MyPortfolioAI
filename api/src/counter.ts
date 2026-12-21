@@ -2,7 +2,7 @@
  * counter.ts
  *
  * The spending cap: one row per month says how many messages were used, and take() books one before
- * the model is called. Limits: a message cap per month, a tenth of what is left per day, 40 a day and 6 a
+ * the model is called. Limits: a message cap per month, a tenth of what is left per day, 15 a day and 6 a
  * minute per visitor. Two requests at once are told apart by the row's version (etag): the second one
  * reads again. When the row cannot be read or written nobody gets an answer, so a fault never costs money.
  * Only numbers are kept, plus today's visitor codes, emptied by the first message of a following day, also
@@ -21,7 +21,7 @@ export interface Store {
 }
 export type Refusal = 'off' | 'asleep_month' | 'asleep_day' | 'visitor_limit' | 'too_fast' | 'counter_down';
 
-export const LIMITS = { month: 2_500, dayShare: 0.1, visitorDay: 40, visitorMinute: 6 };
+export const LIMITS = { month: 500, dayShare: 0.1, visitorDay: 15, visitorMinute: 6 };
 const TRIES = 12;
 
 /** The day in Italy, "2026-12-20": months and days turn at Federico's midnight. */

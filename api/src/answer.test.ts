@@ -25,7 +25,7 @@ describe('answer', () => {
   it('answers, keeps the known link and counts one message', async () => {
     const p = parts();
     expect(await answer(ask(), p)).toEqual({ status: 200, text: 'A voice assistant. [[jarvis]]' });
-    expect(row(p)).toMatchObject({ count: 1, dayCount: 1, dayCap: 250 });
+    expect(row(p)).toMatchObject({ count: 1, dayCount: 1, dayCap: 50 });
   });
 
   it.each([
@@ -95,8 +95,9 @@ describe('answer', () => {
     const p = parts();
     await answer(ask(), p);
     const sent = chatBody(vi.mocked(p.chat).mock.calls[0][0]) as { messages: { content: unknown }[] };
-    expect(sent).toMatchObject({ store: false, reasoning_effort: 'none', max_completion_tokens: 400, prompt_cache_options: { mode: 'explicit' } });
-    expect(JSON.stringify(sent.messages[0])).toContain('prompt_cache_breakpoint');
+    expect(sent).toMatchObject({ store: false, reasoning_effort: 'none', max_completion_tokens: 400 });
+    expect(JSON.stringify(sent)).not.toContain('prompt_cache'); // gpt-5.4-mini answers 400 to the explicit cache options
+    expect(sent.messages[0]).toEqual({ role: 'system', content: vi.mocked(p.chat).mock.calls[0][0].system }); // the fixed part first: Azure caches the prefix
     expect(JSON.stringify(sent.messages[0])).not.toContain('What is Jarvis?');
     expect(sent.messages[1].content).toContain('Jarvis speaks.');
   });

@@ -82,7 +82,7 @@ npm run dev
 
 Open http://127.0.0.1:5173. Pod jumps around, but without his Azure settings he answers only the three ready-made questions.
 
-To try the real Pod you need the [Azure CLI](https://learn.microsoft.com/cli/azure/), logged in, and a resource group with an Azure OpenAI account (deployments `pod-chat` and `pod-embed`) and a storage account:
+To try the real Pod you need the [Azure CLI](https://learn.microsoft.com/cli/azure/), logged in, and a resource group with an Azure OpenAI account (deployments `pod-chat-mini` for gpt-5.4-mini and `pod-embed`) and a storage account:
 
 ```sh
 POD_GROUP=<your-group> node scripts/pod-env.mjs npm run dev

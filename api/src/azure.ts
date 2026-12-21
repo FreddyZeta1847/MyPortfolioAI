@@ -38,19 +38,18 @@ export async function embed(input: string[], timeoutMs = 60_000): Promise<number
   return (res as { data: { embedding: number[] }[] }).data.map((d) => d.embedding);
 }
 
-/** The request body: the cache ends with the fixed instructions, so nothing a visitor writes is cached. */
+/** The request body: the fixed instructions come first, so Azure caches them by itself (gpt-5.4-mini refuses the explicit cache options). */
 export function chatBody({ system, context, turns, visitor }: ChatInput): object {
   return {
     model: process.env.POD_CHAT_DEPLOYMENT,
     messages: [
-      { role: 'system', content: [{ type: 'text', text: system, prompt_cache_breakpoint: { mode: 'explicit' } }] },
+      { role: 'system', content: system },
       { role: 'system', content: context },
       ...turns,
     ],
     reasoning_effort: 'none',
     max_completion_tokens: MAX_TOKENS_OUT,
     store: false,
-    prompt_cache_options: { mode: 'explicit' },
     ...(visitor ? { safety_identifier: visitor } : {}),
   };
 }

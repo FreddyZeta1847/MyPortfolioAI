@@ -27,7 +27,7 @@ const env = {
   ...process.env,
   AZURE_OPENAI_ENDPOINT: `https://${account}.openai.azure.com`,
   AZURE_OPENAI_KEY: az(`cognitiveservices account keys list -g ${group} -n ${account} --query key1`),
-  POD_CHAT_DEPLOYMENT: 'pod-chat',
+  POD_CHAT_DEPLOYMENT: 'pod-chat-mini',
   POD_EMBED_DEPLOYMENT: 'pod-embed',
   POD_TABLE_URL: `https://${storage}.table.core.windows.net/pod?${token}`,
   POD_SECRET: process.env.POD_SECRET ?? randomBytes(32).toString('hex'),
