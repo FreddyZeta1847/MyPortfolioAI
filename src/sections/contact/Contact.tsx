@@ -2,10 +2,11 @@
  * Contact.tsx
  *
  * The "core" at the end of the page: headline, the "Copy email" daybreak button, three round
- * reach buttons (LinkedIn, GitHub, phone) and the footer with the copyright. Root id "contact".
+ * reach buttons (LinkedIn, GitHub, phone) and the footer with the copyright and the privacy link. Root id "contact".
  */
 import { useRef } from 'react';
 import { reachLinks, type ReachLink } from './links';
+import { followLink } from '../../lib/router';
 import { EMAIL, useCopyEmail } from './useCopyEmail';
 import './Contact.css';
 
@@ -40,7 +41,7 @@ export default function Contact() {
           {refused && <a className="text" href={`mailto:${EMAIL}`}>Open in your mail app</a>}
         </div>
         <ul className="reach">{reachLinks.map((l) => <Reach key={l.cls} link={l} />)}</ul>
-        <footer className="measure"><span>© 2026 Federico Santini</span></footer>
+        <footer className="measure"><span>© 2026 Federico Santini</span><a href="/privacy" onClick={(e) => followLink(e, '/privacy')}>Privacy</a></footer>
       </div>
     </section>
   );

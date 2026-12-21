@@ -3,9 +3,41 @@
 ├── .github/
 │   └── workflows/
 │       └── azure-static-web-apps-salmon-smoke-012fe4403.yml
+├── api/
+│   ├── knowledge/
+│   │   ├── about.md
+│   │   └── cv.md
+│   ├── src/
+│   │   ├── functions/
+│   │   │   └── ask.ts
+│   │   ├── address.ts
+│   │   ├── answer.test.ts
+│   │   ├── answer.ts
+│   │   ├── azure.ts
+│   │   ├── counter.test.ts
+│   │   ├── counter.ts
+│   │   ├── knowledge.json
+│   │   ├── live.ts
+│   │   ├── prompt.test.ts
+│   │   ├── prompt.ts
+│   │   ├── request.ts
+│   │   ├── search.ts
+│   │   ├── store.ts
+│   │   └── vector.ts
+│   ├── host.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── tsconfig.json
 ├── build/
+│   ├── devApi.ts
+│   ├── headers.test.ts
+│   ├── podIndex.test.ts
+│   ├── podIndex.ts
+│   ├── podKnowledge.ts
 │   ├── seo.test.ts
-│   └── seo.ts
+│   ├── seo.ts
+│   ├── versions.test.ts
+│   └── versions.ts
 ├── docs/
 │   └── screenshots/
 │       ├── education.png
@@ -16,6 +48,7 @@
 │       ├── skills.png
 │       └── work.png
 ├── e2e/
+│   ├── chat.spec.ts
 │   ├── contact.spec.ts
 │   ├── edge.spec.ts
 │   ├── experience.spec.ts
@@ -23,6 +56,7 @@
 │   ├── galaxies.spec.ts
 │   ├── hero.spec.ts
 │   ├── motion.spec.ts
+│   ├── pod.spec.ts
 │   ├── project.spec.ts
 │   ├── skills.spec.ts
 │   └── smoke.spec.ts
@@ -52,6 +86,8 @@
 │   ├── favicon.png
 │   ├── og.png
 │   └── staticwebapp.config.json
+├── scripts/
+│   └── pod-env.mjs
 ├── src/
 │   ├── data/
 │   │   ├── education.test.ts
@@ -61,19 +97,31 @@
 │   │   ├── projects.test.ts
 │   │   ├── projects.ts
 │   │   └── skills.ts
-│   ├── hooks/
-│   │   └── useVersion.ts
 │   ├── lib/
 │   │   ├── brandIcon.test.ts
 │   │   ├── BrandIcon.tsx
 │   │   ├── galaxy.test.ts
 │   │   ├── galaxy.ts
+│   │   ├── hop.ts
 │   │   ├── mode.ts
 │   │   ├── motion.ts
 │   │   ├── router.test.ts
 │   │   ├── router.ts
 │   │   ├── scrollTo.ts
 │   │   └── sky.ts
+│   ├── pod/
+│   │   ├── ask.test.ts
+│   │   ├── ask.ts
+│   │   ├── Chat.tsx
+│   │   ├── engine.ts
+│   │   ├── jump.ts
+│   │   ├── page.ts
+│   │   ├── pod.css
+│   │   ├── Pod.tsx
+│   │   ├── PodFigure.tsx
+│   │   ├── PodGuard.tsx
+│   │   ├── spots.test.ts
+│   │   └── spots.ts
 │   ├── sections/
 │   │   ├── contact/
 │   │   │   ├── Contact.css
@@ -105,6 +153,9 @@
 │   │   │   ├── tunnel.ts
 │   │   │   ├── useNavAway.ts
 │   │   │   └── warp.ts
+│   │   ├── privacy/
+│   │   │   ├── Privacy.css
+│   │   │   └── Privacy.tsx
 │   │   ├── project/
 │   │   │   ├── backdrop.test.ts
 │   │   │   ├── backdrop.ts

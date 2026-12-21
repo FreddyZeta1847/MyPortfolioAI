@@ -31,9 +31,10 @@ function useOpenPlanet(solar: React.RefObject<HTMLDivElement>, planets: React.Mu
     if (open === null) return;
     const close = () => setOpen(null);
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('click', close);
+    const click = (e: MouseEvent) => { if (!(e.target as Element).closest('.pod-layer, .pod-chat')) close(); }; // talking to Pod leaves the planet open
+    document.addEventListener('click', click);
     window.addEventListener('keydown', key);
-    return () => { document.removeEventListener('click', close); window.removeEventListener('keydown', key); };
+    return () => { document.removeEventListener('click', click); window.removeEventListener('keydown', key); };
   }, [open]);
 
   const toggle = (i: number) => (e: React.MouseEvent) => {

@@ -52,14 +52,37 @@ test('unknown slug', async ({ page }) => {
 test('next project cycles through all ten', async ({ page }) => {
   await page.goto('/projects/blueprint');
   await page.evaluate(() => { (window as unknown as { __mark: number }).__mark = 1; });
-  const titles: string[] = [];
-  for (let i = 0; i < projects.length; i++) {
+  for (const next of [...projects.slice(1), projects[0]]) {
     await page.locator('.next').click();
-    await expect(page).toHaveURL(new RegExp(`/projects/${slugs[(i + 1) % slugs.length]}$`));
-    titles.push((await page.locator('h1').textContent()) ?? '');
+    await expect(page).toHaveURL(new RegExp(`/projects/${next.slug}$`));
+    await expect(page.locator('h1')).toHaveText(next.title);
   }
-  expect(titles).toEqual([...projects.slice(1), projects[0]].map((p) => p.title));
   expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
+});
+
+const hopState = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const turn = document.querySelector('#project-gal canvas')?.getAnimations().find((a) => !(a instanceof CSSAnimation));
+  return { hop: document.documentElement.dataset.hop ?? null, from: (turn?.effect as KeyframeEffect | undefined)?.getKeyframes()[0].transform ?? null };
+});
+
+test('from project to project the disc turns in, and the other way round going back', async ({ page }) => {
+  await page.goto('/projects/blueprint');
+  await expect(page.locator('#project-gal canvas')).toHaveCount(1);
+  await page.locator('.next').click();
+  await expect.poll(() => hopState(page)).toEqual({ hop: 'next', from: 'rotate(-360deg)' });
+  await expect.poll(() => hopState(page)).toEqual({ hop: null, from: null });
+  await page.goBack();
+  await expect.poll(() => hopState(page)).toEqual({ hop: 'back', from: 'rotate(360deg)' });
+  await expect.poll(() => hopState(page)).toEqual({ hop: null, from: null });
+  await expect(page.locator('h1')).toHaveText('blueprint');
+});
+
+test('with reduced motion the next project is simply there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/blueprint');
+  await page.locator('.next').click();
+  await expect(page.locator('h1')).toHaveText(projects[1].title);
+  expect(await hopState(page)).toEqual({ hop: null, from: null });
 });
 
 test('the card fits one screen at this size', async ({ page }) => {
@@ -191,19 +214,12 @@ test('three-letter initials fit inside their small box in the stack', async ({ p
   expect(fits).toBe(true);
 });
 
-test('version fallback', async ({ page }) => {
-  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } }));
+test('the card shows the version of released projects only', async ({ page }) => {
   await page.goto('/projects/blueprint');
   await expect(page.locator('.meta .v')).toHaveText(`v${projects.find((p) => p.slug === 'blueprint')!.version!.known}`);
   await page.goto('/projects/jarvis');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('.meta .v')).toHaveCount(0);
-});
-
-test('live version shows', async ({ page }) => {
-  await page.route('**/raw.githubusercontent.com/**', (r) => r.fulfill({ json: { version: '9.9.9' }, headers: { 'access-control-allow-origin': '*' } }));
-  await page.goto('/projects/blueprint');
-  await expect(page.locator('.meta .v')).toHaveText('v9.9.9');
 });
 
 test('resize keeps the galaxy on stage', async ({ page }) => {

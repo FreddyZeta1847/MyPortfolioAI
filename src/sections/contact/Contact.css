@@ -48,7 +48,7 @@
 .reach .tel { --app: #1ea952; }
 /* no hover on touch screens: the buttons wear their colours all the time */
 @media (hover: none) { .reach a { border-color: transparent; } .reach a::before { transform: none; } }
-.core footer { margin-top: 9rem; display: flex; justify-content: center; color: rgba(246, 239, 228, .8); }
+.core footer { margin-top: 9rem; display: flex; justify-content: center; gap: 1.6rem; color: rgba(246, 239, 228, .8); }
 
 @media (max-width: 760px) {
   .core { padding-top: 7rem; }

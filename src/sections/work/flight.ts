@@ -5,7 +5,8 @@
  * navigate(), so the galaxy cannot fly inside it: a clone of the button travels in a fixed layer on
  * <body>, survives the page change and is removed once the page's own galaxy is painted
  * (window event "galaxy:ready") or after READY_TIMEOUT_MS. flyInto() leaves, turning the disc once
- * on the way (spin), flyBack() returns from the angle and lean the page left the disc at.
+ * on the way (spin), flyBack() returns from the angle and lean the page left the disc at, turning it
+ * the other way round (unspin).
  */
 import { STACKED_QUERY, galaxyStage, stageNow } from '../../lib/galaxy';
 import { navigate } from '../../lib/router';
@@ -104,17 +105,22 @@ function keepUntilReady(overlay: HTMLElement): void {
 // how far each star layer had drifted while pointed at (Work.css), so the spin starts where it is
 const DRIFT: Record<string, [deg: number, scale: number]> = { l0: [5, 1.04], l1: [11, 1.09], l2: [20, 1.17] };
 
+const SPIN_EASE = 'cubic-bezier(.4, 0, .2, 1)';
+/** Which way this galaxy turns (Work.css --dir): 1 or -1. */
+const dirOf = (button: HTMLElement): number => Number(getComputedStyle(button).getPropertyValue('--dir')) || 1;
+const layerOf = (layer: HTMLElement): string => [...layer.classList].find((c) => c in DRIFT) ?? 'l0';
+
 /** While it flies, the disc turns once in its own plane, outer stars a little later than inner ones,
  *  and lands at rest, as the page draws it. */
 function spin(button: HTMLElement, overlay: HTMLElement): void {
-  const dir = Number(getComputedStyle(button).getPropertyValue('--dir')) || 1;
+  const dir = dirOf(button);
   const pointed = button.matches(':hover, :focus-visible, .on');
   overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) => {
-    const key = [...layer.classList].find((c) => c in DRIFT) ?? 'l0';
+    const key = layerOf(layer);
     const [deg, scale] = pointed ? DRIFT[key] : [0, 1];
     layer.animate(
       [{ transform: `rotate(${dir * deg}deg) scale(${scale})` }, { transform: `rotate(${dir * 360}deg) scale(1)` }],
-      { duration: FLY_IN_MS, easing: 'cubic-bezier(.4, 0, .2, 1)', delay: Number(key[1]) * 40, fill: 'both' },
+      { duration: FLY_IN_MS, easing: SPIN_EASE, delay: Number(key[1]) * 40, fill: 'both' },
     );
   });
 }
@@ -145,24 +151,29 @@ export const rememberPage = (deg: number, x: number, y: number): void => {
   leftAt = { spin: ((((deg + 180) % 360) + 360) % 360) - 180, x, y };
 };
 
-/** Turns the overlay's disc from the page's angle back to rest while it flies. */
-function unspin(overlay: HTMLElement, from: number): void {
-  if (!from) return;
-  overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) =>
-    layer.animate([{ transform: `rotate(${from}deg)` }, { transform: 'none' }], { duration: FLY_BACK_MS, easing: FLY_BACK_EASE }));
+/** spin() played backwards: from the page's angle the disc turns once the other way, outer stars first. */
+function unspin(button: HTMLElement, overlay: HTMLElement, from: number): void {
+  const dir = dirOf(button);
+  overlay.querySelectorAll<HTMLElement>('.lw').forEach((layer) => {
+    const early = (2 - Number(layerOf(layer)[1])) * 40;
+    layer.animate(
+      [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${dir * -360}deg)` }],
+      { duration: FLY_BACK_MS - 80, easing: SPIN_EASE, delay: early, fill: 'both' },
+    );
+  });
 }
 
 /** Coming back: the galaxy flies from the stage to its place in the field. */
 export function flyBack(slug: string): void {
   const button = document.querySelector<HTMLElement>(`.galaxy[data-slug="${slug}"]`);
   if (!button) return;
-  const focus = () => button.focus({ preventScroll: true });
+  const focus = () => { if (!document.activeElement?.closest('.pod-chat')) button.focus({ preventScroll: true }); }; // not while one is writing to Pod
   if (reduceMotion()) return focus();
   const rect = button.getBoundingClientRect();
   const overlay = makeOverlay(button, rect);
   const { spin: from, x, y } = leftAt;
   leftAt = { spin: 0, x: 0, y: 0 };
-  unspin(overlay, from);
+  unspin(button, overlay, from);
   liftPage(button);
   const { work, field } = sections();
   const start = `translate(${x}px, ${y}px) ${toStage(rect)}`; // the page's lean towards the mouse, then the stage

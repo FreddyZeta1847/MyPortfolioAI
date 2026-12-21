@@ -118,17 +118,35 @@ test.describe('galaxies', () => {
         const layer = document.querySelector('.fly-layer');
         if (!layer) return;
         obs.disconnect();
-        const first = (el: Element | null) => String((el?.getAnimations()[0]?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.transform ?? '');
-        (window as unknown as { __fly: unknown }).__fly = { layer: first(layer), disc: first(layer.querySelector('.lw')) };
+        const frames = (el: Element | null) => ((el?.getAnimations()[0]?.effect as KeyframeEffect | undefined)?.getKeyframes() ?? []).map((k) => String(k.transform));
+        const disc = frames(layer.querySelector('.lw'));
+        const dir = Number(getComputedStyle(layer.querySelector('.galaxy')!).getPropertyValue('--dir')) || 1;
+        (window as unknown as { __fly: unknown }).__fly = { layer: frames(layer)[0], disc: disc[0], end: disc[1], dir };
       }).observe(document.body, { childList: true });
     });
     await page.goBack();
     const fly = await expect.poll(() => page.evaluate(() => (window as unknown as { __fly?: { layer: string; disc: string } }).__fly ?? null)).not.toBeNull()
-      .then(() => page.evaluate(() => (window as unknown as { __fly: { layer: string; disc: string } }).__fly));
+      .then(() => page.evaluate(() => (window as unknown as { __fly: { layer: string; disc: string; end: string; dir: number } }).__fly));
     expect(fly.layer).toMatch(/^translate\(-18px, -18px\)/);
     const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(fly.disc)?.[1]);
     expect(deg).toBeGreaterThan(85);
     expect(deg).toBeLessThan(95);
+    expect(fly.end, 'a whole turn, the other way round from the flight in').toBe(`rotate(${fly.dir * -360}deg)`);
+  });
+
+  test('after a Next, Back flies the galaxy on screen home', async ({ page, isMobile }) => {
+    await enterSpace(page, 'work');
+    await open(page, 'blueprint', isMobile);
+    await expect(page).toHaveURL(/\/projects\/blueprint$/);
+    await page.locator('.next').click();
+    const slug = projects[projects.findIndex((p) => p.slug === 'blueprint') + 1].slug;
+    await expect(page).toHaveURL(new RegExp(`/projects/${slug}$`));
+    await page.locator('.back-btn').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.fly-layer')).toHaveCount(1);
+    await expect(page.locator('.fly-layer')).toHaveCount(0, { timeout: 4000 });
+    await expect(galaxy(page, slug)).toBeInViewport();
+    await expect(galaxy(page, slug)).toBeVisible();
   });
 
   test('back returns to the galaxy', async ({ page, isMobile }) => {

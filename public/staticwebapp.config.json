@@ -1,6 +1,19 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/images/*", "/assets/*", "*.{css,js,json,png,jpg,jpeg,webp,svg,ico,pdf,txt,xml,woff,woff2}"]
+    "exclude": [
+      "/images/*",
+      "/assets/*",
+      "*.{css,js,json,png,jpg,jpeg,webp,svg,ico,pdf,txt,xml,woff,woff2}"
+    ]
+  },
+  "platform": {
+    "apiRuntime": "node:22"
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-DNIhc1OH31IgMV4SAFkwXFnFFIc/mw0v41Zq3p67Ya4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }
 }

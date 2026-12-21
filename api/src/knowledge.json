@@ -1,0 +1,622 @@
+{
+ "hash": "cc0ba581cf69bc29",
+ "facts": "## Projects\n### blueprint [[blueprint]] (main project)\nClaude Code plugin. Status: Actively evolving. Claude Code forgets everything between sessions and starts building before it knows what matters. It turns a request into a written context and a staged plan on disk. Every stage runs a fixed loop of phases, checked by hooks.\nChoices: Context-first planning; A fixed loop for each stage type; Deterministic Node hooks: no model, zero cost. Numbers: 4 stage types; 10 context points, asked only if unknown; $0 to run the checks.\nStack: JavaScript, Claude Code, AI Agents, Node hooks.\n### Jarvis [[jarvis]]\nVoice-first PWA. Status: Deployed on Azure. Expenses, calendar, email and weather live in four different apps. An orchestrator agent on GPT-4o routes each spoken request to a specialist agent with its own tools. Speech runs in the browser, so the backend only ever sees text.\nChoices: Multi-agent orchestration (agents as tools); Browser-side speech, no audio on the server; Stateless REST backend. Numbers: 4 specialist agents; 32 colour themes; PWA installable on any phone.\nStack: React, FastAPI, Azure OpenAI, Azure Speech, Cosmos DB.\n### fOS [[fos]]\nDesktop and phone app. Status: Active. The things of every day lived in ten different apps that did not know about each other. A Tauri desktop app and a phone web app share one small server on Azure. Claude reads and edits the data through an MCP server, and every change it makes can be undone.\nChoices: Claude proposes, delicate changes wait for a confirmation; One database on Azure Container Apps, backed up with Litestream, with an offline copy on the PC; Face ID sign-in with passkeys. Numbers: 10 areas in one app; 2 devices, one database; 1 click to undo any change.\nStack: TypeScript, Svelte, Tauri, SQLite, Azure, Claude Code.\n### sift [[sift]]\nSelf-hosted pipeline. Status: Active. Keeping up with arXiv, Hacker News and security feeds to write about them takes hours. Once a day it reads your feeds. An LLM keeps the top three stories and drafts three posts in your voice. You review them and post by hand.\nChoices: Human in the loop: it never posts for you; A different model for each step; A spending cap on every LLM call. Numbers: 3 drafts a day; 8 LLM providers, local ones included; 0 config to boot.\nStack: TypeScript, SQLite, LLM routing, Docker.\n### ASL-live [[asl-live]]\nEdge ML on Raspberry Pi. Status: Phases 1–5 done, Pi hardware in progress. Sign-language translation usually needs a phone and a connection. A USB camera reads the hand. MediaPipe finds 21 points, a small classifier names the letter, letters become words, and the word is translated and spoken aloud.\nChoices: Hand landmarks as a 63-number vector; MLP classifier trained on Kaggle + own data; Offline translation (Argos) and voice (Piper). Numbers: 0.988 macro-F1; 21 hand landmarks; 0 internet needed.\nStack: Python, MediaPipe, PyTorch, Raspberry Pi.\n### az-mod [[az-mod]]\nClaude Code mod. Status: Active. Checking whether an Azure deploy worked means leaving the editor for the portal. It finds the project’s resource group, shows every resource in a side pane and keeps it fresh with read-only Azure CLI calls.\nChoices: Read-only az calls, no secrets stored; Refreshes right after Claude’s own az writes; Rules file shared safely across sessions. Numbers: 2 min refresh interval; 4 warnings at most; 0 write calls to Azure.\nStack: TypeScript, Claude Code, Azure CLI, Node hooks.\n### AI Calendar Assistant [[ai-calendar-assistant]]\nWhatsApp bot. Status: Complete. Adding an event means opening an app and filling in a form. You text the bot on WhatsApp. GPT pulls out the name, date, time and colour, and the event lands in Google Calendar.\nChoices: LLM parsing of free text; Relative dates: today, tomorrow, tonight; Colour words mapped to Google’s 11 colours. Numbers: 2 languages: Italian, English; 11 Google Calendar colours mapped; 1 h default length when no end is given.\nStack: Python, Flask, OpenAI API, Twilio, Google Calendar.\n### Escape Room [[escape-room]]\nPoint-and-click game. Status: Prototype. In classic adventure games every conversation is a fixed menu: you try lines until one works. A Godot point-and-click game where you type to the characters. A small language model, run locally with Ollama, answers in character and steers you toward the clues.\nChoices: A local model (phi3:mini), no cloud and no keys; Written fallback lines when the model is not running; Popochiu for rooms, items and dialogue UI. Numbers: 3 rooms; 2 characters you talk to; 0 cloud calls: the model runs locally.\nStack: Godot, GDScript, Ollama, LLM.\n### gameclaude [[gameclaude]]\nClaude Code mod. Status: Active. A long Claude run means staring at a spinner. /game opens a side pane with Parola, Campo minato and Raddoppia. Boards are SVG, redrawn only when you move.\nChoices: Nothing animates on its own: near-zero cost while waiting; Keyboard-first play, hotkeys 1-2-3; Saved after every move, no network. Numbers: 3 games; 768 words for Parola; 14 tests on the game logic.\nStack: TypeScript, SVG, Claude Code.\n### fcc-dashboard [[fcc-dashboard]]\nLocal dashboard. Status: Active. With free-claude-code you can’t see which model really answers, or what you save. It reads the proxy’s log without touching it, keeps the history in SQLite, and shows status, requests and savings against Anthropic’s prices.\nChoices: Money is never guessed: unknown, never $0; Bound to 127.0.0.1 only; Polls the log every 5 seconds. Numbers: 221 tests; 5 s log polling; 0 prices guessed.\nStack: Python, FastAPI, React, SQLite, Local-first.\n## Work experience [[experience]]\n- PORINI, Full Stack Developer, Apr – May 2024: Developed a CRUD web application operating on a SQL database containing Zanichelli books. (HTML, CSS, Team Working, Javascript, Power BI)\n- expert.ai, AI Game Developer, Mar – Jun 2026: Created an escape room videogame in Godot that uses local LLMs as NPCs in the game. (LLMs, Ollama, Godot, Popochiu, Claude Code)\n- Payglobe, Web Developer, Sep – Dec 2026: Redesign, SEO optimization and CMS work on the MoneyNet and Payglobe websites. (Web Design, SEO, CMS, Team Working)\n- Freelance, Web Developer, Sep 2026 – now: Design and build websites for private clients, friends and colleagues, from first sketch to deployment. (React, TypeScript, Tailwind CSS, Azure, Client Work)\n## Education [[education]]\n- ITIS P. Hensemberger, 2021 – 2025: High school diploma, Computer Science and Telecommunications. Monza.\n- Politecnico di Milano, 2025 – now: BSc Computer Engineering, in progress.\n## Skills, with where each was used [[skills]]\n- Languages: Python (Jarvis · sift · ASL-live), TypeScript (fOS), JavaScript (blueprint · mods), C++ (Coursework), Java (Coursework), C# (Coursework), SQL (PORINI)\n- Web: React (Jarvis · this site), Node.js (blueprint), Express (PORINI), FastAPI (Jarvis), Flask (Early projects), Tailwind (This site), Tauri (fOS · chosen over Electron), Svelte (fOS), Next.js (sift), Astro (cod3x site)\n- Cloud & data: Azure (Jarvis · az-mod), Cosmos DB (Jarvis), SQLite (sift · fOS), MongoDB (Scraping app), Docker (Local deploys), GitHub Actions (CI/CD), DVC (mote), Container Apps (fOS · Bicep), Data analysis (Helpdesk voice benchmark)\n- AI: Claude Code (blueprint · mods), Azure OpenAI (Jarvis), OpenAI API (AI Calendar), Ollama (Escape Room), MediaPipe (ASL-live), Agents (Jarvis · blueprint), MCP (fOS), LiveKit (Voice agents), PyTorch (ASL-live), TensorFlow Lite (mote)\n- Tools: Git (Every project), GitHub (Every project), VS Code (Daily), Cursor (Daily), Raspberry Pi (ASL-live), Godot (Escape Room), ESP32 (NEOLED · mote), Testing (Pytest · Vitest · Playwright), uv (fcc-dashboard · Jarvis)",
+ "pieces": [
+  {
+   "id": "cv-1",
+   "source": "cv",
+   "title": "CV: Profile",
+   "text": "Federico Santini is a student at Politecnico di Milano with a strong passion for computer science and artificial intelligence. He describes himself as a Software & AI Engineer. His professional ambitions: managing a company in the gaming industry, and contributing to innovative solutions in artificial intelligence.",
+   "v": "/KEL9wrj6lr0wfnf0PELSMj89eIwA/MqP675ISLuNdjryxEjDgPDLsPMGSMYsjgkKCWruUNC6gAbwvJTPddL/873zCv90hAPIVTs2BsyDd4ZH//KtNTVhwPrAACpEX8BOQQCHMRBKBUPNvC3G+GUE65AufJTttTDD0niycrX4hChidDkKCYl0Pfb3vfGAt4GEMjlPRb06zS4+em+HusC6xX2uN4e7wAOyfbByKIVYBASFtTt4zkcvDIE6NvRFyQ1SxP+4wzL/8QW7PcqztktWsT5LA4XBotZ/SH2Nrs6E8IpNAHtGb5ACs31tvrCKwclzz1dEO8L8drqLCfT3wYIAQ=="
+  },
+  {
+   "id": "cv-2",
+   "source": "cv",
+   "title": "CV: Languages spoken",
+   "text": "Italian: native. English: intermediate. Spanish: basic.",
+   "v": "3Nsh/fPl3jzG0PHwxjEON8s48tZNBNEnBeXKBgT3R+rjCe8ULw8R/fjVFu7dFRoJAfnJFAYpy8Ul0QLyHshd/QcJDtgTx+YKCx/0Gu0FABjhKtPoCPEz0A+83ujL703rAAPRFQYYB+NDKgzT9QSqGgjozPMpgezZCeDwuAMC6BzU4QPlSPkVEfrny/4NDwYvB8HWICXNFzzAHcPy5xz79vj178sIrBEu7vX73NkP+u093NMf41jJ5gXY1wW9IjAbExsE4STPtt/42eoJJ+ApLxb+AhnoBcVMQPz66eEME+nk/Sr/KeAMEufc6vwcJt349vo6LQXb8sDG+eTu8tXsFA=="
+  },
+  {
+   "id": "cv-3",
+   "source": "cv",
+   "title": "CV: Soft skills listed in the CV",
+   "text": "Critical thinking, teamwork, leadership, time management, curiosity.",
+   "v": "DRsiH/wD/j4OMxT5/hMyQekKCfUrIvIpJwjsFeECRubeA9huIvIl/Q/mLfUQ5tzc+y/mDw8q7PYBA+kKVd8iCvka8uL8xSMgKhpCDegODOgOERzf4PH+yQDb2C0GCBvsId3RI+cf7vw8Hf3F6fGBC8MYEbHzqurT/ffytcgB8+3juf7YTektyAHvxPIYCCgSBwkK9AAXCDrV9wsVBhn8xwjvxQUxvfk97+oOucYCOA0PAgQC/Rbz7AL29tbC/vfwEQIKAwfmBOf07gH++9YNKNrUExUBOvAqLe/j7vL/AOnjMBDbILrrw8vyze8LE/7kJBAuEg0J3tT+8RvjAQYBEw=="
+  },
+  {
+   "id": "cv-4",
+   "source": "cv",
+   "title": "CV: Grades",
+   "text": "High school diploma at ITIS P. Hensemberger (Monza): 97 out of 100. The grades at Politecnico di Milano are not published.",
+   "v": "vdQX3zbMuhowssP11e9FN+k89x8gGf0ZI58GARciNOk4wOtEFn/1Ef858sUF33H+OBLXICkb3MsSvvHtIORYnRP49QUV0Oj8OwXQ++2/CBP7GrjhFQLtsweZ/dz1PAvuA+yuCcFQITMcS9Ht8dGmG7BE/hQflNcXDxjbyAjzOBTEtdXDThBF5STnDt0DMg4JHtnPG0j41E7k9s3i9zHw8RHz7fYNGSfkqSTiIxwDBSAj/qb30H8w2/Hj+jPLPuYNJwbNxdbS19HkA+H219v9HrMD8EAmCgtazhsbRKoM9wkvKABKN8b8FNjZ4hkv4Qrr/go/6QjzEATd9/gUx5LjKw=="
+  },
+  {
+   "id": "cv-5",
+   "source": "cv",
+   "title": "CV: Internships",
+   "text": "The work at PORINI (2024, full stack developer) and at expert.ai (2026, AI game developer) were internships (\"stage\"). At PORINI he built a CRUD web application on a SQL database and learned the basics of data analysis with relational databases and Microsoft Power BI. At expert.ai he built a Godot escape room game where small local LLMs play the characters.",
+   "v": "wvog3SHZH0UN3f/jC+sMOv7zvCcwCQneLsz5LwfqSdr3DQv6KyMP/xH/8xjuHvr4E0jp7TdLysUE/NvxVOxZKOHtqhQVtCwlE9QSGAcsBMfTLubd8NXeyNngviz6EH8KFvIuWt3oGQMfAvoMEtqHJrgV+AkVksO36A72uxXz8eXZneLqLNAC5ezW19r/AdDptvESMhUY/hjE/eAICSP42dcC/hju3escoxoDAK9WQ+o27evSyx/p3vXgBCC4FjQZOiVUxf/RGAISBSoHKBceCuEET/j1FP7c+CYZBNFB8t8sFhv6Yb3jF8bNJ+n7EhH7Cwsh3iX98+IIEPbsJ+sH4g=="
+  },
+  {
+   "id": "about-1",
+   "source": "about",
+   "title": "About: What he is open to",
+   "text": "Federico is open to internships, junior roles and freelance web work. He usually answers within a day. The best way to reach him is the Contact section of this site: copy email, LinkedIn, GitHub or phone.",
+   "v": "wAwlEhbo7EQO6hPi5f8IGuzk2hYn5/pJGczRDRT9Ed7MFyb8ByIiGvfcCPr14esYQh744C8b7OsC8QIz7eoWu8wZywL47QARJuHT90IUBsrcFMPl1PQVwgnx2fnwCDzYCiwJLA0K6dj9IOHKMu6BAOr5zeYSzNLmBQrnEdHc7iXW2ALuI/nx/PjV39HpB8Uo1AvZCBgT3xK9KfD1K/sB+Rca4vIH1+YX8y/Gy+NMKfUm/gUO+SIm1vDf79/O8B0qOPjgBhyx3+3e8foh2v/uKvDwQezoH+Pw0yPn/dkG6O0JNg3XLfs5CPPm/UPv6wrV6+8G1/Xs+sMJBTf/3OwL4Q=="
+  },
+  {
+   "id": "about-2",
+   "source": "about",
+   "title": "About: This site",
+   "text": "Federico built this portfolio with React, TypeScript and Vite, together with Claude Code: he decides what it should look and feel like and checks every result in the browser; the coding agent writes most of the code. It runs on Azure Static Web Apps. Pod, the assistant, uses RAG (retrieval-augmented generation): a hybrid search, by meaning and by words, over the site's data, the CV and the READMEs of the projects, and an Azure OpenAI model that writes the answer. The endpoint is an Azure Function with a hard monthly limit on messages. The code is public on GitHub in the repository MyPortfolioAI.",
+   "v": "6v7/EDDU2xzxBCvP5dERPAfJ1QcNuQghA97kJ+3gItkdDAXoIfL+Mf3lIyfx/QYFKi/d3vEy8vvgFwgwKtwkHtEqwRD5/CUFA9DiyhEXM673Dt7I4MLpxrAvxhXELise9gQEHA3cDCAbHBEE7tGB/uoh6tsiB8fg+AT26BbtCfvd3d8CFuzc8+Hwui0N6B4A2uXJ+/gf6QXUSfXQIRDn7/zut9st7uwQzxDhxBgnBfUU3/7q+i4CEMTwHgTeJiEnRiUT4gXmCPr3Ff34BuoMCfwBMhz1DN/y+C78F9tHE9X/HULfM9sxC8v1IBIE9fgF/eYe+g8f3dgmBFvu/AUA/g=="
+  },
+  {
+   "id": "blueprint-1",
+   "source": "blueprint",
+   "title": "blueprint: overview",
+   "text": "Blueprint\n  Think it through with Claude before you build.\n  A Claude Code plugin that turns a request into a written context and a staged plan, gives each stage a fixed loop, and checks it with hooks, so Claude always knows where the work stands.\n\nContents: Why · Install · How it works · The panel · Read the files · Reference · Development",
+   "v": "/wn47fED9vfTCir8FeoKIPr0Jikt1gsf8Pvd9ez9++/lEQfZB/YWJev4Ixj/AwMf8UUFL+4U8vjA5uszIwQBPNkGyhcOGAsV8AIl3QFK/Pn00P/i89f+8AbJ/f3aEDQb/i4KHjXd89Qt/xco8/iBBxAFBPoU7gjiBPEA8vTqDPUEAPv7A9P3GeQE+vIGFAwR3B7sCugXA/oQ4vvo/ALzCQIe4PQD6vDy0gjiCeUZFgjjwfj0+RMG9P78BNnX5PgVAwoI5zv58fzfA/gE+SL7/uTvCOACHuL18R36CuHlMd3pKwvdAekZ9+DxA/L12QDa4fnh7gIj9PAMEDAjCvwb+Q=="
+  },
+  {
+   "id": "blueprint-2",
+   "source": "blueprint",
+   "title": "blueprint: Why",
+   "text": "Claude Code forgets everything between sessions, and its plans live and die inside one chat. It starts building before it knows what matters (who approves? is there a deadline? how costly is a mistake?), and a few weeks in it no longer knows which stage the work is in or what was decided at the start.\n\nBlueprint writes the context, the plan and the decisions to files every session reads, and gives each stage a fixed loop that hooks check. How a stage is built (your tools, sessions, git workflow) stays up to you: Blueprint never hides your other plugins.\n\n> Writing code is becoming cheap; deciding well is not. Engineers are becoming architects and decision-makers, with AI agents as builders, so the source of truth should be the written decisions.",
+   "v": "/Bcd8R/2B/vTATHzA/UKFfPfBfwk6hgl9P3a/Oz5/PPgAwTnDfciDuftCRUADPME/UPnJfMd5PTb7OMvJ/EMReP90QgJGxAV5/0T1/xYCAL+4v3X29sE7OzQ+QnwDD0cADwF/SLd8eIm/CUY5uyB8PcI8NgHEg72EwD4+Arl+/b/9QT5/dkDFOIK//7/DPAM7CvkC+caBP4C/RHz8hP4EwAw5QP98PHo3+/g+e8XKPP5zwb99//y/e7z/+zr7PIJERQb1i7+AAMNBg7+AyQb8eP5Ce74CN3l8SP9FeLdD/nqIBze+vQT7trhEPTn3gXy2vTl+u8m2vkA+ywYIBQD5A=="
+  },
+  {
+   "id": "blueprint-3",
+   "source": "blueprint",
+   "title": "blueprint: How it works",
+   "text": "1. Context. Claude works out what the plan needs from the repo and the chat, asks only what is missing, and writes the card blueprint/context.md for you to confirm. A tiny request gets no card and no plan: one line and it is done.\n2. Plan. Claude proposes stages with one-line topics; after your OK it writes blueprint/plan.json. The plan changes only as before → after, with your OK.\n3. Stages. Each stage runs the fixed loop of its type; a phase marked (you) waits for you:\n   - Discussion, for each topic: context check, proposal, choice (you), decision, recap (you).\n   - Implementation: context check, plan (you), build, test, review, first use, check and publish (you).\n   - Delivery: context check, prepare, rehearse (you, optional), deliver (you), feedback.\n   - Quick task: context check, do, check, report (you).\n4. Hooks. Plain Node scripts check the plan, the decisions and every phase change. No model is involved, so they cost no tokens.",
+   "v": "7gsa3vTpBwb8C0f6/fADCeX8EAQi+Cgn6gjh/fDoDP3jBxDy8/8YBOz1+xX6C+so9E3kK+Yg7+7W2tw6Lfz4OOD7yxQWPSQa+PU34fJJ9wgMxvTh67fy8gTW+gnB9zkv3zEKIk/U49gpGwtE4OyB+hYXAOkl+ff0APwA9wrpDO8BC/8DEtzx/tsC8/UFAfcM+R71D8kRFhQPDiDa1Sf4BBITzuj25OHsxg7Q6MQLBPb7vfMD6gXU4twO/Ovz+fsmFP4g0Dv7Cw/sEAsRFhMJ8eH9D9z5E7PU3yACGNnhM/fmRBLqAOoKD+HhEevs0Pfk3/3q5BMf4+MhBkH+9wIN/g=="
+  },
+  {
+   "id": "blueprint-4",
+   "source": "blueprint",
+   "title": "blueprint: The panel",
+   "text": "In a project with a plan, a pane opens beside the chat and follows the work:\n\n- «Adesso»: who works on what, what waits for you, and what went wrong (failed tests, open review findings). Each line opens the right stage.\n- Plan: one row per stage with a bar of its phases; open a stage to see the phase you pick.\n- Work tree, test counts and review findings of an implementation, with a Correggi (fix) button on each finding.\n- Decisions of every stage, grouped by topic: the choice, how it works and why in a few lines, and where it changed later.\n- Notes on a stage, read by Claude at the next session; Sessions for work in parallel; a Legend.\n\n/blueprint-panel opens or closes it. The panel follows Claude Code's language (Italian or English).",
+   "v": "9xAJ6vwD8/jp8iD5HfwQA/wBAhAxC/Eo5PfcAAsdCvHfBOfc9xL3G+sR+gsQAwAjCzX4G/nz9vTc9v4fMQ4BLNQLwA8CBAwp1v0OBfw6+wQc19rp89D18AzQ9+/WEjkm5yb8DkPw5MgnHhMh3O+BBPkj+uEq6hv76hj1//Hr8fDwAdkF9b0EEuIJ7fcCBfry2x77JdIQ7QoD9Qjx/AX3/P4I7AAB8un+zBPaA9giL/Xw5e3x4iT64fP7Ce7k9QsIDB8D1ioF/QbzEwcF/yPnC/3vBfsE/dnr7y73EerrI/H+Rhvw6PwH+egFDOnjz/veAxkH7hQe9872GCwS+gcMCQ=="
+  },
+  {
+   "id": "blueprint-5",
+   "source": "blueprint",
+   "title": "blueprint: Read the files",
+   "text": "The plan, the card and the decisions are Markdown. The reader turns them into one offline page: readable names, links you can click, search, an index, and two pages made for you, the stages (each with its decisions) and the decisions that are hard to change. No server, no tokens.\n\nFrom the panel: press «Read the files». Nothing to install.\n\nFrom any terminal: install the command once, then run it inside a project:\n\n| To | Run |\n\n| read another project | blueprint-reader path/to/project |\n| make the page without opening it | blueprint-reader --no-open |\n| update the command | npm install -g FreddyZeta1847/blueprint |\n| remove it | npm uninstall -g blueprint-reader |",
+   "v": "DBYN2wnY5wLb9x/+HvIbEeDlGBQ3+CIP8gzpD/z+6fXv/vTK/OEX79TZDRMFCvYPCjzlFPYL/QDT2u0ZOyUAR+4E0ygGEv704vcb9vInBeoQ8u7ZBuP/CwXe9ATbCBAj1iD6Czrs/NMhDy0XDOyBDDwEHvAW7fraEhH8+uYC8fjwEP8MH88G9vj2/xn67hkO2hQLBOL1DRcl7wjk+xfqEPMc+fT5/Az45P37+/zl8v/20PX4+Qfs/gMA9PHfC+ci/Qzq5TMLARnuBwUC7BEEAwsCCQDpCdLfBh0MD/DiENwAJg7gCgET+e0fEfr+6vPcAf7v7RYX6dECDx44DQAR5g=="
+  },
+  {
+   "id": "blueprint-6",
+   "source": "blueprint",
+   "title": "blueprint: Read the files",
+   "text": "The page is blueprint/reader/index.html, in the project and out of git. It is made only where you asked for it, and that consent is kept in ~/.claude/blueprint/reader/, so a downloaded project cannot give it to itself. While Claude works, a hook keeps it up to date and an open page reloads by itself. If the command is «not recognized», open a new terminal; if it still fails, the folder printed by npm prefix -g is missing from your PATH.",
+   "v": "/iYe2hLy8vzO9RoXAPEZJw3cAjlY6hwV+PfNEvAR3PPXDu3TEOEmAeDGDxsazuoa9FvqEe0sB/rIzAQZQB/zMPMBxQ8dGPv809MF4uwlBeYZ6vPUBefo8/zW4wTpKwwW1wn5CDvs/KsvEi7/FeiBA1vsHtYT4P8DGSnq4twCDATb9fQLJ84M+f/w+Bfx7yIb4iAKAuITFScV6uLq7w3TFOsc7/X35xzk2wP0Af7yD/b+4gXaAA8R6QLtAuHRBe4nGArq1zgP+BviDO4G4QsEAAwQ+v7bHcjaGyv3EOLlKPEHGv7fCugxDgH9K+355+fl/Pf89SUr3OsQKwxQJvsM9w=="
+  },
+  {
+   "id": "blueprint-7",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "What the context card holds\n\ndata/context-questions.json lists what a plan needs to know. Each point is worked out first; only the gaps become questions, one or two at a time, with a recommendation.\n\n| id | What it asks |\n\n| goal | What do you want to achieve, and how will we know it is done? |\n| kind | Personal, for your company, or for a client? |\n| approver | Who approves the result? |\n| timing | Who decides the timing? Any deadlines? |\n| existing | What already exists: code, decisions, constraints? |\n| risk | How costly is a mistake? |\n| constraints | Budget, mandatory technologies, rules? |\n| roles | What do you decide, and what do you leave to Claude? |\n| parts | Which parts is the work made of? |\n| documentation | A decisions folder, a single decisions file, or the card alone? |\n\nFrom the answers Claude states the size (tiny, small, medium, project), the difficulty and the pace. A small job gets 1–3 stages, a full project about 8–12.\n\nStage types and their loops",
+   "v": "9hI43N/68vfsBTnz9tUHBfUJCRcx+PwO7gL5FCYLDPfMEuXn6QwYH+sHBg0L9vYu/0HrOfcZ9hfI0uQuRN4CMdv3zigBKxI48PpE5PI8BAEEzvrW7rwF7+nR0+nj7BwK9CYCHCjhBNcbJPJI4NKBBAUxAvD41Pjp+/kaC/YNIAsG8uEGF+f76dP77NEBBAUxCyEPKtYiDAgE8SLP4Q77+Bzu4PLt/e771gHJ+McIDwL10P740wnz4PET8uT90gAaL/kJvjEEBRL9ERALCQX0+uAAFM/sG9Lk3iEWBgMOQvLpPADk9swKBdD38f77z/jW6QHvARQl8NofAVwAIO8G5g=="
+  },
+  {
+   "id": "blueprint-8",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "The loops are in data/loops.json: which phases a stage goes through and what each must produce, never how (the phases are listed in How it works).\n\n| Type | For |\n\n| discussion | deciding; it writes decisions, never production code |\n| implementation | building a part of the work |\n| delivery | something to show: a mockup, a demo, a document |\n| quick_task | a short, low-risk job |\n\n- Context check: every loop starts by asking whether Claude knows enough to do the stage alone.\n- First use: Claude starts the work with the instructions you will get and uses it, ticking concrete checks. Tests do not replace it.\n- Check and publish: you try the work. Until you say «publish», any problem goes back to build inside the same stage; «publish» merges it and, when the project has versions, releases it.\n- Along the way, red tests and review findings are fixed inside their own phase. Three rounds in a row with problems still open: Claude stops and calls you.\n\nThe files in your project",
+   "v": "DyIfwgYH+/XOCDYBDdENFuTv/DhU7Rwm5+zrJfETAvbdDPDt/vsbK/Dc8e4GC/gIIDoBNBIX5/Lb3gAZP/QSJ733shIXEhM57wkY2gdVGeID7fvk/MsC4u/F5O70GiUE9CAdADz01dAnHxoy9NSB9h4CFekOzQHc//3++wL4R/wPAw73Cu3vAfIG7v767vsn8SXwF+ogCwUMFBT27SflGgkJ1wf25PD75B//9NMfGevszgb49ePT4dLuD93x5QT6DwcVxi/++fr7FRj4+yPi+cbYBv7pIs399DwUCwL1GRX2PhS7+t8c/fDmAw3n4gvPzenvAxUs9egoCFQbHPIF3A=="
+  },
+  {
+   "id": "blueprint-9",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "The card says where decisions go: the folder, the single file, or the card itself. A decision records its choice, how it works and why, whether it is hard to change, who decided, the options rejected, its topic and the stage that took it; when a later stage changes it, a Changed line says where and when. It is plain Markdown, readable in Obsidian.\n\nHooks\n\n| Hook | When | What it guarantees |",
+   "v": "7wkRB+3+8/bz8C8O9PYRBe3+ATEnBS0h8Rj27wwEBvME+scFFuX/He/rDR8AD+vu+1jiG/8h//PA6A0kFuzoPOLwsS8DAyok8vkf3OhOI+QO8ODZCe0P4uPT6+nwDA0b3AkF/Cf34t4nCgAr5OKB6vQv8doXEgsA8fkA/gUOFQTY8RwB98zw9N0L/uv95B0I/TTsDPET8CMNBgrm9QrnKPEN3wXx/vLl3wnzEs8R/Pvl4f4ACPXq4Q0M/fv31vwhBPQK5CgE+Pz5AP0P1yXf+v7rA8/jGtPlAiD/IAz/FvH4Ff/S0/YOAAvfAffe5wzY69LfHfod/usMEU0gEfYIyQ=="
+  },
+  {
+   "id": "blueprint-10",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "| orientation | session start | Claude knows where the work stands, new notes, and what to resume |\n| plan-guard | before plan.json is written | known types and phases, in order; a stage leaves build only with every box of its plan ticked; a finished stage is not changed without asking you |\n| file-watcher | after a write | decisions indexed and checked for contradictions and broken links; a change without its Changed line is told to Claude; the reader's page made again |\n| one-way-guard | before a decision is written | a hard-to-change decision is never saved as decided by Claude alone, in any permission mode |\n| step-close | end of a turn | a draft card, a finished phase, a changed decision: each asked once |\n\nCommands and skills\n\n| Type | Name | What it does |",
+   "v": "DR4O3+IR7wriAyj9JP4bENcCFxUq+hQZ5gv8Af8DFO3p9uXY9/kADfXwAwr4AfUM+zn4Lvc6+P7q1xYcH/YIJM4CyR4IDwci7/0Y6exC/Pj98fHk/twM5QLY+Oz4ABIXAA35ADD58OQpEw8q7eiB9goLBfEZ8QL1ABAFBvDzD/H9APr2AtYA+fYC6/vrDAYM5xfsGecfDg4M7xns8xLxFQoK0f746/oE6Qv1EOgP+erd8ujw+RTr9vIM9vfr5fQQGQIN2zD8/vfv/xED9BABA9r0A+Xd9sURCQ/2EebuF/z2GhTj7/EA//br7QDy9g3n8ADy8Psb/uAKBj4gDgkH/A=="
+  },
+  {
+   "id": "blueprint-11",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "| Command | /blueprint:blueprint | Starts Blueprint in a repo |\n| Command | /blueprint:deep-review | Optional, costs tokens: agents re-read the decisions for contradictions of meaning |\n| Command | /blueprint-panel | Opens or closes the panel (piano, sessioni, legenda pick a screen) |\n| Skill | using-blueprint | The pipeline, the hard rules, the routing |\n| Skill | get-context | Works out the context and writes the card |\n| Skill | create-plan | Makes and changes the plan; opens, runs and closes stages |\n| Skill | topic-discussion | One proposal, your choice, the decision written |\n| Skill | discovery | Reads an existing codebase first |\n| Skill | docs-management | The formats of blueprint/ |\n\nOptions and good to know",
+   "v": "/w0T8OQK4QPq7x71I/ccDdHyChIxAwEu9gLrAv0EAO/Z+d/oFQUMEe7nCRPzGuv1/SjxJekq/fDdy/8sIv/+O9D/xiftAw0U5vUp+QRf+O776eLj5OoU7A/B8uPiFicd8BACJjP84twsFBMe9PCBBAAZ/eEc4hHt/voS+fXxBPD3+PYA/b4JCegE6fz+ABES6hruAvUkBwH53wnM7Qn8Av0t5/b56vH11wvvEOAIFO3k5ez++wvg6fMK2OLt/PgUC/T33S397Pr9/BMn7Rr/+OLw/vPsBNToARwNAdnYH+QIJgzn8PQD+vID9+XX5BbQ+fHt/Awm7toGBjIiEwAX4g=="
+  },
+  {
+   "id": "blueprint-12",
+   "source": "blueprint",
+   "title": "blueprint: Reference",
+   "text": "- Plugin options: autoOpen (on) opens the panel where there is a plan; notifyWhenWaiting (off) sends a phone notification when something waits for you.\n- Another planning workflow in your CLAUDE.md, or another planning plugin, competes with Blueprint.\n- Discussions with specialists and /blueprint:deep-review spend tokens; the hooks do not.\n- Tried on Windows; not yet on macOS and Linux.",
+   "v": "4yUM/dgPFgjp7QcDH/8EFeDuAiUx/BEM7vvc//sPE+3sCeHyGgsFHeHnFRgFDuoX9z3wFO0V5O3TywEsG/cQOeLqxSYC7u4P5gcjAP9F6vsI2MXf6Nf26/DCBQL2Ayww9TjpKSzt3McuDBE38giB/PUV8t/67hEA6xISBQH1CfnsA/wICdUFBOcX6OkRBRkWzSD47vAQ9hMO8Ajn+SL1APUK8vb13/nw0hYO+tIMC+gM7vL4Cg0G4AAH9NXn6RgFDAoE9BoE3unu4Bf+Bxj9/un3BOT/BeLY+BT9CezfIPsAKwPg+OoG/QT1BN/p2RfV5Pfu+wUfAdr7Dhw/GwcT+w=="
+  },
+  {
+   "id": "jarvis-1",
+   "source": "jarvis",
+   "title": "Jarvis: Jarvis - AI Voice Assistant",
+   "text": "A personal voice-first web application with multi-agent AI orchestration. Jarvis is a mobile-first PWA that lets you manage your daily tasks through natural voice and text conversations — from tracking expenses and managing your calendar to reading emails and checking the weather.\n\n---",
+   "v": "8wIN/vjhFQUC7e/R79j3DdDu/fHzEPse6grcLO7pF+AJGQ0EA/gOPtbxJhfm+vQI9gm+B/YrBPgFGA4W8ebrHufZ/QQE6/4O6Of16N8JAAYF+73O7ezP/uD4BRfiBDQxHhkmEAHH3xUJBzTx3QOBEuz98f4g8+nE+hETBxUB6gHk4PsAL+r75A/q8h4u2evk8/nn6s3+3wDhAAAdDjnS0f3y7efWCvoM5Abi9AISC+0h2/D29zIG4u/6KQ31FAIVDCgZCDLpCgQY5fID6uIdCf74TAEcDrjeKMv59wIVFgrvAg4GIBAf6NQCC/sa8TAH5P0KBSYC8dA0BhwI/xMW/w=="
+  },
+  {
+   "id": "jarvis-2",
+   "source": "jarvis",
+   "title": "Jarvis: Overview",
+   "text": "Jarvis is a single-user AI assistant built around a multi-agent architecture. An orchestrator agent powered by GPT-4o delegates tasks to specialized agents (expenses, calendar, Gmail, weather), each with their own tools and capabilities. The app supports both voice and text interaction, with speech processing handled directly in the browser via Azure Speech SDK.\n\n---",
+   "v": "3QUaA+/xIgnyB/nN9eLmAcf6CvANDw0p3QLwLvHXGOcULRL8BOsbOtQGBiT58fwL5grAFAIiA/IHFxgj6/H4Mt/P6BoI7+8I7dgJAPwbA/z89trQ4PPg5eLY+yHhED4vJPcjKO3I3RcTBSH54gOBHOr1/QYO+e+77Rj0Fgz//P/u5egHLOIK8gP3AR8X6OcC8wDmBbsG4/ba7f8Q+DXdyfrxBu/IGgYX3/Xf5/QVHugS5+/a3D0B29gAG/rgFQQPGTkr+CjWAQwbABjr3+ExBuvtP/AUCMPoL8r58gEeEv/dExT8IwIM79fqCe0l4RX96PEK/CIM/tIaGBD68QkC9Q=="
+  },
+  {
+   "id": "jarvis-3",
+   "source": "jarvis",
+   "title": "Jarvis: Voice & Chat Interface",
+   "text": "- Voice-first interaction — tap to speak, hands-free conversation with your AI assistant\n- Azure Speech SDK — browser-direct speech-to-text and text-to-speech (no audio on backend)\n- Text chat — full text-based conversation as an alternative to voice\n- Interruption handling — stop and redirect the assistant mid-response\n- Haptic feedback — tactile feedback on mobile for voice interactions",
+   "v": "8wX9DwrZJBAKCv3T/fnICKEGC873DwM57vXtCM/gH9YSGyD28eMpDtUXCRzrCADp2Cu2EvslCeL/Ax8Sw+/ZDdft9fkZAgzyzO3xAtYSBvf6987TsfDtAtfmBhLg+UVJQv0nBRy7xgsn+0MF1gGBB/bs+AE7xd/E+h4HGR/g5+jODf7xHvMEFRj6Fvv64uDf//DWFMwb7/fuBAUoE2XFuwfsCdi9w/8x8/zX8O8FHM5J9/DcBVcC99/3Jwvl9/MOIyM7Give4eZF+hziBNv7KP4BM/EP/YgRILzOBf4YIfHjHiL6Fusm5uEbJdkt8jMCzuA2CyYS+Lw65hf4/hMk3w=="
+  },
+  {
+   "id": "jarvis-4",
+   "source": "jarvis",
+   "title": "Jarvis: Multi-Agent AI System",
+   "text": "- Orchestrator agent — routes user requests to the right specialist agent\n- Microsoft Agent Framework — agents wrapped as tools via the as_tool() pattern\n- Azure OpenAI (GPT-4o) — shared LLM powering all agents\n- Natural language understanding — conversational CRUD for all features",
+   "v": "0RMfAAvtDCD7+h7E+Pr2+NkG+OMiAQ4P6/jxJ9z4NeADNw/3CxAgOAL+7yEN9ujp7fzjGAsZ//ELCxwS3+j0M+z23wQECuoc5fUIAuYi8O0C9OTQ6Nn7+Mrt+QzjDz4hK/gVKPjC0i4Y5jvz1POBAPzkAvwLBQbI3RP9FxQM/en9CeENB/MK7Qnu+gcG5NkK6Pnh79Ih7fDU+/359jkJ0QYS8Qvq7A4ZzugFz+EdB8kI4+vV6Sfp5dkADfv6NhMlECdE4hHqEP0V8T3eDecm/fAOIu4h9bffCOTpDxEl8gTPBBzSLeMEBef7GvIcCAXn8+EYASUPHO8R+SHv5eQADw=="
+  },
+  {
+   "id": "jarvis-5",
+   "source": "jarvis",
+   "title": "Jarvis: Expense Tracking",
+   "text": "- Full CRUD — add, edit, delete, and view expenses via voice, chat, or UI\n- Category system — shopping, transport, food, presents, car, medical, subscription (color-coded)\n- Dashboard with charts — visual breakdown of spending by category (Nivo bar/pie charts)\n- Filters — filter expenses by category, date range, and more\n- Cosmos DB storage — persistent async storage with partition-based access",
+   "v": "wxob4gQAHB0JAhTkFeL8G78L9TMNMR0C6SvsDPPGQ+IcJgMcBe8sHusuN/cFCOUj5R674+T9FNzWAR4Y5tcbHPXr1RL+GBULAd9cywTjLe792aXaD9/G2vb4AATZADot+ekXCenM7u4xHRD65fWBH/z3FQv369am7iwu/AbyqxrY2h3WS+zfLPbq6/cg8AYE9u7lI8Dt6f7k9B3pDy/gvev5+OXd9+r1xPXnx+gPKula5goN3hzr7wEFDiTs/P8x/v0u/QoB3BMYBBwe5/0IDwfnSf/DDLLhKuIDGgbtLQbfKBEcAvEK7dsNDgoDyxn/0QnbEj4QzNguByMu9fUb4w=="
+  },
+  {
+   "id": "jarvis-6",
+   "source": "jarvis",
+   "title": "Jarvis: Google Calendar Integration",
+   "text": "- OAuth authentication — secure Google Calendar access\n- Event management — create, view, edit, and delete calendar events\n- Natural language scheduling — \"schedule a meeting for tomorrow at 3pm\"\n- Calendar UI — dedicated calendar page with event modals\n- Swipe navigation — swipe between days/weeks on mobile",
+   "v": "1SwC+Ojr+dsA+iLkA/gCBq8s+BsPESQu7gHqMwXi+OsMERj7N/nzK90cKREU+/IP6/fT1yADBOnlAQsk38QMEt3gGfQhFgotCeUc4v8rCyIzDLjZwdnt+uAqHAj8IF4QDfwpLvOw1PQeBCP9w/KBD98C7vQh2vzJz+3/Dgjy3gO24+3gPLwLEucf8Rgp4ATzAN/g7Mbbxvv88v7m2Sv17RQJ/Pnb9r335DAO3N09DPEW/wj/2Dve5gAOJh7A6AAgEQr/+CTgCO/v9gb6BtwZCQsPSiAZDObrE7Xc+AcDAgTyAwYE//oa79/7JgontQv37SDbFCELyr30/+4I1QIrBg=="
+  },
+  {
+   "id": "jarvis-7",
+   "source": "jarvis",
+   "title": "Jarvis: Gmail Integration",
+   "text": "- OAuth authentication — secure Gmail access\n- Read & compose emails — browse inbox, read full emails, compose new ones\n- Folder management — organize emails into custom folders\n- Email cards — clean card-based email browsing UI\n- Detail views — full email detail with folder management",
+   "v": "6xMKEBu/8RoQCw3x4QDvDeDjAhcdCEgq5RbEICGp8OMTJCEIGwEzLtI6DRYd/gcg8RflCQMh/vXM+wQ8xtPd/sLd4+pGRf7wE8wb4wII+/0U7+PN0ef62+UIA//sCTgzKvcKTTDHxcks7xIG6giB/9f/8/ge2OHD8/QDEQjq2AfB4//2ZbYUEPr1+QgwziPlE+XP9dDwvQf94/wJB07p5h74+ufb7eHjCh4G+eAoAgUPCuji4EHb4MsFMw276gYpCw/s8iHz2UMDEvf45fhgIP8RP/3j/tDeHq79DgcDFxEFHiHq+BAN+d70GRIxyyoH3RvoGRr7y8kLBgIe4Ncr9g=="
+  },
+  {
+   "id": "jarvis-8",
+   "source": "jarvis",
+   "title": "Jarvis: Weather",
+   "text": "- Current weather data — get weather information for any location\n- Navbar widget — at-a-glance weather display in the navigation bar\n- Voice queries — \"what's the weather in Rome?\"",
+   "v": "1BYD/+X8AtkDC90IweoBBeQP8Bbn4+sNBRHmNRjzIuAhHyXoGtkdI+/6DATw5OMQ9fn0+uQKB/flGCbq9uj/EgT2IAQI4CcUG8v3EQjoFAQABtbqAP3zCOz7Efr8BSQhK/AQD+nL2fkqEQwEz+aBGv8I6SoW2fzHC+sUDgcB4Qbt6fUIK/n9APfy7x0YNBze+/Po/eD88RDnCQENKQ7E6OQFBtTw/O8S3gb39xMH9hkmDgsE5DYN2gMEHCjt8t8UKBQE+hj1Bw0DAhjk4OQUGPr/If/j9+QVBunsEAgYFfzRDB0RMQovAvAM/wIK7QUG5QT+DzQG8c4mFA717dsd7Q=="
+  },
+  {
+   "id": "jarvis-9",
+   "source": "jarvis",
+   "title": "Jarvis: UI & Personalization",
+   "text": "- 32 color themes — theme picker with dark/light background switching\n- Mobile-first PWA — installable on any device, optimized for phone\n- Responsive design — works on desktop, tablet, and mobile\n- Animated robot avatar — visual feedback during conversations\n- Bottom navigation — quick access to all sections (home, expenses, calendar, emails)\n- Swipe gestures — natural mobile navigation between pages\n\n---",
+   "v": "+goWHATdHAj3Gfnt5+8JDO4A7fYE//wb7xTfIPzrCOEM/wzZDfEiKsnwFggGEf0W4BfUFQge8+/k7vwQ+uoDAgPY4wQl+Cb+7uobEv7eEwQP2tDY4P717+kXGgXg/CsjGQsNMCK2ww8d9S0AxP6BCfIRBgUf3wTA+g4OEgXzzw7R6vkPNuP8DQzw9AAt8RLM/eftI9MB3wDn/fgAJS7U4fzn29ru3evt5BsI5AANGQQb+QH/7zfxzOTZHgDj8g4JCesPAB/g3hz+ER8L6+4HIADzLBEKD+TzGeD1CfYBHwvxGwIBCR8p8uQVFOwK4xHz5h31Bizx5OwJ7Q8F2QYl+Q=="
+  },
+  {
+   "id": "jarvis-10",
+   "source": "jarvis",
+   "title": "Jarvis: Tech Stack",
+   "text": "| Layer | Technology |\n\n| Frontend | React 18 + JavaScript (PWA, Vite) |\n| Backend | Python 3.11 (FastAPI) |\n| AI/Agents | Microsoft Agent Framework (agent-framework-core) |\n| LLM | Azure OpenAI — GPT-4o |\n| Speech | Azure Speech SDK (browser-direct STT/TTS) |\n| Database | Azure Cosmos DB (async via aiohttp) |\n| Auth | bcrypt + JWT tokens |\n| Calendar/Email | Google APIs (OAuth 2.0) |\n| Charts | Nivo (bar + pie charts) |\n| Deployment | Azure App Service (Docker) + Azure Static Web Apps |\n| CI/CD | GitHub Actions |\n| Container Registry | GitHub Container Registry (GHCR) |\n\n---",
+   "v": "0P4g9Cb++QvhDxHp7vf3Btrj6PHxBAISCxcLL/bkFeP8JRXlGAYVMujd+RvuAPAB7wzV8/gNEf/yISUXD9kUHgXr9PcQKBAf3OEa9fEaCd3Z7vPU8NTe+MkN/SPdGRsjMQUTDgXQ5BEb9Szg0PCBDO8Y8AIS8f3V6yQLGA8D/u/g8gHqI9cF9foL7x8i7f/59+/d9tAZDQrTB+T2CTv00Aki6/rx7w8F3ev02wYeHuQm2BTSzTnM6bUFFxrtBB4pGQcp1B3qFgH5Dhb6HuYOBPPkKgUaAdvjCOr+7fA49gDzDxv5KgMD7tAJEfAP6hr0/vkaDT0P+9ARBiwG9A0Z9A=="
+  },
+  {
+   "id": "jarvis-11",
+   "source": "jarvis",
+   "title": "Jarvis: Key Design Decisions",
+   "text": "- Browser-direct speech — no audio streams on the backend, no WebSockets needed\n- REST API only — backend handles text only, keeping it simple and stateless\n- Multi-agent via as_tool() — specialist agents are wrapped as callable tools for the orchestrator\n- Docker deployment — avoids Azure Oryx build issues, ensures reproducible builds\n\n---",
+   "v": "7CQi8xkABwT1/g3NAPvz9uPx5+MW+RIQ9xMCH/nWE9n/JfX1DdkcHODu9h0JDOsO9gniJAMF69/hEREO9vIINP///+0EDwH+6uj6+dYaB/nZ8+7I4+r3CNYC+BL79jAkDhoKHSDFwQMn+CcBzuiB6u8WBPQO9vHo6gH6ISL98dne4woLFfr/9gvx/hsb6Pve6BbJE+Ij7eXy+AgBETwH5goa/fbd8S4I3wz+6AAUCucG0/7g7h768dj0/P3sDvQgEwgv6xLaAfwYBCnu+fEOCPPmC/gO6tUDGgT0/focAfzkIh/uGgAc+ef3B+8c2vvp1tb75foK/OwK9BoB5gER6A=="
+  },
+  {
+   "id": "jarvis-12",
+   "source": "jarvis",
+   "title": "Jarvis: Backend — Azure App Service (Docker)",
+   "text": "- Docker image built via GitHub Actions, pushed to GHCR\n- Deployed to Azure App Service with auto-pull on new images\n- Runs with gunicorn + uvicorn on port 8000",
+   "v": "vfoO5BTdFizRFA/KAMexGMf30vETqRlG0B/4/dCIBMUPOg/lJewNXtKw6Rf0Dt4A7Nu48OcEFu+3MScG1eYpDdz09vcT9xkN5p7e0AEJ+tqBDcHY4dDMCLkOHlnbL0FDXvwiMBHK58AYvTQL3cyD3O8KABNAB/Qh2EbU2zj+/tGe8gfdJvQv4SrR6Ek7GCXMGwetJ9pP3AvS6gT+6HHrxeMe8+0Epj7urMjl/DYsMb8x2ui/7BPCv60CQeP7HfxVK/lXw+/zCjwOIQu9A/IVGgbpLsnk2NLeMfo8wexeCvANJAjcNPr1A8riFgn/5zD43ewz2jrV+fQdLswduBMM0A=="
+  },
+  {
+   "id": "jarvis-13",
+   "source": "jarvis",
+   "title": "Jarvis: Frontend — Azure Static Web Apps",
+   "text": "- Auto-builds on push via GitHub Actions (Vite build)\n- Static files served globally by Azure",
+   "v": "s+cK0xC/DejiKyLx/srqE9cG4dsc0xojwyQRO/HOB8wiORn3Etc4YPvl2DLz9fId/O64z/4SCwm9JwIsGcEjRvge7AIz/QXy97/w6SMGF+6/BqvPzafj/NwqAkPSFitVFu0wAB256/wXADf67MGB+xkYFucoBuThFVr2B/8H5+W47wP1TuMXDjLp9kwaCS/gNevcCeku2v3yAQH+/1jkvun27d0D2Cvrw+3l7iMURPolxfkB8EDpBJsRHBzwNvU3F9VbzgTxAB3p+dewHOEbLgn6Cu/R9+H2SAoS8u0i8fwMMh4MTusd7o8Z9hH71xzm6M8y4ijx494O8x4O1xEfxA=="
+  },
+  {
+   "id": "jarvis-14",
+   "source": "jarvis",
+   "title": "Jarvis: Database — Azure Cosmos DB",
+   "text": "- Database: jarvis-db\n- Container: expenses (partition key: /userId)\n\n---",
+   "v": "5+hJ7xsMMxrj5fTlQ9zuKdgj5iL4CR3/7TjtCwO5QNkVQvQrCvcSN9Pw8wUK7+/j/gTW4QUUJefjKCIQ99wnEQ3w3yEhEAwp/vc/5uTuBPvr9OThAs+39QPmFiDgB1AeBtQAI9zHDQkn/ADfx+eBEgYKFxfk+eLS7hMNCgAE8vzi5xvjJ/H3/gn58O8W+B7ZBPTnPMP9997q9An1BkHaw/PgD+nX++wAt9zq4f0BCtYm0gPh7yAA9/H5Lw8NGxojAv0r7O8D6hoVCDD95w/l7xTfKgP88/n3QeUR8Q4wRO32/wAAIR/0Csns6wXnvAzv4vP8LDgW9OsKIQ441QP7BA=="
+  },
+  {
+   "id": "fos-1",
+   "source": "fos",
+   "title": "fOS: fOS",
+   "text": "La mia giornata in un posto solo, sul PC e sull'iPhone.\n\nUn sistema personale con Oggi, calendario, task, habit, palestra, spese, lavoro, goal e news, e Claude dentro per leggerli e cambiarli.",
+   "v": "AQjv8Q7h/Q0T6Pni4+0FD+D//hQN6QH67tvJ+s3NOMYy2lQQJQUOG+DpSv0A6gs06SvV/t0KAbjAIhIg68lYRLwb2Rvv6B0GAOscvvT6QeU49cjdOOil2NHy7Njb/Br/4EDM+jHKzucaJ/vyDfSY9vr8IBpowCy2+QnhOvcX0xmrmP4CHe8X+PEN4QH9DykPA/3o9PzgAdwGJFYPEAzML/7XyukfEhr1pDsK3r7ztswuCoEc3CEE4xmuGxkFFfsrOEwY8jzayzE8Hhz15w3YGCn7Vy8MzYkU/OICHyMhNTT9GiPk8N0/C63TRwgMydj81Qj4AhADzubyIlVRFfYH9A=="
+  },
+  {
+   "id": "fos-2",
+   "source": "fos",
+   "title": "fOS: Cos'è",
+   "text": "fOS è un'app che ho costruito per me: tiene insieme le cose di ogni giorno che prima stavano in dieci app diverse.\n\n- Oggi: orologio, focus, scadenze, abitudini, task del giorno, meteo, mercati e news.\n- Calendario e Mail sincronizzati con Google.\n- Task, Habit e Goal: gli obiettivi salgono con il tempo o con le tappe, e collegano habit e task.\n- Palestra come Hevy: routine come modello, serie di riscaldamento, a cedimento e drop, note fisse degli esercizi.\n- Spese in centesimi con categorie e budget; Lavoro con clienti, lavori e mansioni.\n- News: il Daily Brief di ogni mattina, letto dalla pagina che prepara una routine.\n- Claude dentro l'app: legge i dati attraverso un server MCP e propone le modifiche; quelle delicate aspettano una conferma, e tutto si annulla.\n\nSul PC è un'app desktop (Tauri). Sul telefono è una web app da aggiungere alla Home, servita da un piccolo server su Azure che tiene il database. Il PC usa lo stesso server e ne tiene una copia per quando manca la rete.\n\nNegli screenshot ci sono solo dati di esempio.",
+   "v": "3BEiBCjp4f0v4ei64q78D9fl2e8K3u766MTTBsnJLtEm9TkfFfsLDc3sKgH/5AEP1B686sTz5t3DLwpR7+A7XbFC0y7LDB8JGOozoP8bUNtBCe3JSNi25LcH//jdEBUD7i/l/jm1zdINNvDL8gep5/0bHBRI0QWg0xngav0W0RXbihQJI+8a/90L9BMO5FgAAQXg+cPkA6nwDDYzMQvLFAn2+fMQGRK7nwbf+50O4vcX/LDe1Qv929mpKhcGIfEvQUgc3ETW0DdLHlfr+h36LgcSTVPy/YHv4OzZPBUsOQ4LHlLN4uMwIqrWO+gGutv6sAf//xkHztH3N3IuD+MC4Q=="
+  },
+  {
+   "id": "fos-3",
+   "source": "fos",
+   "title": "fOS: Come è fatto",
+   "text": "| Parte | Dove | Con cosa |\n\n| App del PC | src/, src-tauri/ | Tauri 2, Svelte 5, TypeScript |\n| Pagine del telefono | web/ | Svelte 5, PWA |\n| Server | server/ | Node, Hono, SQLite (node:sqlite) con Kysely, passkey (Face ID) |\n| Claude | mcp/ | server MCP con gli strumenti di lettura e scrittura |\n| Database | db/migrations/ | migrazioni SQL con storico per l'annulla |\n| Cloud | infra/, Dockerfile, litestream.yml | Azure Container Apps, copia su Blob con Litestream |",
+   "v": "3w9Y9UHA4BzvzyTQEbjALdbOE+Moyt4d2Ni3ILi2FrJWCxopRvQFAa/TKdgVFCfz7jbSxfZO2OzGJDQnD5wmQrdG0SHtFTEVwuQmzeYxQc0I8cuXLvS4B5oI1/y9BxAr5Qv4IUe2ve9PBhrjA/aB4fFLHQl2ovmfuxvRUv8T5efF0kUMKdwu/N8U4DUCsVAX8b7E88YVCKvKQAnvKhLwF8IY8+Ec6hH8jebhytIY1bg66KT0013R2tOwHCf5P8tNQi0170q0HiVCKUX3/yvkDynzLEYRF4H4+Aj76fYvPvsoVUnZJfxPNaLiCs0dwuPct8wDKC0p5tkQC2MwON4g0w=="
+  },
+  {
+   "id": "sift-1",
+   "source": "sift",
+   "title": "sift: overview",
+   "text": "&nbsp;sift\n\n  RSS in, LinkedIn drafts out.\n  A self-hosted pipeline that turns your RSS feeds into ready-to-review LinkedIn post drafts, in your own voice, on autopilot — you always review and post manually, sift never publishes for you.\n\n---",
+   "v": "zfsO5iLb7k++OV6wryhCSOnE1F0h8yZ51OzlOt7z0bvAHyUN6gj/IrkWAwPyH9y7BkCWDssbGgar39UDE7U8XM7t5fP5DQr5EeIHwNswEJ4D883PuroJ8J8Zv/K4Lm7dSjQBfznW7eAZ/Q7+a/eU3tjNB8oiCdkS0Qwa+ef8J/L94wuuNMr7F5vR9PMn3fDd17Cg2SHev+qrT+jaBS/vBvEb3ObZ6CPFmdL0meU0Pt38qtQDBRrBy634Fx7t994/5Df4PBkoBx4HAtk6ziwZLabdXyIiXNfD1gwpJesZFxX8SUqOC+pWI5nWzhvH++G71/S/MP0I2PIcZTs2A78Syw=="
+  },
+  {
+   "id": "sift-2",
+   "source": "sift",
+   "title": "sift: What it does",
+   "text": "sift watches a set of RSS feeds you configure (arXiv, Hacker News, cybersecurity and robotics sources, or anything else with a feed), and once a day runs the whole chain automatically:\n\n1. Ingestion — pulls new items from your configured RSS sources.\n2. Curation — an LLM ranks and filters them down to the top 3 most interesting.\n3. Draft generation — an LLM writes 3 LinkedIn post drafts, in a voice profile you define, plus a matching image-generation prompt for each.\n4. Review — you open sift's web UI, read the run's drafts, inline-edit or discard them, and mark one as posted once you've copied it to LinkedIn yourself. From the review card, you can also translate a draft into Spanish, French, German, or Italian with one click — a small flag-icon dropdown switches between the original and any translation, both stay editable, and both can be copied and posted the same way. Translation runs entirely on your own server with a small local ML model, not through your configured LLM provider, so it costs nothing and needs no extra setup.",
+   "v": "2AwhwizLC1DDPkW/rzY4Mtuy02k07B5/6uTUF+Ls3emXAggW+xAHLrrx6NLX/fna4zuWG9EVB+fP/voFJ50wMsTr2x8LJ/fNSbvPwNcrGuX/7LgD2KgcBIrk0fe1IHjqOTrtaCjHAZ0s9Sb1MQOD28PVGbAoJcj2xiYlHfrdGdn57wDCTtUMAq7NzCIlytX80rab2eXz0t20fwcA4zf93+0uxvzm9xzcrcLjgusmRMj5mv/+8iSlx7LqDQ7d/vhFGSkBWjMTIP0LNef+5x8gLKz5aR8dSsv1zO/nUOAcHQ/eOlOqId9aKqq34yG/DO/M3OPzMhMOuuw5OSASGcMMyg=="
+  },
+  {
+   "id": "sift-3",
+   "source": "sift",
+   "title": "sift: What it does",
+   "text": "The whole run is triggered by an in-process scheduler on the day/time you configure, with a 24-hour missed-run catch-up check on server startup (so a slot missed to downtime still fires once you're back up), plus a manual \"Run Now\" button for whenever you don't want to wait.\n\nA separate 3-page settings app (API Config, Settings, Costs) lets you assign an LLM provider/model per pipeline stage, manage RSS sources, set the schedule and voice profile, configure post-retention, and cap total LLM spend with a running cost history. Everything — candidate dedup, the post archive, per-call cost logging, and a full run log — is persisted to SQLite via Drizzle ORM.\n\nsift is LLM-provider-agnostic: it supports Anthropic's API directly and any OpenAI-compatible endpoint via a configurable baseUrl, so you aren't locked into one vendor. That includes models running on your own machine via Ollama or LM Studio, which need no API key and cost nothing.",
+   "v": "9xE9wSb4/CX//DC69wkgGNz80WYx8bkuueIfDPrmFumK2wwoAD/++c/Nz+f2DjIU8y/g/O78JQLz/ifAFuYbAfkTDEHMJu3iNM/5zwxTMOkB3fPrHNO2Jaob4Oi3PkT+VvMSShrTD+U3CwULBhCT4r3g+tbzJ9zGs/dDKgoOCtnn+fbVOvn9+oH/1wYF9PPyEBC54ekF68vQUPjw3CEbBsta7vbZAPnRptwB2ujsPL7/7fXL8w7gxtXn3kH2B/MVIlb6O/wuIS4B+Vf+AhTsFvcIOkwiMsf12OwNLiHw7f/oMxLUEOYhDc7tBf7B9RGy5e7uBS8D5u82EBnzA9P+2A=="
+  },
+  {
+   "id": "sift-4",
+   "source": "sift",
+   "title": "sift: What it does",
+   "text": "You know your models work before you use them. On startup sift checks the models assigned to curation and drafting and reports what it found. The app stays usable while it runs — only \"Run Now\" and the model tests wait, and only until the check answers. It draws a distinction most tools don't: a provider that was given its full time allowance and never answered is a timeout and is shown in red, while a model that simply hadn't replied before sift stopped waiting is inconclusive and shown in grey. A slow model is not a broken one, and calling it broken sends you looking for a problem that isn't there. Every time limit involved is a slider in Settings, and the whole check can be switched off.",
+   "v": "+j4a+N0E7Qr3MEKy2w8TItna7mM6JAYj8AMBGDv74O+S4SP/9DTrGMIZ5AgD/hzSuDfMTdwEJ+De7/7kKev9Z+L86R/PG7/xJd/12GBPRwQG7QIY4PK+DrbI1yT3P1rhK/reJRYhDcMv/vj48Qfa0azb6OjWDQTZ2y8t+Ov9HOLcHszPMeMK9IEAzjHTAvwEBePbDvsm7fYTTP/08lfkAbUMxsy1A+flwuwK/+DRSvXy5/Hs5wvT+vziBC7s3NcNBDsLFCsnBg3YCzHpCx4AINodJhzfFN/1+xMQYvALMwHjOjXZ5uAhIAHwK+/QJvW1AgDkChM25Mv3JxXR8qcG2Q=="
+  },
+  {
+   "id": "sift-5",
+   "source": "sift",
+   "title": "sift: What it does",
+   "text": "You know what it costs. Models & pricing on the API Config page is the list of models you actually use and what each costs per million tokens — press \"Fetch available models\" and sift asks the provider what it offers, for local and hosted providers alike. That list is what the Costs page and your monthly budget cap work from, so a model with no price on record is labelled \"pricing not set\" rather than reported as $0.00 — an unpriced model isn't a free one, and a confident zero is worse than no number.",
+   "v": "/O1A7Q3g5EAI20K0zA9IE8LouTo3KZMo3PkK/P3k0NmZ4SDUvygN8a5EzCfRAxO5uzvxFNXTMfvP9wbXGPD6bxIfAju4NgbgX+Dg1AJrGN/j3vX+FvLFBNcLpM3lIDPaQfYMJgjlFicqOuT8Fye4+rsNzyzPEvPV0wh/Eh4KA/7vzfrbSfELvKso9wo0FQPyxL7U59/q7NTmGO6jCC/y/5ASx9LFKNyuor7W89SXFagQ9AgB4ArxziQW1DspJuPeNjAYLPsmGTb/0Ww87wLx/QIeNkTgB6ku1Nv+QP0eIwbgGxwJ5+AfVdoH/jSVNOic2ry4OAQB4c5NNykY8dk/0A=="
+  },
+  {
+   "id": "sift-6",
+   "source": "sift",
+   "title": "sift: Security — no built-in authentication",
+   "text": "sift has no login system. This is a deliberate design choice for a single self-hoster running a local instance, not an oversight. Anyone who can reach the app — a VPS, a NAS with a forwarded port, a reverse-proxied subdomain — can open the Config UI and view or replace your API keys with zero barrier.\n\nOnly run sift on a trusted local network. If you expose it beyond that, put your own authentication or reverse-proxy in front of it first. See SECURITY.md for the vulnerability-reporting process.",
+   "v": "JDtDAkzNwzvR7TXQFiUL3P4d3yBSFNAizgv+7CYL09uq7QUc+PT76tsM2xrk/fDWtPLD6ski+get8MwgDP3tO0PuKvfiMeDLD8XG8vgg/qutCt340wKBEdT04SvZAP/1SfjRRem8285BMkYuFuDAvvPW1Qr7w/bYAyZlBQgbAhPHCyWfSdwwE7/w/P7z7Q662qvIDQBO9wDxMNfGJCoFV9cN3MbF5ja9v/Pu9tglLv9A7AjtCB0l4/EVAgr7Dckt0fIo/gAQAwnQwgcY2woX79oBBRD5Ddf+QN8yIb8iDgkfNhP07BP8Je+7+SQLAvTY6ePFEgvi6PMtDOEgEskG0Q=="
+  },
+  {
+   "id": "asl-live-1",
+   "source": "asl-live",
+   "title": "ASL-live: overview",
+   "text": "ASL-live\n  Offline ASL → Speech on Raspberry Pi\n  Sign ASL letters into a USB camera, hear the translated word spoken back in your chosen language — fully phone-free and internet-free.\n\nThe full design lives under .claude/docs/ (architecture, tech stack, per-feature decisions). The implementation roadmap and per-phase plans live under .claude/plans/.",
+   "v": "5xzy7O3T6+TwACDf69vf9ekjGftFzAblEL/YGgME4b3h8vYbNdv68/HhJvr+Nw0x4zG1M81G4McB9RMMKxks/vL+yEXaCwsDAOinLrJsKeDsBs3ZB6TN6eQK++jd+jcTBAsVEVmI7ZgxI1Yt2/uD2xn0AuH7gR/d3ljmBzTACMvS0v/kQOvYKtrcxhMvzgsXywC7L9ztAfTxK8kYEEXB4BAOC/TYAxsIyC7LF9bh2qtM2N273RbYyMD5DvfT1/ImQhw2IT3m7PT69CDQFQzqP/vi/gA3Cdj//fPpLPMPQw7cKxMNCMNHH8YaKcMLzOL70fgCNzsPz7ob+e0yDegQ9Q=="
+  },
+  {
+   "id": "asl-live-2",
+   "source": "asl-live",
+   "title": "ASL-live: Status",
+   "text": "Phases 1–5 complete on the dev PC. The full pipeline runs end-to-end\non a webcam: sign letters → see them debounced into words → hear the\ntranslated word spoken through the PC speakers.\n\n| Phase | Scope | Status |\n\n| 1 | Data collection | ✅ done |\n| 2 | Train MLP classifier | ✅ done (macro-F1 0.9884) |\n| 3 | Live recognition + debounce | ✅ done |\n| 5 | Translation (Argos) + TTS (Piper) | ✅ done (PC) |\n| 4 | LCD over I2C | ⏳ blocked on Pi hardware |\n| 6 | Buttons + audio language menu | ⏳ blocked on Pi hardware |\n| 7 | Polish, tuning, systemd autostart | ⏳ pending |\n\nSee .claude/plans/PLAN.md for the full\n7-phase roadmap.",
+   "v": "5Srw1f/2/v0BHDrnz8X2BN456gBHqvX6+d39BuMZ9czS9wwMCffz5uXA6dX9GAg96CvhQNtMyd4B+A7hKAcpz9X1uhwE9vwI1fXYJOFNC/a8AbzFDZvi+ti26w6j9Ev05RX+CFC827YeCixH3teB/BL5F94Qhhfizn/DCQjpLcDqGOPsMAOxJx7ctCoE1gVEzgnbO7/PHArOD/n4+DzLx/4XA+MGIAYJphwL8KzT5rws2MON2xzKvrriBDzo8A0YWSNIyzLiBMX9FSjpNtDnOP/4COQKGpr52RMzFf8NQRrlUzktF8AgBtsNCL/8394A8iYKAzIV27I4yf4TAfQE7w=="
+  },
+  {
+   "id": "asl-live-3",
+   "source": "asl-live",
+   "title": "ASL-live: Collecting data",
+   "text": "The classifier is trained on a mix of two sources, both producing the\nsame .npy files under data/landmarks//:\n\n1. Kaggle ASL Alphabet (grassknoted) for the 24 letter classes\n   (A–Y minus J and Z).\n2. Self-collected SPACE and DELETE gestures via the interactive\n   collector.",
+   "v": "Ahpb7AL59gDQGwqyDvboHCQ3zuIl4PXoMOcLEiJB5szd+RI/BB3l1+ii/wctFjMI5h6JTuo4CK/cFSLv+PVDESX3o0fSN/Ht3NzPFrtT/OPxC+/a/qkG5MHk5AbpHjQYFKD8xyXr+NwA5wIMywuu1xzuGs3Glz0J0Cnq4AAR/MLZ2gXMG/7M880Pq0sYICBMye/UX9okBiT9H6bvAST86yDiJhvNJLvhrw776PC7qLAJBsGB5tjP080eMTTyKDwfdz4E2TDy7/v1BxDYCgXx+wAKB+/zCadHzR77LQouVCPV/m/b9ItGTAQRBcbt5f0hC/8zahQO4dJG//wtAvTUFg=="
+  },
+  {
+   "id": "asl-live-4",
+   "source": "asl-live",
+   "title": "ASL-live: 1. Letters — Kaggle ingest",
+   "text": "Download the dataset manually from\n (Kaggle\naccount required, ~1 GB zipped). Unpack so the layout is:\n\nThen run the ingest script:\n\nThe script discards J, Z, del, nothing, space (per\nfeature 2 decisions).\nFor every kept image it runs MediaPipe Hands, drops images where no\nhand is detected, and saves the normalized 63-dim vector plus a\nmirror-augmented copy (suffix _m). Expect roughly 5,000–6,000 .npy\nfiles per kept class once the run finishes (≈ 3,000 images × 2 from\nmirroring, minus the ~5 % that MediaPipe couldn't lock on to).",
+   "v": "AigP0hbK9/vNEine8ev5OSAKsR0iw/jfHRDgBDD349f2APoO6Te74gXL8uMLLh/33CWSVa3wCf8KFxvdD+A4GRfx0j/r+/L80+DIL5o3DrLfEP73967h7brN2BTdJCYN/c4WAQILBuDsxxLx+QrTtxEQP8K52k3j5BrY3wz/Fa7NnxLTLv+7DAQOuDAhEg8eyPaxedkHIzbe+tDnEwDktAHrNCLhMs/zwrncBwyRybzu5LCB0cjA27oGEyD1CiYPLQju9UQJJB70IQ23/eLWGe3+BALnFtUtzhP8H/YKKw3c2lHtEKMkO+MOGvP+z+cxEwoOTRAl6MYK2ejzD8b79w=="
+  },
+  {
+   "id": "asl-live-5",
+   "source": "asl-live",
+   "title": "ASL-live: 2. Custom gestures — interactive collector",
+   "text": "For SPACE (open palm with fingers spread) and DELETE (closed fist with\nthumb pointing down), collect ~500 samples each from your own camera:\n\nThe preview window shows:\n- The class name and saved/target counter.\n- A status indicator: NO HAND / HOLD k/5 / COOLDOWN n / DONE.\n- The 21 hand keypoints overlaid as yellow dots so you can see\n  MediaPipe locking on cleanly.\n\nAuto-capture fires every time MediaPipe sees a stable hand for 5\nconsecutive frames, then waits 10 frames before the next capture.\nPress q in the preview window to stop early. Sessions append to the\nsame / folder, so you can split the 500 samples across\nseveral short sittings.",
+   "v": "JgIIENLV/hMA4DTdC9M3GPUMFOQr7xQHEfDp+gMB+9YA1dRJ8ymz6BHbE/4vDiz18DjLTddCGr7Q9CnwDfMs9v0Jpmv6Ee8UvuXIK+X/+tUF9AP41OPG1PLw2yAhBjbqE70USjbi17EkDggizBPyss8FPu4I5jLdzDEEyfHM8+zwr/71OQIHLh0cuSAg6yQ0Cu+6R/oL9wzKFvnh7Q6B7uLhCgnHQeUPsygC8ufN678cCZ3H8+vx6OfeBC8E7D8aECAVrSMCDJf7GhDn/hkLKN8jERIC26FPJQbgM8kYWiMP+2ME5Kf4Q+bdFQPo++b33uYpBeYn3uIu/hDZ3vco+Q=="
+  },
+  {
+   "id": "asl-live-6",
+   "source": "asl-live",
+   "title": "ASL-live: Diversity tips",
+   "text": "For best generalization on the small SPACE / DELETE classes, vary your\ncaptures within each session:\n\n- Move the hand to each corner of the frame, not just the center.\n- Try a close distance (~30 cm) and a far one (~80 cm).\n- Slightly tilt the hand between captures.\n- If possible, run a second session under different lighting (lamp\n  vs daylight).\n\nYou do not have to be perfect — the training pipeline applies\nGaussian-noise, scale, and translation augmentation to compensate for\nnatural variation.",
+   "v": "GRIxB+LgPeT0KR7WEAAULC4+8egU4fQQNuI1FzUtA9TCx/o7/z3d7T/pEABFKB/c2DPCNO0p5uMD5CntEuFAHRPpuhD/HuHi/A7dLekoD+TbCQUF2MzasxDoHv70BkjxLKw1/SbeEtcdyvXxwCDbwgYHEN3n2Ffezh3c4wanHczNufrjMO7U6PMdxSULCeEz++a/VOxa3QKV7dXc7yLYvRA5CgzH6MMKxAUGzODKANf2zrfA9RjiC8jj4gr1B/r3QQYl20D25uUTHy3TBv/xNqrqB98A/MI7ABP1OdEGUvW59n/1D5srRNgGIuTiz7kaCST08eob4LUk5vvWu9r4AA=="
+  },
+  {
+   "id": "asl-live-7",
+   "source": "asl-live",
+   "title": "ASL-live: Translation + speech (phase 5)",
+   "text": "The full pipeline ships English-letter recognition → word assembly →\noffline translation → offline speech, all wired through three OS\nprocesses connected by multiprocessing.Queues. Engines:\n\n- Translation: Argos Translate —\n  offline neural MT, one .argosmodel pack per language pair.\n- Speech: Piper — offline\n  neural TTS, one .onnx voice per language.",
+   "v": "+w395hDe7BmxByHP+dXA7/IwAN0ex/8UFwb6P+jwF8MJCBwQGs/7+xOX+vYRUfAP7BPHTs5S+MYbBijQAf0aNOv4wgrICeUEwO/TErZ/FOS5Ev2XH7jH/tG35/ze90AFDP0fDV+y78olz0kq9fee6y/7I9QtxzIb6jjLJiz4Ct7f/9/THAbE6w3oAjIMvPkZuCatLcfg+d+sS+/341Pw1eX9FgfuCPkbsczU363805UZrKzU5xrJzd8BHDABHQwvPxwx2Tfk1/Y3+ivhLOj9LvrwH/QpLbHl4RQN/fr4PTPUI0r9Eagm/+veLND17tHdpOtOMBwH6bBK0O0VFRfyAg=="
+  },
+  {
+   "id": "asl-live-8",
+   "source": "asl-live",
+   "title": "ASL-live: Running the pipeline",
+   "text": "The OpenCV window shows live landmarks, top-1 class + confidence,\ndebouncer status, and the running word buffer. Sign letters; on a\nSPACE-sign commit the assembled word is translated and spoken\nthrough the default audio device. DELETE removes the last letter.\nq (in the OpenCV window) or Ctrl-C shuts down all three workers.\n\nTarget language is fixed for the run in phase 5 — phase 6 will add\nbutton-driven language switching at runtime.",
+   "v": "C04468vxCR/R9S/05QLw8PE8Cd4r0MhJ/v3wKAPr373Y7QsALfXe7f64B9j7ON3+6BjrX+RU5Lof5Ee/Kgkg/twP0kHy9dzy0+/SGrdQ/u3pAQvZAazM/viyyTIbGkUQ/uMiC1qzHpE1BzobzACB3foROs8Injb8ylPT8gHgGdLV7ubfIhDY+eoIw1Yw2wMTtfqeNbXzDgLILdP07T/B3e0FIf7j7v4zshMh57q/4LAX4ZiryAPi1dXZIC+qHAARKx8i9lD+ELkPIBvG8Nz+OfjjEejvA8IWF/8j/wcnKQnSImMsJ8QgCwAGGqTNz+LnoAlSAR0v8qUT0cgU7eHpCg=="
+  },
+  {
+   "id": "asl-live-9",
+   "source": "asl-live",
+   "title": "ASL-live: Lightweight smoke test (no audio)",
+   "text": "scripts/demo_recognition.py exercises the camera → landmarks →\nclassifier → debouncer path and prints commit events to the\nterminal. No Argos, no Piper, no audio device required. Useful when\ndebugging the recognition stack in isolation:",
+   "v": "HPr0ytf40OIIFQrlEvDaGvVC4x9E9hHgOMXqGDf/KLT48fsyGrLX9xat3v4gKBUP/hWzTgRN167PFDT/JvQcBuj59zTwAPnmzbvDK+g89drgMePpI9SBzPTLHA38BGPYD8VCOiG32LQU/z4a8QzE6/YBBvI1jgXv50ux5jDJHLjQ7/rsNRXiDunQyVA95xZX+Bu/JPgEBx66z8X26CDA6efpBB6zFAwpux72/fq4zK9X4ZCbyvcg5OLUABPUIhJF+Tgo3ToG49792Tfs+BLuNfjpBvD+9p0pNfMoGdz7c+/3KSIEGrgoFrpDQvLUxtEU3/YoGhsr6t4z5+z9BNzi4w=="
+  },
+  {
+   "id": "az-mod-1",
+   "source": "az-mod",
+   "title": "az-mod: overview",
+   "text": "az-mod\n  Your project's Azure resources, live beside the chat.\n  A Claude Code mod that finds the Azure resources of the current project, shows them in a side pane and keeps them up to date, using read-only Azure CLI calls.",
+   "v": "00D5DRESB+oWEgjZBxH8K9f5GxQm6u43x/WpCfzhHLz5QPPMBPwpHPLXJSYp8uEA/F+8FekaGwPkKxYQBfEJSa4dxyEE2OAo4ODy3PVDIO8UG+LZF9O58wEN5PnQE0dW89b4TECw7e0c/Drl+/qB8zAEGDs1/jXV5joGFv702vG/F+gTOtio3fXN3AkVG/Qi3/C/H+QV8Lf24/be6u3Uvx4F/rjj9M8YqujkEMvh7dj51uXFARkOKMf8LPjZDftZMl8W3f8RFrvYGFbY10H3KPYrHOU+Fd756yDW+QEYM/X5TxL0Kxgu8tkSMPMbt/Pv8vwS8jcNBNftCxlHEMgS8A=="
+  },
+  {
+   "id": "az-mod-2",
+   "source": "az-mod",
+   "title": "az-mod: What it is",
+   "text": "az-mod adds a side pane called Azure to Claude Code. The pane lists the Azure resources that belong to the project you are working in. It shows their status at a glance and refreshes itself while you work, so you do not have to ask Claude or open the portal to see what is running.\n\n> The pane's labels and messages are in Italian.",
+   "v": "tEvsExn7COMIG/ToDwwJOuTxChUN69RBzebEDwXxHLn4Ofyu+wMWHMLdIxsb3foi9VziFgPgAtrxJC0CDPYLWLYnwQEJ2/MO9Obi0+87FvsGGsvJNerDAg8N9u67EjpF8fPgOVWvAPcY7SjqD/GB/jAaHic09T3Y2TTnMu792gTGHOcLI8DN5ebJzRL9JgkU4trbJtoJ49jwwAPkAtve2RoD+cf7E+gCvwrgFd/pIuLo0PrL9iEIIL7U//rdHwk0Pz0C4g0AENf1AVbcBTHgBgUQA9QU+tYd7jLd0Rk5G+XGOxgAFyRE+84XJPX5vvcF/QgY3y0E+eT07yk/+MHuFg=="
+  },
+  {
+   "id": "az-mod-3",
+   "source": "az-mod",
+   "title": "az-mod: Features",
+   "text": "- Automatic first Scan. The first time you open a project, az-mod looks through your subscription. It adopts the resource group rg- when it exists. It also proposes related resources, with the reason for each: same repository, an image named after the project, names found in the project's files, resources used by resources you already have.\n- Status summary. A donut chart and a legend count the resources by state, plus how long ago the data was refreshed.\n- One card per resource. Each card shows facts that depend on the resource type (for example URL, image, replicas and revision for a container app; SKU, redundancy and access tier for a storage account).\n- Month's cost. The cost of the month so far, for each resource and for the project, beside the whole of last month, with a bar by resource type. Read twice a day and with the Aggiorna costi button. Resources taken out of the project are not counted.",
+   "v": "2F9LAC3r6QM0BznO6xQ4MaPnDkRBK58t4/i2GhGz8tPwFhb36hEK7uTx/S3l7xDh8m+zHdnCFt//IP4QNPonBrgovxgE6QIbFvAh1fkbPx0n99OiMdTCzeET2e2oKysz6AP5fji788sf9PzcKvKy9e8mAxEVBUDYyyUBBBnR+gCjAxA2Xc/rrPfPthU6BQMv/uPnGcgDxa/r3CK50iLQyC4WyMrAIK/1huHoz92QDbzD7ynKGNPmBOrs3OABPBYsECMZoPQoEtvRB3/nylfiUsg8LSEG/toGxE4M6zMBC/vxTTsgIdcGOdIW/wkh0w/3CQj4KyX+1srzQDgZCusd9Q=="
+  },
+  {
+   "id": "az-mod-4",
+   "source": "az-mod",
+   "title": "az-mod: Features",
+   "text": "- Da guardare. At most four warnings, each with its cause and what to do: a failed revision, a stopped app, a cost above 1.5 times last month, a Key Vault without soft delete or purge protection, a container registry with the admin user enabled.\n- Recent activity. The last week of changes in the project (created or changed, deleted, restarted, stopped…), read every 15 minutes and when you open a card. A change Claude made in this session is marked da Claude.\n- Live updates.\n  - Every 2 minutes while the pane is placed.\n  - Every 10 minutes after 30 minutes without input.\n  - With backoff after errors: 2, 4, 8, 16, then 30 minutes (longer if Azure asks).\n  - Right after a write az command that Claude runs. The hook understands the command, and a write refreshes the card it touched. A resource Claude wrote that is not in the project yet is offered to you.\n- You decide what belongs to the project.\n  - Add a group or a resource with + Aggiungi (search).\n  - Remove a group with ×.\n  - Hide a resource with × Togli dal progetto, and restore it from Nascoste.",
+   "v": "3kAtAicJ9/4AJSLY4Q8zH9j+Ji4LHd5Q7NK/ESXhA98KD/v4Ewfs9fLkE/UC7vEE3V7YEM/+G9bRBgUyCN0PGKsZoR0U8/wG59kH6PIMKhgcA6TSAtPI0gbd6Q3QAAkk9Qf6WlO57cAhCPADA/KB7Ncg+vEm8iTQ2irUAv35Bwiu3hkuYu0CyOXZxx0UBwYN5P7nCsz93BgK/jzh8grHAREH1cryBecHrRLx3dTdFtTZAOTY6vT79tbq6AjcGRYzNiYIuSHsH+P9BznM3TP8RcsRGhEEA8UL9PvjAfQD/+cOSTQIACUMLNDUH+4yxQcqCP76Cwci3NABND0ZB+cW+A=="
+  },
+  {
+   "id": "az-mod-5",
+   "source": "az-mod",
+   "title": "az-mod: Features",
+   "text": "  - Show the resources Azure created by itself with the create da Azure toggle.\n  - Run Scan again whenever you want new suggestions: after the first time, the Scan only runs when you press the button.\n- /az command. Reopens the pane if you closed it.\n- Several sessions, one project. Sessions on the same project share one rules file. Before every change the file is read again, so one session never wipes another's changes.",
+   "v": "CXI08x/+Cx38Nh2+QCsEM8oJNRYe+cIl5vfEHBLGELbHLNDp8Ofk8/LVExs4BRMA60jZCN/zGuD1DAgnKBQkUcxB5C0UrM4g4eUk2xNGGOoR7duoCs635RDuFRbr+VBR/OHSf1ql0Pwd0jr/NP2JvyLy+ekM+SfhzFv/D/vm4fC2JAJrUsni5vTQrC8aIBYU6dT9SOsu5+kPARDHyi672f8y6MnyGsIXp8wQ/u3pD87S2vqw9fbhRMndD9jcERBSIjESpPcx1MraAm7O1SMVGbALHecZ7uQpFCMFGyO4DuT5UgvlHwTpFt8mLQkRmunhKgoAFTEgA9W92yw6BfA76w=="
+  },
+  {
+   "id": "az-mod-6",
+   "source": "az-mod",
+   "title": "az-mod: Where data is stored",
+   "text": "Everything lives in the plugin's data folder (/projects/). Nothing is written in your repository.\n\n| File | Content |\n\n| .rules.json | Your choices for the project: groups, included and hidden resources, dismissed suggestions. Kept across sessions. |\n| .rules.bak.json | The previous version of the rules, written before every save. |\n| .cache.json | The last snapshot of Azure. Safe to discard. |\n| .broken-.json | A damaged rules file, set aside by Riparti da zero. |\n\n comes from the project's folder name. If another repository already uses the same name, the project gets its own rules file, with a short hash added to the key.\n\nIf the rules file and its backup are both damaged, the pane shows Riparti da zero (salvo il file rotto): it keeps the damaged file aside and starts again from empty rules. If the rules come from a newer version of the mod, the pane shows them but does not change them.",
+   "v": "EDhg5TL69sqaFRQEJgYDW+f9/Bs38Bf+2vT3Og/z8sk7AfX/AfAS9Pm25z8OAiwl5CPd8gMPCvHtLw3+LRwANQ42nDkY+/sf+PTI5jEeW8YFAumhMgCx+RnYFAq/GDkW1OjCLji56dIU9hv5z7q0+Cci4ikzEUjq0igF2i8HCQnW5BwvT53jDege2x73LOH1z/ndHMrY3dgdUPDb6C3BEtIy6dLUD/nTxBnyD9zVDODiEP3o3anAGgjx4vWxGRMmTX8J2QMIJurtHjnx5V7d2MEA6uYD8MIP41nrFBXP/eMZLEkDLjkPJZfDJty3zgYIAAEILjUf+gTNLVMqR9kB1A=="
+  },
+  {
+   "id": "az-mod-7",
+   "source": "az-mod",
+   "title": "az-mod: Security",
+   "text": "az-mod is built to never read or keep a secret.\n- Read-only Azure calls. The mod only runs az account show, az resource list, az resource show, az monitor activity-log list, and Azure Resource Graph and Cost Management queries (az rest, a POST that only reads). It never runs commands that print secrets, such as keys, connection strings, list-keys or Key Vault secret values.\n- Activities keep four fields. From the activity log only the time, the operation, the outcome and the resource are kept: never the content of a request, the caller or their claims.\n- Named fields only. The Resource Graph query asks for a fixed list of fields and never for properties as a whole. Container app environment variable values therefore never reach a card.\n- Facts come from an allow-list. Each card shows only the facts defined for its resource type.",
+   "v": "F00gG0Px2Aw9/UaZBEoYBtIMHRAvMaUgxwPJ7xuqSMTTUP70ErhB7t3PuholQSLv7D2yJP099CDo/tpB+tvJS/0p60BHCfYe7tz+sCY0IbMWGfLWE/Sn7vcDAvTnBUt6DQ6+dh6LEeweMNzJ/+rXgQktBw70MhoH1wIc+yHj7f/HEx3+buTo3z6Q5Af6OSQR8NXqNvtCGM34AjO290X86hY55bHZBRjkncXgM7fIpen48gfP9gfIOs33/wgAFfF4AyRDnfn5/tDiAXrF62f+EKghHA0m4949Aiz3CfgdQvvwYPwe/yTuMeHyCun56vj1FeYVFiwS8eMTAg5H6anw/w=="
+  },
+  {
+   "id": "az-mod-8",
+   "source": "az-mod",
+   "title": "az-mod: Security",
+   "text": "- Secrets filter. Every value read from Azure goes through a filter before it is kept. It drops anything that looks like an account key, a shared access signature, a sig= parameter, a JWT, a GitHub token, a password, or a long mixed-case or hex run. Kept strings are cut at 256 characters.\n- The hook never keeps command text. When Claude runs a shell command, the hook lets it run untouched, never denies or rewrites it and never reads its output. It only keeps clean tokens: the command group, the verb, a resource name, a resource group and resource ids. A command with a chain, pipe, newline, backtick or $ is treated as unclear and keeps nothing; it only triggers an Update.\n- Short errors. A failed az call keeps only the first line of stderr, at most 200 characters.",
+   "v": "EzYq7zQCBzAdQDyt607YE+UM8RIZ6+ZKAQTv5y7fLMfIN+QPItA69OXfxAs1FQnJ2yLeOgFNKAPP8AYb/bzHOQooBSBJDQAj3q7rzv0XPMT+5NnTABeB5QIi3SDlKyxQEQijMUC33cIEARDpBujQqv0EDBLrQw0w/e8LyADt7+XCARn/Ue4C1zDHEiPq/ycL9tuqM9lC8+wFHxHN7Szr7/lF6Nzy6k/8sNjx+vzI2b3T3ODfGObpLqLIIBXUABBLC+UruxLW+uzzAkbt1zDcCrvfEiwM+7s1CRL39vkCKtvhS/v9AhX1/eKm9ggL4/MU9OwoGRkc7e4XCwFI/5wM6w=="
+  },
+  {
+   "id": "ai-calendar-assistant-1",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Overview",
+   "text": "The AI Calendar Assistant is an intelligent WhatsApp bot that simplifies Google Calendar management through natural language processing. Simply send a WhatsApp message describing your event, and the bot will automatically parse the information and create a calendar entry with all the details - including custom colors!",
+   "v": "7/z5G9eZEOsGFODQz9/+LZQg2PkhUw1LANHeLNj8+Prl+RAlF/LlIto+RifiLg9D5CjWO/T/5wQDCf8cFtHMNpmqKCDi4w0p8qXzz+04FDYQJpXa/uTr88LjHwDFCWsYAB0Qa/6qBEoB+RL2wCed5bvhEvRK6SWxwRYU4cwEz/LC8eL/X8L40e4qzxxgA970yeLsvePQpCPi0xEmzw38yuzd+c+p8vTsyTHh2u77/NEzIccbDh/81PwNLQyvB0cYKToIGC3iHuf01P3xF+kTCfMqf89FMb72zMq8BuUON9rH5xT00/ITHtj2DrQq7BwV7SU8I+EC8tAxByziFN7u+w=="
+  },
+  {
+   "id": "ai-calendar-assistant-2",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Project Scope",
+   "text": "This project democratizes calendar management by removing the friction between natural conversation and structured calendar events. Instead of navigating through multiple interfaces and forms, users can simply text their plans as they would to a friend:\n\n- *\"Add dinner with Marco tomorrow at 8pm in red\"*\n- *\"Schedule team meeting today at 3:30pm in blue\"*\n- *\"Remind me about yoga class tonight at 6pm in turquoise\"*\n\nThe bot understands context, interprets dates and times intelligently, and even maps color preferences to Google Calendar's color system.",
+   "v": "3AkmIuK+BQUUB/Ph5twHHKP+wwUeFxQ5AdHWNAnfA+fOAhUZEhrtLOH5Xg/jI+g/EzDlCgbn9NrSKPAy/cfuI5j3GxYODAop8N8d2fsuBv0t99Ty1+D89KPfF/vSA2YL1ykkOBCz1gsHDzIq0/yBAP7oG+ca4B2w4wf/4c3zz/nP4ALdRtDk7rYLzQxODwQN88/88tASvv7u/Tr63yvwzjjeCPH4D9D3tDDnz/kS8+8yB9kmAC3/xPLsEhPQ7hgrRS71CDvhFNX7/x73Ds/6Fe8ZZd4CL7rb19TG8uMUR+LW9Bnv7eQR9vH6FcgNvxQX+BwhFvUDz8gDChYB8+YDBA=="
+  },
+  {
+   "id": "ai-calendar-assistant-3",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Core Technologies",
+   "text": "- Python 3.10: Main programming language providing robust backend capabilities\n- Flask: Lightweight web framework handling webhook endpoints for WhatsApp integration\n- Gunicorn: Production-grade WSGI server ensuring reliable request handling",
+   "v": "zRJcBjLPBAAu6h3lj/7oLawowgAmB9dAC+/CXrPJHd/iGuDiQxAFIQjrQCPfN9ZZ6BrcIAza4CD4FuH3+cfsIdmeSePcC+Au8asDwf1J/u+eDMrz+NLjAMoO50zcK0r5JjXhUCXTwvoS6iDlgTCI263gG+JS7/vUxwvN8c4O1erg+j3mbe4Q2Ov/2SFr+wEF2RS/1f8C6RTl8PMy7Ug9y/Pz6vz3zvnnzect1fkeIKJm/Z32HBLHtcb/Nh6nLUtkEjEe7CCgGBfcD+vlRNwMBr0ZU806Rsv+yvay5eo3FNgH8/b9ItMAxBr+DMFE8ikN4/MFTgMY3MMoDDwQRvwV2w=="
+  },
+  {
+   "id": "ai-calendar-assistant-4",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: AI & Natural Language Processing",
+   "text": "- OpenAI API (GPT-3.5 Turbo): Powers the intelligent text parsing engine that extracts:\n  - Event names and descriptions\n  - Date and time information (with contextual understanding of \"today\", \"tomorrow\", \"tonight\")\n  - Duration calculations\n  - Color preferences mapping",
+   "v": "0BMo5PrC9RQc/wHW3N/6INQa7QwVF+srE/T5OfDyDOHl+gsBERLuAeT2AiTPCvgW8hnQHPTq/f/1GAUB5tbvKsTbEzX25xI03tET8dQ56gb/CbzeEOzo+a348Or0+UAE8R4kReLF/iP1IA78ye2B9tH4/wIdERrE2xoIBOL7+tnM9egFOMoIyOwh4hA/Evwku+zlyeYS2BvP8CH3+xEKyhAC7xjcKgX0wuz0y9YV1e8YO8QG6DLl4PP8FB/UGi4UHS79/SzSHg0eAhbsJOkb9NwPSewTFbb03uPpBPAdKwvS8QgJDekQDdb2EuMt6fgD+xEHKA8ADsVECBXW9+kD/w=="
+  },
+  {
+   "id": "ai-calendar-assistant-5",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Communication Layer",
+   "text": "- Twilio API: Bridges WhatsApp with the application through:\n  - Webhook integration for receiving messages\n  - TwiML responses for sending confirmations\n  - Reliable message delivery infrastructure",
+   "v": "6fwyGPrcEe4N+d7auA3tK+kn5CkRKQcoD9TFI9vOGeHxCfgg+R74EfP+ECX2Odo0/yLrGA3y8NYT6+kG+9DRFezPLenyDRge+OP95vA0AvL7/rng7fjOCdrx+yjHEEbpBjoLLSXuve4M4inogSmF++XgC/pT6fLoyfMlGAXy4gfTIxj2XuwJB/kC6gVU4f7sA/LNvebazevs7ewj8TUf59PX4QDT7Cvt0BD15+8g4rIy5cAYJArcrdz2HEjyEiJJBBf6BA7cBfXn0Af2DtoYEvIARsohCp380+rM+eElA7vdGBXy8Pg4ze3hA9Q+Ayb+8Q8kR9oi+b4qBh4TJf8J9A=="
+  },
+  {
+   "id": "ai-calendar-assistant-6",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Calendar Integration",
+   "text": "- Google Calendar API v3: Direct integration for event creation\n- Google Service Account: Enables secure, user-independent calendar access\n- OAuth 2.0 Service Credentials: Ensures authenticated API calls without user interaction",
+   "v": "1RpK7SLA6vUv4hjuF+rUGLMsyw4OLhVC8dXcFeemB+zGKh0hIwjmEA0NMk/6Gvfz3/rj9DLH7vP22L8pyujaINPoUgji/RZUM9wZ2MN24Qr4D76+wvvQD8YZGgfZMz8SEhEQUQ686QACGyXazf6F+PzL8PEp9e++0+wg/hYHzQeU1PfjfMkH3tQP0hY44hUN5d3mq/fSgegN7M3dzjc4/EXaKRH1GvrUogoBz7ct59AeQ9oABxjSD/YmNSfRAB005iPm6gfELOkd3AbWFKks99IRSfb9Is8EE8zf08YZ8ekd/v3jBu39Ftku8gRT1R4K7yX1ROMBA9MOHg7r5OUqEw=="
+  },
+  {
+   "id": "ai-calendar-assistant-7",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Security & Authentication",
+   "text": "- Google Secret Manager: Secure storage of sensitive credentials\n- Service Account JSON Keys: Protected authentication for Google services\n- Environment Variables: Secure configuration management for API keys",
+   "v": "CyBc/wfT/BEa0THaFNPV7qNNqhT4IAhVFgLR/B+uK+PxOCIgK9gNDv4kBy0lMBfU5QT2GBoe8fPR5+oW+eG0PRHuCxwP4w4GLqoJ/d4t+OjzH9LPtviz+MMTB/TWGjU6Hi38KuGv0PolIRMItgma4coF8vr9B/nc6tpW1/PsuPud0f7qf8saAffi4BMa+kEd49nN/uX2u+XuEAjw9mIg7Ar7DwgH/RjBxPz0zOnx0NUgJawa9ynODgkdN//fEgkzFAUI3fOo7AYP4QvQ8uMSFOwAQhTTHro2Fs3iAN00BhIbGwvjJ/YAGMwC2P8t3zUEABriJh8Z8NAMDu/7G9Y8+Q=="
+  },
+  {
+   "id": "ai-calendar-assistant-8",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Deployment & Infrastructure",
+   "text": "- Docker: Containerization for consistent deployment across environments\n- Google Cloud Run / Railway: Scalable cloud hosting solutions\n- Multi-threaded Processing: Optimized for concurrent request handling",
+   "v": "7iBxFBPa7C0C1y7u9tXkBrwV9Tgi4woMGQ7YR+uPLdbMFkMhAjH8OQL+HivvIxDb/EruIiLTBPDvDA3YIavyL7v5DNKu1uL8KMk1x8cqDRTy7erTEeb3/4kJ9UAEPk34VDD+agC41Oom3hgjvBSB5bIF9R5TDevduAz3497f68fA9yb/Orz+zPL3xhJUByE+8RiZ0RUJtsm79/zYwUYVt/DyBRfmuuIIlQ0Opu/6D84l5s8T8ke86OoDFwKaW/hK618Q6SvWJ8cn/EnW+9sPFv/9QQ/5WcrU6u/0/P8xKvYGBwjnQNgIBOMW4wkFwQ/I1wbU+QcdBNI9A/e/DMst3Q=="
+  },
+  {
+   "id": "ai-calendar-assistant-9",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Intelligent Features",
+   "text": "- Contextual Date Understanding: Recognizes \"today\", \"tomorrow\", \"tonight\", \"this evening\"\n- Smart Time Defaults: Automatically sets 1-hour duration if end time not specified\n- Color Mapping: Translates natural color names to Google Calendar's 11-color palette\n- Multi-language Support: Works with Italian and English inputs\n- Error Recovery: Graceful handling of ambiguous inputs with helpful feedback",
+   "v": "3/UgDu7DCQgNE/vi2fEhJ5Qp1w0NAvxCFM7PNgf7A/Tl5BIRHQ3ZGOUdMwQB/Qgu5yEA/ezm6+/+GQn+8MztCcnZEQj74vwsA78QCAwgDSghFdfXCv726rziHvr5+DgB6xcdKhTA+wEF/Pf/6SGB7sH7CvgTACLY4frzBdHy5ga82OAGNvIE5c8C0Q01DwsOBvr64+sH2fLL7xoD5wTx9hP0/QLUDPL6xhHyzdgF8PMwF8Yd9ysL4A/o9QXZBg8UHiXj9ybCA+kBECLtGOwAPusUQvgFFMMb/9+/++L8GPrO3xb+7v8c/fkC9NkI0A4e+B/+HO4G8ucJ+hrW+egZBQ=="
+  },
+  {
+   "id": "ai-calendar-assistant-10",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Current Capabilities",
+   "text": "- Natural language event creation\n- Intelligent date/time parsing\n- Custom color coding for event categorization\n- Real-time WhatsApp integration\n- Multi-calendar support",
+   "v": "4BcoHuLVAAQZ9/TU3gcTGK9Dzg4oHAs7A+DGNOYFGejxCwYqLPzOF+sJOx7jId9J1g8DBwzU9+PnEOYO5s3uIrO3LRD6BAE0BtYV7gIi9TsYH67PBPHs5qjuKgDs92MP/hz7ThCvxRMBLwgFzB+B3MroEN4/4CDS4AoDC9roxfa54fTwcu3/1usRxwlWAxEQ9v/qyN/mzAXn4ygG9BX40g/t9+7QAdoFyyMQut8XAuBPMb0f+Szn4gn+DyDM5yAxIS4E7zPb+tHp6hMFIOgYJvAdRPQTMdoCx8u7++kJMObN+gMc3/AB6wf7Bs0v2AoN8iIGIPQH+dcS/TLu+vAX+A=="
+  },
+  {
+   "id": "ai-calendar-assistant-11",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Performance Optimizations",
+   "text": "- 30-second webhook timeout handling\n- Asynchronous processing for long operations\n- Efficient OpenAI token usage (150 token limit)\n- Connection pooling for API calls",
+   "v": "6f9NBAX/CRI0BCPK0vTlFbf9yQAABxI3HAUBCue6JuDX9OxDDxP1DuvV9hX2JggJ2izIOevzEfTxBOca47kE9OvwFgv4BwEhGOsW5dc6EBTY8svPHdvi99X67C3v6T4L9xsOTxip2RP2ChkEuBKS5bjt9ssLKBjE3Q4U/t/s+9HM7zEbf9n/z+oD6Q9J7AAZyRLjyfHuxPbs8ff8zUwEwfwT/AL8EQTvstUorvH887sCINsH/hbxFcPo+yzNFzMSChAJ4fzPDAv85yTiM9DnFvgfSAUgAMPzBPLk+fwtGPn4Bgz0Fd0GEM76BvBH1g75+vPgKNEQ2MYlCg7n8/r+Bw=="
+  },
+  {
+   "id": "ai-calendar-assistant-12",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Security Best Practices",
+   "text": "- No hardcoded credentials\n- Encrypted secrets storage\n- Service account with minimal required permissions\n- Input validation and sanitization\n- Rate limiting implementation",
+   "v": "+BtFCxru7Bcd/CDY/RrxCt4k0Q4HKQQ5DeLwAgfKMuTlIAwOIfH49+wEHCLrFw325BvmFw75//n17ukX6MjcJ/fiHf0dEhAOIs8U3OgNEgHxCujZ4AfDEtTTETDsATsYESgGKirB1PkWHAcKwBLP0cjrEgIMCwba/AYJ4e3p4QTcyynzf9og+wX15P1BFhAV5s3oAukc0+jLEhvvDD4J4An5/+ng8RbdxQ/33fzY2NknHt4VDBjq/vANFQfC7CAZ9fQC7QPOAQzx9RvpA+f7B9YBORIA/+AyF+3u4OwPBPALEhInBvcE79/ZBAAn1wAbExDmBP8B+eIqFAD6D94S7Q=="
+  },
+  {
+   "id": "ai-calendar-assistant-13",
+   "source": "ai-calendar-assistant",
+   "title": "AI Calendar Assistant: Scalability Design",
+   "text": "- Stateless application architecture\n- Docker containerization for horizontal scaling\n- Cloud-native deployment ready\n- Microservices-compatible design",
+   "v": "+vxqExf2z/MHCAfH/v7hHNUF4Awj9A4rH+7YNfS4KNXwHxgQKQvxIOL1OzT9Exkx8z7TASLa8eL+CwEtD6oAUbsDKuXs8ukL+sMi4eQGGDTp/PLOGuwW/brhCUnsA039KjwVQgO44v0H4vslvRWF0d0IBAIyAffr9hTt9+/g9PioBDb8O9Lv5uj/4v1/9AwH7/XZ/uwQ7uXN4Srq5A8hwwrz5PHT4xASowTqvhHn7eou9tQWBizSy/cKCAy6ROku8RgP+CX6HOcF6TzKDb70Hev0JhP6Qt7h8vrS6vURCuYO9BHwAev+7eXy2uUWzff32wnr8/Ye9d8X6vXX/er99w=="
+  },
+  {
+   "id": "gameclaude-1",
+   "source": "gameclaude",
+   "title": "gameclaude: overview",
+   "text": "gameclaude\n  Three quick games while Claude thinks\n  A Claude Code plugin that adds a /game side pane with Parola, Campo minato and Raddoppia, redrawn only when you move.",
+   "v": "5B4N1uAOH+7/CiLw8Rz1BQH+LDoA+h31Dd7nC+7bLeX+6v7C4Q7/J/rWHwAM8fo11FDmOPsn8OHO8i/NKPYxJ+oazegnCOMB99P4AQEMAwD2GefuGuXLHPsQ5u3a/CYDLPAGIzXX9vJOBvhE4wGBIPjtIBxHywnF1CXq9O33H9IA/f7m/Nr5J9nn0wTsOOoSuAi//e76CwMC4N30/e7kFewA6PD47eoqwEIbCO8WA+ff6M7s/iEECAbhEMrl+QocKEH53U4E/f4PBA7yBvf85dsRF8T1/7kmDh3vJuwhIN4HBwLnHgU/C9zTJP0G4/YB7RQUuAj66uwNCyc27dQFCw=="
+  },
+  {
+   "id": "gameclaude-2",
+   "source": "gameclaude",
+   "title": "gameclaude: What it is",
+   "text": "gameclaude is a mod (a Claude Code plugin with a hooks module) for Claude Code and the Claude desktop app. The /game slash command opens a side pane with three turn-based mini-games. The game text is in Italian.\n\nNothing animates on its own, so it costs essentially nothing while you wait:\n\n- The board is drawn as SVG and redrawn only when you make a move.\n- The only timer is the seconds counter in Campo minato. It runs only during a game with the pane open and pauses when the pane is closed.\n- The plugin registers only the /game command at startup, has no external dependencies, and uses no network.",
+   "v": "q18qxPgRMuQB/T3f1SkUCs7qK2EzCPsLDtTP5enQMt7sxRrG6gv0IcGgCRMM2PpQtGXLV/hZB9XOGEvZIeskMxo7sQYFKcrd6avkHu0wKi/yCdXvLMyIRgUU+O2qETMTHBYKMlrQ/79Y9QJW8A+CKfQPRRlcsvvJ1EjJ6gjpDt0X7f70Ab/hDLnlox7WLN4vgQ60DrDoKgQWzdH03Ru7JQYW5tfYBvgjy1orLcYi57vJxdbH9BPzIgPIB8288PQeS1wNDn/vLgsl5zPdEPrv3uY7C7vz3aIMIxoEL/ox78sN/PbpICI6INitMeviBd8U6wAMjP/uxcQgQwlKzqwCAQ=="
+  },
+  {
+   "id": "gameclaude-3",
+   "source": "gameclaude",
+   "title": "gameclaude: Games",
+   "text": "Tabs at the top switch game (hotkeys 1, 2, 3). Light and dark theme follow the app. When the pane is minimized to a widget, it shows one line with the game's state.\n\n| Game | What it is |\n\n| Parola | Guess the 5-letter Italian word in 6 tries. |\n| Campo minato | Minesweeper with three levels. |\n| Raddoppia | 2048-style sliding tiles on a 4×4 grid. |",
+   "v": "0woD1wXs9vT72O3sDS8CB+j8/TT/+t8iEPHZHwMDG/Mw2x+y8hj1Fcr18Af77s4a0yzlKAAfAuLVEmG8/QoqJf0zzPAi1Ajw+un0OATsM/4ZAPvvJOO7CvLwAs7B9xH4GP/dLlTg8dso++gS3d2BH+0jVCBfvCO0tyj95e0u9PT/9On0DuYXB9Typhb9DAsoyeLlH9v7NvUH/PnYDSWsG/Dv+P77FOYT3F0IGOcX/s3oJJHiyxHY9RDW89nA7xMVTCjZyVDz1gHjDAXg5RLgIfYuHOLX7qcmOBL9WQYH/gH3EBcMKiU/ItLoJdD25g3i8yEr0B/x97ELLzIo5NIm8w=="
+  },
+  {
+   "id": "gameclaude-4",
+   "source": "gameclaude",
+   "title": "gameclaude: Parola",
+   "text": "- One word of the day, taken from a frozen list of 768 words written for this project. It changes at local midnight and is the same for everyone.\n- Green: right letter, right place. Yellow: the letter is elsewhere in the word.\n- Any 5 letters are accepted as a guess.\n- Type in the text field and press Enter. The drawn keyboard shows the letters already tried.\n- Stats: played, won, current streak, best streak.",
+   "v": "GQAY8/Qa/QvwIAX2ySUJEvskyyQEzwgmIhTSACntEOwBvCvF1xXzBcfaI//1+/QA0jPVYdVj+6vbDjbNJw0/MPgT1EgpIOYf+9vkKPb4JOf67PLaB8bKJgXG+bnL4R/9EhTr+im4A+Am6tYS8NiBEcslU/BVt0O94DQD7NoYANMW4e77IQ7mEyEKty3iHP0Mrcfo9uMHJufxNga//B7RFu7y8vIrFfolyCYG1N8rtOMW8KrBxDgp0y3jN9X4BBIBc0X31GfQBPnnIt7K9gb+DM0AS8z0yZQt9vkQQtUTGS/V+SXmIfxFA/ulJdom7PkB0RY44gYL5ekaHDwE1tUhIQ=="
+  },
+  {
+   "id": "gameclaude-5",
+   "source": "gameclaude",
+   "title": "gameclaude: Campo minato",
+   "text": "| Level | Board | Mines |\n\n| Facile | 9×9 | 10 |\n| Medio | 16×16 | 40 |\n| Difficile | 16 wide × 30 tall | 99 |\n\n- Keyboard only: click the \"keyboard zone\" line under the board once, then use the keys below.\n- The first move is never a mine. The best time per level is saved.\n- Level buttons start a new game. A Bandierina (flag) button is also available.\n\n| Key | Action |\n\n| Arrows | Move the cursor |\n| Enter or Space | Open the cell |\n| F | Place or remove a flag |\n| Enter on an opened number with all its flags placed | Open the remaining neighbours (chording) |",
+   "v": "9P9U5PLp6Q7HAvv6ECQIDs4FNwYXHBj6DQT87xwa9er39AGuAwXKEu7+FAINB9b450EeTdwW59wAD0HTEAAuDxpExu8a/qj0FOD79iwK5xPhEuvrI+nFHvPk0rjREAzoJu7jJznXHx4i7PU08fSnI/cTJABSzB7W0zDu6+wQJ9YJ8OcGCQfrKNwMzvb9DfUns/+9EhYGMPoW2vfK1ybuHhr2At4nH8cvxkAmBOIX4Omn+YEHyhT2Cgfz+drY3f/xPiHf5UXnAsjvDiwFDhEPOw8YJ/H/v8dHHfkBGdb61u32/+0YK0AjAv/y9vsC9wQVAyAy5tPd2e4XFAQcx8wHCA=="
+  },
+  {
+   "id": "gameclaude-6",
+   "source": "gameclaude",
+   "title": "gameclaude: Raddoppia",
+   "text": "- Click the keyboard zone, then slide the tiles with the arrows, W/A/S/D, or the on-screen arrow buttons.\n- Press N or click \"Nuova partita\" to start over.\n- Best score and highest tile are saved.",
+   "v": "NvxH1c8UGRHFBAHb+hwRBduzKSkG6kTtLvQF4ukN5O081QWowyKiC+vyERgxBffp0ywBadlB6dwV4CW98fpxJ+gauDwtELDBGu0bCQXnLBfq5SDvMuWrCS7Y/eTSJirYM9XoHEzLGRwZ/71Y8ee6LujSUQV9uRqawjTv3NvzK9wb9xQKHRD/QiAkxyHuRL7hkwP2JuLZCRYhIh7X5jSuHMoD+dH6EbVYzmcA4Osi3OjD6oHw4yErBx4C3dfnLRQKOQvb3mQBvO/87BLA8wfmHAkIHfXvuI1TSSs7EL/A4vQZ3VwjQ0czQ9jvUBb49xgn0QkasNHb4xII6Rb+2+AtIg=="
+  },
+  {
+   "id": "gameclaude-7",
+   "source": "gameclaude",
+   "title": "gameclaude: Saving",
+   "text": "Games in progress and stats are saved automatically after each move (written about 0.4 s later). The data lives in the plugin's own store file in the Claude Code config folder. Nothing leaves your computer.",
+   "v": "DERAvwA4S9nuBWIB5+oBN+HlQg5RFFkd/9nlAcHID88I6jLt7uEL7O2tAhr8D/kb0nLfQsUyBvQVzgfAKfw5FhgWqTggD8nBGObt3RQjLve8+uvTSbyZAgcl5yHkGiIHIe3VBhKnEbNL8/Y5rL+BGP7+AvT6DxLk53XX1B7zGMMdyQPeTarjOwEEy/2/ItcfljLiYu/gLRsIDOoR6jqZAoxI56H+FvMFyDUs//sH2Kzx3sLxzt39I+YI++rtJfgJNxMC2Dzt1+4UChbr9PTsyqT8/QTa1J5bAiP97e0AGukiDAXFK+YaNOa+C/zqB/g0vvcQ5eoX7NgZ/gEHG8AB2w=="
+  },
+  {
+   "id": "gameclaude-8",
+   "source": "gameclaude",
+   "title": "gameclaude: Notes",
+   "text": "\"Parola\" and \"Raddoppia\" are original names. The mechanics are inspired by well-known games; there is no affiliation.",
+   "v": "Fxv6yQQfAAf69Qbg8f/sCe3RE/4KDwEQJsnp/wrpNuAN2u/Z5uP4BcvlDRHK3wAU5CzjNvoT8tjvDjnhHNdE/volwfklFwoI9SPqAeYg/vzWHQfPEdnG+wYCEPzKHSb89hEE/xbWA/RLAeUr9gGBN/sHFhxU6u7s1iP38wf2QA0Q0g7izA/7EvPx3f3ZB9YD0+vd1xUKCgn4Ewbf//rnQBID8unw5NQJ5FUC/dUzzvT80bLW/iHvDQTY4ecMKx0GPyrt1lHg3/sB9CPa6Rn228UXFrnq9LY1CzQbIecE7Azu+ST/8fYsGdXAB/0F+gopywMky/X47v4YEycL6u7zKQ=="
+  },
+  {
+   "id": "fcc-dashboard-1",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: overview",
+   "text": "FCC Dashboard\n\n  See what your Claude Code proxy is actually doing.\n  A local, read-only monitoring dashboard for free-claude-code (FCC) — live status, request history, and real cost savings, in your browser.\n\n---",
+   "v": "+NgNCC9D4eQhHDLMtu8mAN337WAD/EsGj729weMXCcarCSDv2e0XTt74MPi43M4G10DwXq4YnkLKMs7yGPcKEtEoLRL5O/MxT7H6v/cc5ATsCML0G8eBHAse3uOOGPs0GSA3Kk2f/d9XJOIG1iqv8qre4VHe5tHH+jMx9ff9GtjQrgykCdLcLgipv+09U2gnn/GN6LRJ7BPx3639TsC2Dv46mN70BSf+gSD9Aw4P7vcZvRzd7+ZFE8XjXyXiGqM6ekLxHTjtAQzK+Rw20K/8+PAfFWEdL5IKAPsFEOY/aNvsW/gs/wRuEbMJ9+IMpS3h4L3f4wMLxeNAYT5tvqgfIg=="
+  },
+  {
+   "id": "fcc-dashboard-2",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: What this is",
+   "text": "free-claude-code (FCC) is a proxy that lets you run Claude Code while routing the actual model requests through cheaper or free third-party providers — NVIDIA NIM, OpenRouter, DeepSeek, local models via Ollama or LM Studio, and others — instead of paying Anthropic's own API prices.\n\nFCC Dashboard is a separate, standalone tool that watches FCC and reports on it. It reads FCC's log file (read-only) and, for convenience, can start or stop the fcc-server process. It never modifies FCC or its installation. It exists to answer three questions:\n\n- Is FCC actually running?\n- What provider and model is it really routing my requests to?\n- How much money is that saving me compared to hitting Anthropic directly?\n\nFCC itself is not part of this repo — you need to install and configure it separately first. Development and testing has been done against FCC v5.14.3; other versions aren't guaranteed to work identically, since the log format this dashboard reads is tied to that version.",
+   "v": "zeYx7Cg2x/0RECfRruwODdrO6DcjCCkSnrHG3+z2LN+nEvUD6NUOX+n/CP3k49cXyS3iIs0ToxnuBun2GvT0B8tKFgXgRNUiHsPusPkh+wP3HNvdPcCBL7wD+f6lI+gKMAUqAi/J7N9XG/v01SjX5r/p2ynS+uHd7zgu/DTpK/3orwrLBtzfCeK80t/yYlwC0O/Ct7g46BcB4bILT9Pl/uYxqAH+7gUamhbq9eb88sQCyf7a0PUOCtkIQyD2F4gtQkUGKj3kRQnOAxEW1L4lAfUiA0IUKY4ZsAfzMhQqU+4HI+cFAQpSA88C9cPH0yfv7Mv8+wgQxsYoKEtLwLv4IA=="
+  },
+  {
+   "id": "fcc-dashboard-3",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: What this is",
+   "text": "One rule holds across every page: money numbers are never guessed. If a provider+model pair has no configured price, its savings show as \"unknown\" — never silently $0, never assumed free.\n\nThe UI is dark/light theme aware and built with a small custom design system (no component library). It refreshes on its own: the backend polls FCC's log roughly every 5 seconds, and the frontend refetches from the backend roughly every 10 seconds — so new activity can take up to about 15 seconds to appear, not instantly.",
+   "v": "3bMaSjQr3SgYGhrIt+xPSanMzfgI1S0ym8/S+eHQOtKt5e0A7yoRJKEHI+Tx5MQE11HXF8bwlQDgDgc8Lsj0BgccEzfs8+MFacr2BkQHU9IJ/pnAEdepGtoE5hK4CtQj6CcZFE6qDM8uAP7O2gbY+rw9zx218Nzm3BPw/AsI1gTCs/3jEhTfFQn6pd8OFH/tzOfcArcL2PHC4/LxRgy5zeADyvYGFeSVhwLf/vPM/ukruf/w/vfs+e0FTfIL4OEQYwIN/z7oKjffGTcS8d8C/L4VKU7jIIMk7f3vKQ9KNQIVUQk43yBmKL4UH//L3jb30fL3EOABxs8zPjBHqc0f9g=="
+  },
+  {
+   "id": "fcc-dashboard-4",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: Configuration",
+   "text": "All settings are environment variables, all optional — sensible defaults are used if unset.\n\n| Variable | Default | What it is |\n\n| FCC_DASHBOARD_DB_PATH | ~/.fcc-dashboard/fcc_dashboard.db | This dashboard's own SQLite database (collected history). |\n| FCC_DASHBOARD_PRICING_PATH | ~/.fcc-dashboard/pricing.json | This dashboard's editable pricing/cost config. |\n| FCC_LOG_PATH | ~/.fcc/logs/server.log | FCC's own log file — FCC's data, not this dashboard's, read-only. |\n| FCC_DASHBOARD_STATIC_DIR | frontend/dist (relative to repo root) | Where the backend looks for the built frontend in single-process mode. |",
+   "v": "3r1/8TATCeEKAhbWG7QVOtoo1QMowgn/jd4FH+DKCsa298gTOuI7QsbIAPEH/agW4/zEH+crxRfQDvUoNMr6DlsrEkDrCPX+Lsxs2goo5cLkIcrgCNi9DEkW9O7kKOHvSxDZ+i+xzNlVCOWjxQysCNgbzBzAB+62BxIv9gf2xffFqDb1B8sWG/b759ogSFXe/AfZ/78zqw/ryAvrL/P++v9U9c0o8gHhjgDl49XHDvIc5zQewNi55fQcFB1ZA98NVdYP+ADS6kL8GDUbosr2EObn2zMDQIsx7vzU2gMSJfQ5Q9UpHBY777Za0vLJ1zb+2M/1Bi8D4M3+9QNwztYT4w=="
+  },
+  {
+   "id": "fcc-dashboard-5",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: Tech stack",
+   "text": "Backend — Python 3.11+, FastAPI, uvicorn, stdlib sqlite3 (no ORM), httpx for outbound calls, psutil for process management, uv for dependency management. 164 tests, run with pytest.\n\nFrontend — React 19 + TypeScript, Vite 8, TanStack Query for data fetching, plain CSS custom properties for theming, npm for dependency management. 57 tests, run with Vitest + Testing Library.",
+   "v": "4dBH93/21QcXBTHfxQovIsfQxNr+7EwA0wTIRrqpLskBF/zuMxgwRufUPOHM0NI60x3o9NlEyTmcLQc4V70T/QYAQQ0X+PYxC7grtCI4NL+zCObe67rXAtEdzE7PFfYjKx3pECYIzg9c6P7V8Quf4cQV1hH3qtW47CII4QkSxdGf2gukOhX3E/j5vws772Dv5cuqAP4r1z227RPlMir1tyTu2NNO4iHUm/UR5QMhB9Zr4ivW0Ou3BYLwNCTzH9pSDxEyxyznBjKzMRn0O8j2AMDnKB8JbLzzFQQqCMVZSLQBS/MPJtYE6bwqH9kl4ib02+YNDQkb17hJJDsixO1Azw=="
+  },
+  {
+   "id": "fcc-dashboard-6",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: Security",
+   "text": "The backend binds to 127.0.0.1 only — hardcoded in serve() in backend/src/fcc_dashboard/__main__.py, not just a convention. The API is never reachable from the network, regardless of how it's started.",
+   "v": "FL54IkYNzRog2yH0I+nk0ffz5Mgj5joIovMV3t3AMsis5vYwQdYMTsnzDQfg4sAQ8uPQAs9Amyq3E987GA3VBSMiVQjtOdgPLrXevgEgGqXDQMK7AceBEvEi/FnaQxRBQR4FBS3RpNE9KxPovOjYztT84CD+qb4D/x0H/vAS2waw0ynCFBszKQ/F/tTtMX3OAg2JLRlEziPOzbgmIizlNfcN9MgYEjDGqAv4LvbrAhZDFB8LAuMQFtMjSxpFEZtyR/8o7gXq//LQAyYU3P8bAu8m+Rn7DrMjHPIRxARfN9JCNuxVBi1VAP4H+vcCqB0MtrQR/Qzq5xEgJN1g0OEADQ=="
+  },
+  {
+   "id": "fcc-dashboard-7",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: Process control",
+   "text": "Starting FCC from the dashboard launches it fully detached: it keeps running even after you close the dashboard. Use the dashboard's own Stop control (or your OS's process tools) to stop it.\n\nOn Windows, stopping FCC through the dashboard is always a hard kill — there's no graceful shutdown.",
+   "v": "AxksKPxO7zZLOEz7BwQF87cdCPP7ASFLv/ELE9AVY8yZ5P4SGvXwY/LYBgYIDYoO++37L90PkvYEz8QR8AMyAuspJh/ZyKD4+fcS4R3W//7cDb/f6/CsFAu45XTjCuEtPC3yCRPpy9hG3s0U3yQJv58cDAse4wneETve8/EJ3BsSzA/eB98mFRzX7+oB9n/j0fiwDNMO7AIL4SIDAQbc7/r07uAM2kNBryUM17q1+u/9JPDwz9kZ8vAMSwcDDq8g+hwXJTsB7NzeFicJreYfO+7p+CX1CKQTCxg/9g8CHgkoPQgXBRws+eAs4dPIoRDgyMkEle4azNv+8z9LtAAW+Q=="
+  },
+  {
+   "id": "fcc-dashboard-8",
+   "source": "fcc-dashboard",
+   "title": "fcc-dashboard: Status",
+   "text": "This is a personal utility for monitoring your own local FCC setup — not a hosted service, and there's no multi-user or account system.",
+   "v": "Gu8rDh4R1hUpFCcC4PUnHLP8+RkV4kAMveu7GtXmRdLD+A4wAxcGJOgUJvjO28gQ4vzqP+zhtiXqDMETF/8QCfAFMxgG6+InPc706SUNGu73HrnWDeGBABIOChvBCRABFzT7IBX856o5INH+yQjg4MQQzxwEwvzXE0UXEQsT4Sa3zwfOHQDmAv+bwNYgGmfX7uan+PMP5Si94+zvOei1ABTpufIlHzzbrxgM2+vgxwEx7s/k+Pr5/M7nVzIoDrlJMB8P//kPCeG66wIjysMKEdcgEjjuQMkV7gYG+OQyR/v1T/YcJeYOFsgJ4vcK2EQP0875Bwzx5/QjIQxIusgmIw=="
+  }
+ ]
+}

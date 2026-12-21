@@ -4,15 +4,17 @@
  * The site's whole routing, without a library: the home page at "/" and one page per project at
  * "/projects/<slug>" (Azure serves index.html for both, see public/staticwebapp.config.json).
  *
- * - usePathname(): the current path, re-rendering on navigate() and on browser Back/Forward.
+ * - usePathname(): the current path, re-rendering on navigate() and on browser Back/Forward; from one
+ *   project to another the change is animated (lib/hop.ts).
  * - navigate(path, section?, state?): pushes a history entry with `state`; `section` is the home
  *   section to scroll to once the home page is back (consumed by scrollToPendingSection).
  * - followLink(e, path): onClick for <a href>, so ctrl/cmd/middle click still opens a new tab.
  * History state used by the flight into a project: `{ fly: true }` on the project entry,
  * `{ galaxy: slug }` on the home entry it left from (the field flies that galaxy back).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { hop } from './hop';
 import { scrollToElement } from './scrollTo';
 
 const NAVIGATE_EVENT = 'locationchange';
@@ -42,8 +44,15 @@ export function followLink(e: MouseEvent<HTMLAnchorElement>, path: string, secti
 
 export function usePathname(): string {
   const [path, setPath] = useState(() => window.location.pathname);
+  const shown = useRef(path);
   useEffect(() => {
-    const update = () => setPath(window.location.pathname);
+    const show = () => { shown.current = window.location.pathname; setPath(shown.current); };
+    const update = (e: Event) => {
+      const to = window.location.pathname;
+      const swiped = (e as PopStateEvent).hasUAVisualTransition; // the phone's own back swipe has already animated it
+      if (swiped || to === shown.current || !projectSlugOf(to) || !projectSlugOf(shown.current)) return show();
+      hop(e.type === 'popstate' ? 'back' : 'next', show);
+    };
     window.addEventListener('popstate', update);
     window.addEventListener(NAVIGATE_EVENT, update);
     return () => {

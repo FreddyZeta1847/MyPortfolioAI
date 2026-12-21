@@ -5,8 +5,8 @@
  * how it is built, three numbers, the GitHub link and the "How it works" button (onHow opens the
  * dialog). NextLink is the "Next: <project>" pill at the top right.
  */
+import type { CSSProperties } from 'react';
 import { followLink } from '../../lib/router';
-import { useVersion } from '../../hooks/useVersion';
 import { projects } from '../../data/projects';
 import type { Project } from '../../types';
 
@@ -27,9 +27,9 @@ const ORBIT_ICON = (
 );
 
 export function Card({ project: p, onHow }: { project: Project; onHow: () => void }) {
-  const version = useVersion(p);
+  const version = __VERSIONS__[p.slug] ?? p.version?.known; // read when the site was built (build/versions.ts)
   return (
-    <section className="card" aria-labelledby="card-title">
+    <section className="card" aria-labelledby="card-title" style={{ '--hop-name': `card-${p.slug}` } as CSSProperties}>
       <p className="meta measure"><span>{p.kind}</span><span className="status">{p.status}</span>{version && <span className="v">v{version}</span>}</p>
       <h1 id="card-title">{p.title}</h1>
       <p className="hook">{p.hook}</p>

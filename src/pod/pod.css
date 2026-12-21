@@ -1,0 +1,120 @@
+/*
+ * pod.css
+ *
+ * Pod and his chat. The layer lies over the page without catching clicks; .pod is a point (the
+ * middle of his feet) that engine.ts moves, .pod-squash and .pod-turn are what a jump bends and turns.
+ * Moods: dozing, wave and flying on .pod (engine.ts), thinking and asleep on .pod-stand (Pod.tsx).
+ * Then the chat panel.
+ */
+/* as wide as the page and clipped at its sides only: he waits out there without making the page wider */
+.pod-layer { position: absolute; top: 0; left: 0; width: 100%; height: 0; overflow-x: clip; z-index: 35; pointer-events: none; }
+.pod-layer.in-window { position: fixed; z-index: 37; }
+/* the box has Pod's size but what one sees sits above and around the point */
+.pod { --w: 61px; --h: 78px; position: absolute; top: 0; left: 0; width: var(--w); height: var(--h); will-change: transform; }
+.pod-stand { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) * -1); width: var(--w); height: var(--h); }
+.pod-squash { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.pod-turn { width: 100%; height: 100%; transform-origin: 50% 52%; }
+.pod-button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 22px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.pod-button:focus-visible { outline: 1.5px solid var(--cream); outline-offset: 5px; border-radius: 22px; }
+.pod-figure { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px rgba(3, 7, 22, .55)); animation: pod-float 5s ease-in-out infinite; }
+.pod.flying .pod-figure, .pod-layer.in-window .pod-figure { animation: none; }
+
+.pod-figure .eyes { animation: pod-blink 6s linear infinite; transform-origin: 36px 34px; filter: drop-shadow(0 0 2.5px #6db8ff); }
+.pod-figure .look { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform .18s ease-out; }
+.pod-figure .eyes-shut { opacity: 0; }
+.pod-figure .lamp { filter: drop-shadow(0 0 3px #f58a42); }
+.pod-figure .jet { transform-box: fill-box; transform-origin: 50% 0; animation: pod-jet 1.8s ease-in-out infinite; }
+.pod-figure .arm-l { transform-origin: 20px 56px; animation: pod-arm 5s ease-in-out infinite; }
+.pod-figure .arm-r { transform-origin: 52px 56px; animation: pod-arm 5s ease-in-out -2.5s infinite; }
+.pod.flying .jet { animation: pod-burn .16s linear infinite alternate; }
+.pod.flying .arm-l { animation: none; transform: rotate(38deg); transition: transform .2s; }
+.pod.flying .arm-r { animation: none; transform: rotate(-38deg); transition: transform .2s; }
+.pod.wave .arm-r { animation: pod-wave 1.5s ease-in-out; }
+@media (hover: hover) { .pod-button:hover .arm-r { animation: pod-wave 1.5s ease-in-out infinite; } }
+.thinking .lamp { animation: pod-lamp .9s ease-in-out infinite; }
+.thinking .look { animation: pod-scan 1.6s ease-in-out infinite; }
+:is(.asleep, .dozing) .eyes { animation: none; opacity: 0; }
+:is(.asleep, .dozing) .eyes-shut { opacity: 1; }
+:is(.asleep, .dozing) .jet { animation: none; opacity: .25; }
+.asleep .pod-figure { filter: saturate(.5) brightness(.7); }
+
+@keyframes pod-float { 50% { transform: translateY(-4px); } }
+@keyframes pod-blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes pod-jet { 50% { transform: scale(.85, 1.25); } }
+@keyframes pod-burn { from { transform: scale(1, 1.7); } to { transform: scale(1.15, 2.3); } }
+@keyframes pod-arm { 50% { transform: rotate(6deg); } }
+@keyframes pod-wave { 0%, 100% { transform: rotate(0); } 18%, 50%, 82% { transform: rotate(-128deg); } 34%, 66% { transform: rotate(-96deg); } }
+@keyframes pod-lamp { 50% { opacity: .3; } }
+@keyframes pod-scan { 0%, 100% { transform: translate(-3px, -1.5px); } 50% { transform: translate(3px, -1.5px); } }
+
+.pod-spark { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: radial-gradient(circle, #ffdcae, #f58a42 45%, rgba(245, 138, 66, 0) 72%); }
+
+.pod-speech { position: absolute; top: 8px; width: min(218px, 50vw - 50px); padding: .55rem .85rem; border-radius: 16px; background: var(--cream); color: #10204d; font: 500 .86rem/1.35 var(--sans);
+  box-shadow: 0 12px 28px -14px rgba(3, 7, 22, .8); animation: pod-say .45s cubic-bezier(.16, 1, .3, 1) backwards; }
+.pod.flying .pod-speech { visibility: hidden; }
+.pod-speech.left { right: calc(100% + 12px); transform-origin: 100% 40%; }
+.pod-speech.right { left: calc(100% + 12px); transform-origin: 0 40%; }
+.pod-speech::after { content: ""; position: absolute; top: 20px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.pod-speech.left::after { right: -4px; }
+.pod-speech.right::after { left: -4px; }
+@keyframes pod-say { from { opacity: 0; transform: scale(.7); } }
+
+.pod-hide { position: absolute; top: -12px; right: -14px; width: 26px; height: 26px; padding: 0; border: 1px solid var(--cream-faint); border-radius: 50%; background: rgba(8, 14, 36, .92); color: var(--cream);
+  font: 400 15px/1 var(--sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.pod-hide::before { content: ""; position: absolute; inset: -4px; } /* a wider target than it looks */
+.pod-stand:is(:hover, :focus-within) .pod-hide { opacity: 1; pointer-events: auto; }
+.pod-hide:hover { background: #1a2753; }
+/* without hover the chat's own "Hide Pod" does it */
+@media (hover: none) { .pod-hide { display: none; } }
+
+/* ---------- the chat ---------- */
+.pod-chat { position: fixed; inset: auto 24px 24px auto; z-index: 36; width: 380px; height: auto; max-width: none; max-height: min(580px, 100vh - 130px); max-height: min(580px, 100dvh - 130px); margin: 0;
+  padding: 1.1rem 1.25rem .85rem; flex-direction: column; background: #080e24; color: var(--cream); border: 1px solid var(--cream-faint); border-radius: 20px; box-shadow: 0 30px 70px -24px #01030c; }
+.pod-chat[open] { display: flex; animation: pod-open .5s cubic-bezier(.16, 1, .3, 1); }
+@keyframes pod-open { from { opacity: 0; transform: translateY(26px); } }
+.pod-chat header { display: flex; align-items: center; justify-content: space-between; }
+.pod-chat h2 { font-size: 1.65rem; line-height: 1.2; }
+.pod-chat h2 small { margin-left: .35rem; font: 400 .74rem/1 var(--mono); color: #f2a35f; letter-spacing: 0; }
+.pod-x { width: 44px; height: 44px; margin: -.5rem -.7rem -.5rem 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 400 1.5rem/1 var(--sans); cursor: pointer; }
+.pod-x:hover { background: rgba(246, 239, 228, .1); }
+
+.pod-scroll { position: relative; flex: 0 1 auto; min-height: 3rem; margin: .5rem -.4rem .3rem; padding: .2rem .4rem .6rem; overflow-y: auto; overscroll-behavior: contain; font-size: .95rem; line-height: 1.55; overflow-wrap: anywhere; }
+.pod-scroll:focus-visible { outline-offset: -2px; border-radius: 8px; }
+.pod-question { width: fit-content; max-width: 88%; margin: 1.1rem 0 .6rem auto; padding: .5rem .85rem; border-radius: 16px 16px 4px 16px; background: #1b2c63; white-space: pre-wrap; }
+.pod-answer p { white-space: pre-line; }
+.pod-answer span { animation: pod-word .35s ease-out backwards; }
+@keyframes pod-word { from { opacity: 0; } }
+.pod-link { display: inline-block; margin-top: .55rem; padding: .42rem .9rem; border: 1px solid rgba(245, 138, 66, .65); border-radius: 999px; color: #ffc08e; font: 500 .86rem/1.3 var(--sans); text-decoration: none; transition: background .25s; }
+.pod-link:hover { background: rgba(245, 138, 66, .18); }
+.pod-wait { margin-top: .4rem; color: var(--cream-dim); animation: pod-lamp 1.6s ease-in-out infinite; }
+.pod-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.pod-ready { display: grid; gap: .4rem; margin-top: 1.1rem; }
+.pod-ready button { width: 100%; padding: .52rem .9rem; border: 1px solid var(--cream-faint); border-radius: 999px; background: none; color: var(--cream); font: 400 .86rem/1.35 var(--sans); text-align: left; cursor: pointer; transition: border-color .25s, background .25s; }
+.pod-ready button:hover { border-color: #f58a42; background: rgba(246, 239, 228, .05); }
+
+.pod-form { display: flex; align-items: flex-end; gap: .45rem; padding: .3rem .3rem .3rem .9rem; border: 1px solid rgba(246, 239, 228, .45); border-radius: 22px; background: rgba(246, 239, 228, .05); }
+.pod-form:focus-within { border-color: var(--cream); }
+/* 16px: below that, iOS zooms the page into the field */
+.pod-form textarea { flex: 1; min-width: 0; max-height: 6.2rem; padding: .48rem 0; border: 0; outline: 0; resize: none; field-sizing: content; background: none; color: inherit; font: 400 16px/1.4 var(--sans); }
+.pod-form textarea::placeholder { color: var(--cream-dim); opacity: 1; }
+.pod-form button { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--cream); color: #10204d; font: 500 1.1rem/1 var(--sans); cursor: pointer; transition: opacity .2s; }
+.pod-form button:disabled { opacity: .35; cursor: default; }
+.pod-notice { margin-top: .6rem; color: var(--cream-dim); font-size: .74rem; line-height: 1.45; }
+.pod-notice :is(a, button) { padding: 0; border: 0; background: none; color: var(--cream); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .pod { --w: 46px; --h: 59px; }
+  .pod-chat { inset: auto 8px calc(8px + env(safe-area-inset-bottom) + var(--keyboard, 0px)) 8px; width: auto; max-height: min(72dvh, 100dvh - 90px - var(--keyboard, 0px)); padding: .9rem 1rem .7rem; }
+}
+/* low windows (a phone on its side): everything inside the panel scrolls together */
+@media (max-height: 480px) {
+  .pod-chat { max-height: calc(100dvh - 76px); overflow-y: auto; }
+  .pod-chat[open] { display: block; }
+  .pod { --w: 44px; --h: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pod-figure, .pod-figure *, .pod-answer span, .pod-speech, .pod-chat[open], .pod-wait { animation: none !important; transition: none !important; }
+}
+@media print { .pod-layer, .pod-chat { display: none !important; } }
